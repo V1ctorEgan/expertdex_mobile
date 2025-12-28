@@ -24,24 +24,24 @@ const VehicleSelectionPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white w-screen">
       {/* Header */}
-      <div className="bg-white px-6 py-4 border-b border-gray-100">
+      <div className="bg-white px-8 py-4 border-b border-gray-100">
         <div className="flex items-center mb-4">
-          <button onClick={handleBack} className="mr-4">
+          <div onClick={handleBack} className="mr-4">
             <span className="text-2xl">←</span>
-          </button>
-          <h1 className="text-lg font-semibold text-gray-900">
+          </div>
+          <p className="text-lg font-semibold text-gray-900">
             Deliver anywhere, Anytime
-          </h1>
+          </p>
         </div>
       </div>
 
       {/* Vehicle List */}
       <div className="px-6 py-6">
-        <div className="space-y-3">
+        <div className="space-y-3  w-full">
           {mockVehicleTypes.map((vehicle) => (
-            <button
+            <div
               key={vehicle.id}
               onClick={() => handleVehicleSelect(vehicle)}
               className={`w-full bg-[#F5F5F5] rounded-2xl p-4 flex items-center transition-all hover:bg-gray-200 ${
@@ -62,7 +62,7 @@ const VehicleSelectionPage = () => {
               <div className="ml-2">
                 <span className="text-xl text-gray-400">›</span>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>

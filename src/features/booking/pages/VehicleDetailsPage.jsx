@@ -98,9 +98,9 @@ const VehicleDetailsPage = () => {
       {/* Header */}
       <div className="bg-white px-6 py-4 border-b border-gray-100">
         <div className="flex items-center">
-          <button onClick={handleBack} className="mr-4">
+          <div onClick={handleBack} className="mr-4">
             <span className="text-2xl">←</span>
-          </button>
+          </div>
           <h1 className="text-lg font-semibold text-gray-900">
             {selectedVehicle.name}
           </h1>
@@ -133,7 +133,7 @@ const VehicleDetailsPage = () => {
       <div className="bg-white border-b border-gray-200 px-6 py-3">
         <div className="flex flex-nowrap scrollbar-hide overflow-x-auto gap-4">
           {tabs.map((tab) => (
-            <button
+            <div
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors  ${
@@ -146,7 +146,7 @@ const VehicleDetailsPage = () => {
               {tab.id === 'faster' && <span>⚡</span>}
               {tab.id === 'cheaper' && <span>💰</span>}
               {tab.label}
-            </button>
+            </div>
           ))}
         </div>
       </div>
@@ -155,7 +155,7 @@ const VehicleDetailsPage = () => {
       <div className="flex-1 overflow-y-auto px-6 py-4 pb-32">
         <div className="space-y-3">
           {vehicleVariants.map((variant) => (
-            <button
+            <div
               key={variant.id}
               onClick={() => setSelectedVariant(variant)}
               className={`w-full bg-white rounded-2xl p-4 flex items-center border-2 transition-all ${
@@ -183,7 +183,7 @@ const VehicleDetailsPage = () => {
               <div className="ml-4 text-right">
                 <p className="text-lg font-bold text-gray-900">${variant.price}</p>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>

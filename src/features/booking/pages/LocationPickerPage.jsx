@@ -83,9 +83,9 @@ const LocationPickerPage = () => {
       {/* Header */}
       <div className="bg-white px-6 py-4 border-b border-gray-100 sticky top-0 z-10">
         <div className="flex items-center mb-4">
-          <button onClick={() => navigate(-1)} className="mr-4">
+          <div onClick={() => navigate(-1)} className="mr-4">
             <span className="text-2xl">←</span>
-          </button>
+          </div>
           <h1 className="text-lg font-semibold text-gray-900">
             {type === 'pickup' ? 'Pickup Location' : 'Dropoff Location'}
           </h1>
@@ -105,19 +105,19 @@ const LocationPickerPage = () => {
             🔍
           </span>
           {searchQuery && (
-            <button
+            <div
               onClick={() => setSearchQuery('')}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
               ✕
-            </button>
+            </div>
           )}
         </div>
       </div>
 
       {/* Current Location Button */}
       <div className="px-6 py-4 border-b border-gray-100">
-        <button
+        <div
           onClick={handleUseCurrentLocation}
           className="w-full flex items-center p-3 hover:bg-gray-50 rounded-xl transition-colors"
         >
@@ -132,7 +132,7 @@ const LocationPickerPage = () => {
               Enable location services
             </p>
           </div>
-        </button>
+        </div>
       </div>
 
       {/* Location Suggestions */}
@@ -144,7 +144,7 @@ const LocationPickerPage = () => {
             </h3>
             <div className="space-y-1">
               {suggestions.map((loc) => (
-                <button
+                <div
                   key={loc.id}
                   onClick={() => handleLocationSelect(loc)}
                   className="w-full flex items-start p-3 hover:bg-gray-50 rounded-xl transition-colors text-left"
@@ -161,7 +161,7 @@ const LocationPickerPage = () => {
                       {loc.address}
                     </p>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </>

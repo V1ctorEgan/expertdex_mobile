@@ -71,9 +71,9 @@ const BookingDetailsPage = () => {
       {/* Header */}
       <div className="bg-white px-6 py-4 border-b border-gray-100">
         <div className="flex items-center">
-          <button onClick={() => navigate(-1)} className="mr-4">
+          <div onClick={() => navigate(-1)} className="mr-4">
             <span className="text-2xl">←</span>
-          </button>
+          </div>
           <h1 className="text-lg font-semibold text-gray-900">
             Booking Details
           </h1>
@@ -174,7 +174,7 @@ const BookingDetailsPage = () => {
             </label>
             <div className="grid grid-cols-2 gap-3">
               {['cash', 'card'].map((method) => (
-                <button
+                <div
                   key={method}
                   onClick={() => setBookingDetails({
                     ...bookingDetails,
@@ -187,7 +187,7 @@ const BookingDetailsPage = () => {
                   }`}
                 >
                   {method}
-                </button>
+                </div>
               ))}
             </div>
           </div>
