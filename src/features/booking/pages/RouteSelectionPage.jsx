@@ -63,16 +63,16 @@ const RouteSelectionPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white  w-screen md:w-93 justify-center items-center border mx-auto">
+    <div className="min-h-screen bg-white  w-screen md:w-93 justify-center items-center  mx-auto">
       {/* Header */}
       <div className="bg-white px-6 py-4 border-b border-gray-100">
         <div className="flex items-center">
-          <button 
+          <div 
             onClick={() => navigate(-1)}
             className="mr-4"
           >
             <span className="text-2xl">✕</span>
-          </button>
+          </div>
           <p className="text-lg font-semibold text-gray-900">Your route</p>
         </div>
       </div>
@@ -81,9 +81,9 @@ const RouteSelectionPage = () => {
       <div className="px-6 py-6">
         {/* Pickup Location */}
         <div className="relative">
-          <button
+          <div
             onClick={handlePickupClick}
-            className="w-[85%] bg-gray-50 rounded-xl p-4 flex items-center text-left mb-4 hover:bg-gray-100 transition-colors border"
+            className="w-[85%] bg-gray-50 rounded-xl p-4 flex items-center text-left mb-4 hover:bg-gray-100 transition-colors "
           >
             <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center mr-3 shadow-sm">
               <span className="text-sm">🔍</span>
@@ -99,24 +99,24 @@ const RouteSelectionPage = () => {
               {/* <span className="text-white text-xs">📅</span> */}
               <img src={locateIcon} alt='location'/>
             </div>
-          </button>
+          </div>
 
           {/* Connecting Line */}
           <div className="absolute left-9 top-14 w-0.5 h-4 bg-gray-300"></div>
 
           {/* Swap Button */}
-          <button
+          <div
             color=''
             onClick={handleSwapLocations}
             disabled={!localPickup || !localDropoff}
-            className="absolute right-2 top-20 w-8 h-8 rounded-full bg-white border-2 border-red-50 flex items-center justify-center z-10 disabled:opacity-50"
+            className="absolute right-2 top-23 w-8 h-8  bg-transparent   flex items-center justify-center z-10 disabled:opacity-50"
           >
             <span className="text-2xl bg-white z-11">⇅</span>
-          </button>
+          </div>
         </div>
 
         {/* Dropoff Location */}
-        <button
+        <div
           onClick={handleDropoffClick}
           className="w-[85%] bg-gray-50 rounded-xl p-4 flex items-center text-left hover:bg-gray-100 transition-colors"
         >
@@ -134,7 +134,7 @@ const RouteSelectionPage = () => {
             {/* <span className="text-xs">📍</span> */}
             <img src={locateIcon} />
           </div>
-        </button>
+        </div>
 
         {/* Recent/Suggested Locations */}
         {!localPickup && !localDropoff && (
@@ -144,7 +144,7 @@ const RouteSelectionPage = () => {
             </h3>
             <div className="space-y-2">
               {[1, 2, 3].map((item) => (
-                <button
+                <div
                   key={item}
                   className="w-full flex items-center p-3 hover:bg-gray-50 rounded-xl transition-colors"
                   onClick={() => setLocalPickup(`Market square shop ${item}`)}
@@ -160,7 +160,7 @@ const RouteSelectionPage = () => {
                       Onitsha, Rivers State
                     </p>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </div>

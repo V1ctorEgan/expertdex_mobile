@@ -29,16 +29,16 @@ const BookingHomePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-24">
+    <div className="min-h-screen bg-white pb-24    max-w-md">
       {/* Header */}
-      <div className="bg-white px-6 pt-6 pb-4">
+      <div className="bg-white px-12 pt-6 pb-4">
         <div className="flex items-center justify-between mb-6">
-          <button 
+          <div 
             onClick={handleMenuClick}
             className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
           >
             <span className="text-xl">☰</span>
-          </button>
+          </div>
           <div className="flex-1 mx-4">
             <p className="text-[15px] font-semibold text-gray-900">
               Deliver anywhere, Anytime
@@ -49,7 +49,7 @@ const BookingHomePage = () => {
               </p>
             )}
           </div>
-          <button 
+          <div 
             onClick={handleProfileClick}
             className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center hover:bg-blue-100 transition-colors"
           >
@@ -62,7 +62,7 @@ const BookingHomePage = () => {
             ) : (
               <span className="text-blue-600">👤</span>
             )}
-          </button>
+          </div>
         </div>
       </div>
 
@@ -89,7 +89,7 @@ const BookingHomePage = () => {
         </h3>
         <div className="space-y-2">
           {mockRecentLocations.slice(0, 5).map((location) => (
-            <button
+            <div
               key={location.id}
               onClick={() => handleLocationSelect(location)}
               className="w-full bg-white rounded-xl p-4 flex items-center hover:bg-gray-50 transition-colors"
@@ -105,7 +105,7 @@ const BookingHomePage = () => {
                   {location.address}
                 </p>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>

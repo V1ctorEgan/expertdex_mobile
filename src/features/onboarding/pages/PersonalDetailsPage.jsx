@@ -183,9 +183,9 @@ const PersonalDetailsPage = () => {
     <div className="min-h-screen bg-white px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
-        <button onClick={handleBack} className="text-2xl">
+        <div onClick={handleBack} className="text-2xl">
           ←
-        </button>
+        </div>
         <div className="flex gap-2">
           <div className="w-8 h-1.5 rounded-full bg-gray-200"></div>
           <div className="w-8 h-1.5 rounded-full bg-blue-600"></div>
@@ -343,18 +343,18 @@ const PersonalDetailsPage = () => {
           </label>
           <div className="grid grid-cols-2 gap-3">
             {["Male", "Female"].map((g) => (
-              <button
+              <div
                 key={g}
                 type="button"
                 onClick={() => handleGenderSelect(g)}
-                className={`py-3 rounded-xl border transition-all font-medium ${
+                className={`py-3 rounded-xl border transition-all font-medium text-center ${
                   localData.gender === g
                     ? "border-blue-600 bg-blue-50 text-blue-600"
                     : "border-gray-900 text-gray-900"
                 }`}
               >
                 {g}
-              </button>
+              </div>
             ))}
           </div>
         </div>

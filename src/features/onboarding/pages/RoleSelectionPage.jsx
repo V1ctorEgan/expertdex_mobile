@@ -41,16 +41,16 @@ const RoleSelectionPage = () => {
     <div className="min-h-screen bg-white px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-16">
-        <button onClick={handleBack} className="text-2xl">
+        <div onClick={handleBack} className="text-2xl">
           ←
-        </button>
+        </div>
         <div className="flex gap-2">
           <div className="w-8 h-1.5 rounded-full bg-blue-600"></div>
           <div className="w-8 h-1.5 rounded-full bg-gray-200"></div>
         </div>
-        <button onClick={handleSkip} className="text-gray-400 font-medium">
+        <div onClick={handleSkip} className="text-gray-400 font-medium">
           Skip
-        </button>
+        </div>
       </header>
 
       {/* Content */}
@@ -68,17 +68,17 @@ const RoleSelectionPage = () => {
           </label>
           <div className="grid grid-cols-3 gap-3">
             {roles.map((role) => (
-              <button
+              <div
                 key={role.id}
                 onClick={() => handleRoleSelect(role.id)}
-                className={`py-3 px-2 rounded-full border transition-all text-sm font-medium ${
+                className={`py-3 jus  rounded-full border transition-all text-sm font-medium text-center ${
                   userType === role.id
                     ? "border-blue-600 bg-blue-50 text-blue-600"
                     : "border-gray-900 text-gray-900 bg-white"
                 }`}
               >
                 {role.label}
-              </button>
+              </div>
             ))}
           </div>
         </div>
