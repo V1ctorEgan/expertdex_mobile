@@ -95,9 +95,7 @@ const bookingSlice = createSlice({
     setDropoffLocation: (state, action) => {
       state.dropoffLocation = action.payload;
     },
-    setSelectedVehicle: (state, action) => {
-      state.selectedVehicle = action.payload;
-    },
+
     setBookingStep: (state, action) => {
       state.bookingStep = action.payload;
     },
@@ -124,6 +122,12 @@ const bookingSlice = createSlice({
     },
     setActiveBooking: (state, action) => {
       state.activeBooking = action.payload;
+    },
+    setSelectedVehicle: (state, action) => {
+      state.selectedVehicle = action.payload;
+    },
+    clearSelectedVehicle: (state) => {
+      state.selectedVehicle = null;
     },
   },
   extraReducers: (builder) => {
@@ -216,6 +220,7 @@ export const {
   resetBookingFlow,
   clearError,
   setActiveBooking,
+  clearSelectedVehicle,
 } = bookingSlice.actions;
 
 export default bookingSlice.reducer;

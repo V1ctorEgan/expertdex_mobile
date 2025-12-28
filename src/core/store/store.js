@@ -3,6 +3,7 @@ import authReducer from "../../features/auth/store/authSlice";
 import bookingReducer from "../../features/booking/store/bookingSlice";
 import providerReducer from "../../features/provider/store/providerSlice";
 import userReducer from "../../features/user/store/userSlice";
+import { onboardingReducer } from "../../features/onboarding/store";
 import uiReducer from "./uiSlice";
 
 export const store = configureStore({
@@ -12,7 +13,9 @@ export const store = configureStore({
     provider: providerReducer,
     user: userReducer,
     ui: uiReducer,
+    onboarding: onboardingReducer,
   },
+
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {

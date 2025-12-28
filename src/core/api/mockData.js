@@ -438,3 +438,227 @@ export const notificationTypes = {
   PROMOTION: "promotion",
   SYSTEM: "system",
 };
+
+// Add to existing mockData.js file
+
+// Mock Popular/Recent Locations
+export const mockRecentLocations = [
+  {
+    id: 1,
+    name: "Market Square Shop",
+    address: "Onitsha, Rivers State",
+    coordinates: { lat: 6.1667, lng: 6.7833 },
+    type: "recent",
+  },
+  {
+    id: 2,
+    name: "Main Market",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8156, lng: 7.0498 },
+    type: "recent",
+  },
+  {
+    id: 3,
+    name: "Aba Road Junction",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8242, lng: 7.0335 },
+    type: "saved",
+  },
+  {
+    id: 4,
+    name: "Ikwerre Road",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8281, lng: 7.0219 },
+    type: "recent",
+  },
+  {
+    id: 5,
+    name: "Rumuola Junction",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8456, lng: 6.9968 },
+    type: "saved",
+  },
+];
+
+// Mock All Available Locations (for search)
+export const mockAllLocations = [
+  {
+    id: 1,
+    name: "Market Square Shop",
+    address: "Onitsha, Rivers State",
+    coordinates: { lat: 6.1667, lng: 6.7833 },
+  },
+  {
+    id: 2,
+    name: "Main Market",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8156, lng: 7.0498 },
+  },
+  {
+    id: 3,
+    name: "Aba Road Junction",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8242, lng: 7.0335 },
+  },
+  {
+    id: 4,
+    name: "Ikwerre Road",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8281, lng: 7.0219 },
+  },
+  {
+    id: 5,
+    name: "Rumuola Junction",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8456, lng: 6.9968 },
+  },
+  {
+    id: 6,
+    name: "Trans-Amadi",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.7833, lng: 7.0167 },
+  },
+  {
+    id: 7,
+    name: "GRA Phase 2",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8156, lng: 7.0498 },
+  },
+  {
+    id: 8,
+    name: "Mile 1 Market",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.7711, lng: 7.0141 },
+  },
+  {
+    id: 9,
+    name: "Eleme Junction",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.7667, lng: 7.1167 },
+  },
+  {
+    id: 10,
+    name: "Choba",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8992, lng: 6.9172 },
+  },
+  {
+    id: 11,
+    name: "Alakahia",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.9, lng: 6.9167 },
+  },
+  {
+    id: 12,
+    name: "Woji",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8333, lng: 7.05 },
+  },
+  {
+    id: 13,
+    name: "Elelenwo",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.8667, lng: 7.05 },
+  },
+  {
+    id: 14,
+    name: "Oyigbo",
+    address: "Rivers State",
+    coordinates: { lat: 4.8833, lng: 7.1333 },
+  },
+  {
+    id: 15,
+    name: "Eliozu",
+    address: "Port Harcourt, Rivers State",
+    coordinates: { lat: 4.85, lng: 7.0333 },
+  },
+];
+
+// Vehicle types with detailed info
+export const mockVehicleTypes = [
+  {
+    id: "bike",
+    name: "Bike",
+    icon: "🏍️",
+    capacity: "50kg",
+    description: "Quick delivery for small items",
+    basePrice: 500,
+    pricePerKm: 50,
+    estimatedTime: "15-20 mins",
+    features: ["Fast delivery", "Small packages", "Documents"],
+  },
+  {
+    id: "van",
+    name: "Van",
+    icon: "🚐",
+    capacity: "500kg",
+    description: "Perfect for medium-sized deliveries",
+    basePrice: 2000,
+    pricePerKm: 150,
+    estimatedTime: "30-45 mins",
+    features: ["Medium loads", "Furniture parts", "Bulk items"],
+  },
+  {
+    id: "truck",
+    name: "Truck",
+    icon: "🚚",
+    capacity: "1000kg",
+    description: "For heavy and bulk deliveries",
+    basePrice: 3000,
+    pricePerKm: 200,
+    estimatedTime: "45-60 mins",
+    features: ["Heavy items", "Bulk delivery", "Construction materials"],
+  },
+  {
+    id: "van",
+    name: "Van",
+    icon: "🚚",
+    capacity: "1000kg",
+    description: "For heavy and bulk deliveries",
+    basePrice: 3000,
+    pricePerKm: 200,
+    estimatedTime: "45-60 mins",
+    features: ["Heavy items", "Bulk delivery", "Construction materials"],
+  },
+];
+// Extended vehicle types with variants
+export const mockVehicleVariants = {
+  bike: [
+    { id: "bike-standard", name: "Standard Bike", weight: "5kg", price: 500 },
+    {
+      id: "bike-express",
+      name: "Express Bike",
+      weight: "5kg",
+      price: 700,
+      recommended: true,
+    },
+  ],
+  van: [
+    { id: "van-mini", name: "Mini Van", weight: "1-2 kg", price: 40 },
+    {
+      id: "van-standard",
+      name: "Standard Van",
+      weight: "5-10 kg",
+      price: 80,
+      recommended: true,
+    },
+    { id: "van-cargo", name: "Cargo Van", weight: "15-25 kg", price: 80 },
+    {
+      id: "van-long-cargo",
+      name: "Long Cargo Van",
+      weight: "25-40 kg",
+      price: 100,
+    },
+  ],
+  truck: [
+    { id: "truck-small", name: "Small Truck", weight: "100kg", price: 3000 },
+    {
+      id: "truck-medium",
+      name: "Medium Truck",
+      weight: "500kg",
+      price: 5000,
+      recommended: true,
+    },
+    { id: "truck-large", name: "Large Truck", weight: "1000kg", price: 8000 },
+  ],
+};

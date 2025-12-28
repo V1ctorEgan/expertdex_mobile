@@ -8,13 +8,13 @@ const Button = ({ children, onClick, disabled, className = "", variant = "primar
   };
 
   return (
-    <button 
+    <div 
       onClick={onClick} 
       disabled={disabled}
-      className={`${baseStyles} ${variants[variant]} ${className}`}
+      className={`${baseStyles} ${variants[variant]} ${className} text-center`}
     >
       {children}
-    </button>
+    </div>
   );
 };
 

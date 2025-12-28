@@ -77,3 +77,14 @@ export const useBookingStep = () =>
 export const useIsOnline = () =>
   useAppSelector((state) => state.provider.isOnline);
 export const useTheme = () => useAppSelector((state) => state.ui.theme);
+
+export const useOnboarding = () => {
+  return useAppSelector((state) => ({
+    step: state.onboarding.step,
+    userType: state.onboarding.userType,
+    formData: state.onboarding.formData,
+    errors: state.onboarding.errors,
+    isLoading: state.onboarding.isLoading,
+    isComplete: state.onboarding.isComplete,
+  }));
+};
