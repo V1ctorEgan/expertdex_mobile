@@ -101,9 +101,9 @@ const VehicleDetailsPage = () => {
           <div onClick={handleBack} className="mr-4">
             <span className="text-2xl">←</span>
           </div>
-          <h1 className="text-lg font-semibold text-gray-900">
+          <p className="text-lg font-semibold text-gray-900">
             {selectedVehicle.name}
-          </h1>
+          </p>
         </div>
       </div>
 
