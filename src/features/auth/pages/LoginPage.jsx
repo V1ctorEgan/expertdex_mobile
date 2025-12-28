@@ -131,9 +131,9 @@ const LoginPage = () => {
               />
               <span className="ml-2 text-sm text-gray-600">Remember me</span>
             </label>
-            <button className="text-sm text-blue-600 font-semibold hover:underline">
+            <div className="text-sm text-blue-600  font-semibold hover:underline">
               Forgot Password?
-            </button>
+            </div>
           </div>
         </div>
 
@@ -169,14 +169,14 @@ const LoginPage = () => {
 
         {/* Social Login Buttons (Optional) */}
         <div className="grid grid-cols-2 gap-3 mb-8">
-          <button className="flex items-center justify-center py-3 px-4 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors">
+          <div className="flex items-center justify-center py-3 px-4 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors">
             <span className="mr-2">🔵</span>
             <span className="text-sm font-medium text-gray-700">Google</span>
-          </button>
-          <button className="flex items-center justify-center py-3 px-4 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors">
+          </div>
+          <div className="flex items-center justify-center py-3 px-4 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors">
             <span className="mr-2">📘</span>
             <span className="text-sm font-medium text-gray-700">Facebook</span>
-          </button>
+          </div>
         </div>
 
         {/* Test Credentials Section */}
@@ -195,7 +195,7 @@ const LoginPage = () => {
 
           <div className="space-y-2">
             {/* Customer Account */}
-            <button
+            <div
               onClick={() => handleQuickLogin('customer@expertdex.com', 'password123')}
               className="w-full text-left p-3 bg-white rounded-xl hover:shadow-md transition-all border border-blue-100"
             >
@@ -211,10 +211,10 @@ const LoginPage = () => {
                 </div>
                 <span className="text-blue-600 text-sm">→</span>
               </div>
-            </button>
+            </div>
 
             {/* Provider Account */}
-            <button
+            <div
               onClick={() => handleQuickLogin('provider@expertdex.com', 'password123')}
               className="w-full text-left p-3 bg-white rounded-xl hover:shadow-md transition-all border border-blue-100"
             >
@@ -230,7 +230,7 @@ const LoginPage = () => {
                 </div>
                 <span className="text-blue-600 text-sm">→</span>
               </div>
-            </button>
+            </div>
           </div>
 
           <div className="mt-3 pt-3 border-t border-blue-100">
