@@ -40,7 +40,7 @@ const BookingSuccessPage = () => {
         Booking Confirmed!
       </h1>
       
-      <p className="text-center text-gray-600 mb-8 max-w-sm">
+      <p className="text-center text-gray-600 font-semibold mb-8 max-w-sm">
         Your transport request has been sent to available drivers in your area
       </p>
 
