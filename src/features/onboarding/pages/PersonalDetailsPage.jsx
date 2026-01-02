@@ -196,7 +196,7 @@ const PersonalDetailsPage = () => {
       {/* Content */}
       <main className="flex-1 overflow-y-auto">
         <h1 className="text-2xl font-bold text-center text-gray-900 mb-3">
-          Complete Your Profile
+          Complete Your Profile-
         </h1>
         <p className="text-center text-gray-500 text-sm leading-relaxed mb-6">
           We would like to know more about you so that we can personalize your experience
