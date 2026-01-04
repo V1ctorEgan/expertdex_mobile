@@ -17,6 +17,7 @@ import VehicleDetailsPage from '../../features/booking/pages/VehicleDetailsPage'
 import VehicleConfirmationPage from '../../features/booking/pages/VehicleConfirmationPage';
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
+import Driversignup from '../../features/onboarding/pages/driver/Driversignup';
 
 // Temporary placeholder components
 const Dashboard = () => <div className="p-8">Dashboard - Coming Soon</div>;
@@ -80,6 +81,19 @@ function AppRouter() {
             </PublicRoute>
           } 
         />
+
+        {/* this is where i am starting my edit of the drivers route .  */}
+
+
+        <Route 
+          path="/onboarding/driversignup" 
+          element={
+            // <PublicRoute>
+              <Driversignup/>
+            // </PublicRoute>
+          } 
+        />
+
         
         {/* Booking Routes - Protected (Customer) */}
         <Route 

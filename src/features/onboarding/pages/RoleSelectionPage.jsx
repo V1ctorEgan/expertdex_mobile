@@ -22,7 +22,11 @@ const RoleSelectionPage = () => {
   const handleNext = () => {
     if (userType) {
       dispatch(nextStep());
-      navigate('/onboarding/details');
+      if (userType === 'driver') {
+        navigate('/onboarding/driversignup');
+      } else {
+        navigate('/onboarding/details');
+      }
     }
   };
 
