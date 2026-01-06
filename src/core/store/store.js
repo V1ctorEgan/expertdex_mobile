@@ -5,7 +5,7 @@ import providerReducer from "../../features/provider/store/providerSlice";
 import userReducer from "../../features/user/store/userSlice";
 import { onboardingReducer } from "../../features/onboarding/store";
 import uiReducer from "./uiSlice";
-
+// import { paymentReducer } from "../../features/payment/store";
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -14,6 +14,7 @@ export const store = configureStore({
     user: userReducer,
     ui: uiReducer,
     onboarding: onboardingReducer,
+    // payment: paymentReducer,
   },
 
   middleware: (getDefaultMiddleware) =>

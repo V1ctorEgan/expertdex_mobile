@@ -6,3 +6,6 @@ export { default as RouteSelectionPage } from "./RouteSelectionPage";
 export { default as LocationPickerPage } from "./LocationPickerPage";
 export { default as BookingDetailsPage } from "./BookingDetailsPage";
 export { default as BookingSuccessPage } from "./BookingSuccessPage";
+export { default as PaymentPage } from "./PaymentPage";
+export { default as PackageDetailsPage } from "./PackageDetailsPage";
+export { default as RecipientInfoPage } from "./RecipientInfoPage";

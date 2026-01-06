@@ -15,8 +15,15 @@ import BookingSuccessPage from '../../features/booking/pages/BookingSuccessPage'
 import VehicleSelectionPage from '../../features/booking/pages/VehicleSelectionPage';
 import VehicleDetailsPage from '../../features/booking/pages/VehicleDetailsPage'; 
 import VehicleConfirmationPage from '../../features/booking/pages/VehicleConfirmationPage';
+import PaymentPage from '../../features/booking/pages/PaymentPage';
+import PackageDetailsPage from '../../features/booking/pages/PackageDetailsPage';
+import RecipientInfoPage from '../../features/booking/pages/RecipientInfoPage';
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
+import AuthenticationPage from '../../features/booking/pages/AuthenticationPage';
+
+// Payment Pages
+// import ConfirmOrderPage from '../../features/payment/pages/ConfirmOrderPage';
 
 // Temporary placeholder components
 const Dashboard = () => <div className="p-8">Dashboard - Coming Soon</div>;
@@ -146,7 +153,39 @@ function AppRouter() {
             </ProtectedRoute>
           } 
         />
-        
+        <Route 
+          path="/booking/authentication" 
+          element={
+            <ProtectedRoute>
+              <AuthenticationPage />
+            </ProtectedRoute>
+          } 
+        />
+
+        <Route 
+          path="/booking/payment" 
+          element={
+            <ProtectedRoute>
+              <PaymentPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/booking/package-details" 
+          element={
+            <ProtectedRoute>
+              <PackageDetailsPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/booking/recipient-info" 
+          element={
+            <ProtectedRoute>
+              <RecipientInfoPage />
+            </ProtectedRoute>
+          } 
+        />
         {/* Dashboard Routes */}
         <Route 
           path="/dashboard" 
