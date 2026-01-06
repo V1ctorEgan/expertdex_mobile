@@ -20,10 +20,12 @@ import PackageDetailsPage from '../../features/booking/pages/PackageDetailsPage'
 import RecipientInfoPage from '../../features/booking/pages/RecipientInfoPage';
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
+
 import AuthenticationPage from '../../features/booking/pages/AuthenticationPage';
 
 // Payment Pages
 // import ConfirmOrderPage from '../../features/payment/pages/ConfirmOrderPage';
+import Driversignup from '../../features/onboarding/pages/driver/Driversignup';
 
 // Temporary placeholder components
 const Dashboard = () => <div className="p-8">Dashboard - Coming Soon</div>;
@@ -87,6 +89,19 @@ function AppRouter() {
             </PublicRoute>
           } 
         />
+
+        {/* this is where i am starting my edit of the drivers route .  */}
+
+
+        <Route 
+          path="/onboarding/driversignup" 
+          element={
+            // <PublicRoute>
+              <Driversignup/>
+            // </PublicRoute>
+          } 
+        />
+
         
         {/* Booking Routes - Protected (Customer) */}
         <Route 

@@ -23,7 +23,11 @@ const RoleSelectionPage = () => {
     console.log(userType)
     if (userType === "user") {
       dispatch(nextStep());
-      navigate('/onboarding/details');
+      if (userType === 'driver') {
+        navigate('/onboarding/driversignup');
+      } else {
+        navigate('/onboarding/details');
+      }
     }
   };
 
