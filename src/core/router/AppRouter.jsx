@@ -18,6 +18,7 @@ import VehicleConfirmationPage from '../../features/booking/pages/VehicleConfirm
 import PaymentPage from '../../features/booking/pages/PaymentPage';
 import PackageDetailsPage from '../../features/booking/pages/PackageDetailsPage';
 import RecipientInfoPage from '../../features/booking/pages/RecipientInfoPage';
+import LocationPermissionPage from '../../features/booking/pages/LocationPermissionPage';
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
 
@@ -96,9 +97,9 @@ function AppRouter() {
         <Route 
           path="/onboarding/driversignup" 
           element={
-            // <PublicRoute>
+            <PublicRoute>
               <Driversignup/>
-            // </PublicRoute>
+           </PublicRoute>
           } 
         />
 
@@ -149,6 +150,14 @@ function AppRouter() {
           element={
             <ProtectedRoute>
               <VehicleSelectionPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/booking/location-permission" 
+          element={
+            <ProtectedRoute>
+              <LocationPermissionPage />
             </ProtectedRoute>
           } 
         />
