@@ -9,17 +9,14 @@ const Input = ({
   isTextArea, 
   name,
   error,
-  disabled = false,
   required = false,
 }) => {
-  const baseClasses = `w-full px-4 py-3 rounded-xl border border-gray-900 
-    focus:border-blue-600 outline-none transition-all
+  const baseClasses = `w-full px-4 py-3 rounded-xl border transition-all text-sm
     text-gray-900 bg-white
     placeholder:text-gray-400
+    focus:outline-none
     disabled:bg-gray-100 disabled:cursor-not-allowed
-    [-webkit-text-fill-color:theme(colors.gray.900)]
-    ${error ? 'border-red-500 focus:border-red-500' : ''}
-    ${isTextArea ? 'text-sm' : 'text-base'}`;
+    ${error ? 'border-red-500 focus:border-red-500' : 'border-gray-900 focus:border-blue-600'}`;
   
   return (
     <div className="mb-4 w-full">
@@ -35,9 +32,7 @@ const Input = ({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          disabled={disabled}
           className={`${baseClasses} min-h-25 resize-none`}
-          style={{ WebkitTextFillColor: '#111827' }}
         />
       ) : (
         <input
@@ -46,10 +41,7 @@ const Input = ({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          disabled={disabled}
           className={baseClasses}
-          style={{ WebkitTextFillColor: '#111827' }}
-          autoComplete={type === 'password' ? 'current-password' : 'on'}
         />
       )}
       {error && (

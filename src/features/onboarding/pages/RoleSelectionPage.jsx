@@ -8,7 +8,7 @@ const RoleSelectionPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { userType } = useSelector((state) => state.onboarding);
-
+  
   const roles = [
     { id: 'user', label: 'User' },
     { id: 'driver', label: 'Driver' },
@@ -20,14 +20,17 @@ const RoleSelectionPage = () => {
   };
 
   const handleNext = () => {
-    if (userType) {
-      dispatch(nextStep());
-      if (userType === 'driver') {
+    console.log(userType)
+    dispatch(nextStep());
+    if (userType === "user") {
+      navigate('/onboarding/details');
+    }else if (userType === 'driver') {
         navigate('/onboarding/driversignup');
-      } else {
+      } 
+      else {
         navigate('/onboarding/details');
       }
-    }
+    
   };
 
   const handleBack = () => {

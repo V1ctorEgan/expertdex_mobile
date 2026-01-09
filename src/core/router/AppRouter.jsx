@@ -15,8 +15,17 @@ import BookingSuccessPage from '../../features/booking/pages/BookingSuccessPage'
 import VehicleSelectionPage from '../../features/booking/pages/VehicleSelectionPage';
 import VehicleDetailsPage from '../../features/booking/pages/VehicleDetailsPage'; 
 import VehicleConfirmationPage from '../../features/booking/pages/VehicleConfirmationPage';
+import PaymentPage from '../../features/booking/pages/PaymentPage';
+import PackageDetailsPage from '../../features/booking/pages/PackageDetailsPage';
+import RecipientInfoPage from '../../features/booking/pages/RecipientInfoPage';
+import LocationPermissionPage from '../../features/booking/pages/LocationPermissionPage';
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
+
+import AuthenticationPage from '../../features/booking/pages/AuthenticationPage';
+
+// Payment Pages
+// import ConfirmOrderPage from '../../features/payment/pages/ConfirmOrderPage';
 import Driversignup from '../../features/onboarding/pages/driver/Driversignup';
 
 // Temporary placeholder components
@@ -88,9 +97,9 @@ function AppRouter() {
         <Route 
           path="/onboarding/driversignup" 
           element={
-            // <PublicRoute>
+            <PublicRoute>
               <Driversignup/>
-            // </PublicRoute>
+           </PublicRoute>
           } 
         />
 
@@ -145,6 +154,14 @@ function AppRouter() {
           } 
         />
         <Route 
+          path="/booking/location-permission" 
+          element={
+            <ProtectedRoute>
+              <LocationPermissionPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
           path="/booking/vehicle-details" 
           element={
             <ProtectedRoute>
@@ -160,7 +177,39 @@ function AppRouter() {
             </ProtectedRoute>
           } 
         />
-        
+        <Route 
+          path="/booking/authentication" 
+          element={
+            <ProtectedRoute>
+              <AuthenticationPage />
+            </ProtectedRoute>
+          } 
+        />
+
+        <Route 
+          path="/booking/payment" 
+          element={
+            <ProtectedRoute>
+              <PaymentPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/booking/package-details" 
+          element={
+            <ProtectedRoute>
+              <PackageDetailsPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/booking/recipient-info" 
+          element={
+            <ProtectedRoute>
+              <RecipientInfoPage />
+            </ProtectedRoute>
+          } 
+        />
         {/* Dashboard Routes */}
         <Route 
           path="/dashboard" 

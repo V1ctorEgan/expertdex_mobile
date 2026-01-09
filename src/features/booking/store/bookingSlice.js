@@ -129,6 +129,14 @@ const bookingSlice = createSlice({
     clearSelectedVehicle: (state) => {
       state.selectedVehicle = null;
     },
+    updateRecipientInfo: (state, action) => {
+      if (state.currentBooking) {
+        state.currentBooking = {
+          ...state.currentBooking,
+          ...action.payload,
+        };
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -221,6 +229,7 @@ export const {
   clearError,
   setActiveBooking,
   clearSelectedVehicle,
+  updateRecipientInfo,
 } = bookingSlice.actions;
 
 export default bookingSlice.reducer;

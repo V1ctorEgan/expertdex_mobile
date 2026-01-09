@@ -5,24 +5,16 @@ const initialState = {
   step: 1, // 1: Role Selection, 2: Personal Details
   userType: null, // 'user', 'driver', or 'company'
   formData: {
-    // Personal Info
-    firstName: "",
-    lastName: "",
+    // Personal Info - matching backend
+    name: "",
     email: "",
-    phone: "",
-    password: "",
+    phoneNumber: "",
+    pwd: "",
     confirmPassword: "",
-    bio: "",
-    dob: "",
-    gender: "",
-
-    // Company/Driver specific
-    companyName: "",
-    vehicleType: "",
+    accountType: "",
 
     // Preferences
     acceptTerms: false,
-    profileImage: null,
   },
   errors: {},
   isLoading: false,
@@ -50,6 +42,14 @@ const onboardingSlice = createSlice({
   reducers: {
     setUserType: (state, action) => {
       state.userType = action.payload;
+      // Map to accountType
+      if (action.payload === "user") {
+        state.formData.accountType = "individual";
+      } else if (action.payload === "driver") {
+        state.formData.accountType = "driver";
+      } else if (action.payload === "company") {
+        state.formData.accountType = "company";
+      }
     },
 
     nextStep: (state) => {
@@ -90,10 +90,6 @@ const onboardingSlice = createSlice({
       state.errors = {};
     },
 
-    setProfileImage: (state, action) => {
-      state.formData.profileImage = action.payload;
-    },
-
     resetOnboarding: (state) => {
       return initialState;
     },
@@ -130,7 +126,6 @@ export const {
   setFieldError,
   clearFieldError,
   clearAllErrors,
-  setProfileImage,
   resetOnboarding,
   completeOnboarding,
 } = onboardingSlice.actions;

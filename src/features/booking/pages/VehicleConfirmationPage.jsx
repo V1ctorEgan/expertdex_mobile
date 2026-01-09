@@ -18,7 +18,7 @@ const VehicleConfirmationPage = () => {
 
   const handleConfirm = () => {
     // Navigate to route selection
-    navigate('/booking/route');
+    navigate('/booking/authentication');
   };
 
   const handleClose = () => {

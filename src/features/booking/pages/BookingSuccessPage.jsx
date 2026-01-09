@@ -20,7 +20,7 @@ const BookingSuccessPage = () => {
 
   const handleViewBooking = () => {
     if (currentBooking) {
-      navigate(`/booking/track/${currentBooking.id}`);
+       navigate('/booking/package-details');
     }
   };
 
