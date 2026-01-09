@@ -35,7 +35,8 @@ const RoleSelectionPage = () => {
 
   const handleBack = () => {
     navigate('/login');
-  };v
+  }
+  
 
   const handleSkip = () => {
     // Default to user if skipped
