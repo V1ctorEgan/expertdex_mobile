@@ -293,7 +293,7 @@ const Driversignup = () => {
     <div className="min-h-screen bg-white text-black px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
-        <div onClick={goBack} className="text-2xl  ">
+        <div onClick={goBack} className="text-2xl   ">
           <ArrowBigLeft/>
           {/* <ArrowLeft/>   */}
         </div>

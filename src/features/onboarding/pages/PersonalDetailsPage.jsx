@@ -144,7 +144,7 @@ const PersonalDetailsPage = () => {
     <div className="min-h-screen bg-white px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
-        <div onClick={handleBack} className="text-2xl cursor-pointer">
+        <div onClick={handleBack} className="text-2xl cursor-pointer text-black ">
           <ArrowBigLeft/>
         </div>
         <div className="flex gap-2">
