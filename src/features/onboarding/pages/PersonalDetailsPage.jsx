@@ -11,6 +11,7 @@ import {
 import { register } from "../../auth/store/authSlice";
 import Button from "../../../shared/components/ui/Button";
 import Input from "../../../shared/components/ui/Input";
+import { ArrowBigLeft } from "lucide-react";
 
 const PersonalDetailsPage = () => {
   const navigate = useNavigate();
@@ -144,7 +145,7 @@ const PersonalDetailsPage = () => {
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
         <div onClick={handleBack} className="text-2xl cursor-pointer">
-          ←
+          <ArrowBigLeft/>
         </div>
         <div className="flex gap-2">
           <div className="w-8 h-1.5 rounded-full bg-gray-200"></div>

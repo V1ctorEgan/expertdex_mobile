@@ -1,17 +1,38 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { updateFormData, setFieldError, clearFieldError, clearAllErrors, completeOnboardingProcess } from "../../store/onboardingSlice";
+import {
+  updateFormData,
+  setFieldError,
+  clearFieldError,
+  clearAllErrors,
+  completeOnboardingProcess,
+} from "../../store/onboardingSlice";
 // import { register } from "../../auth/store/authSlice";
 import Input from "../../../../shared/components/ui/Input";
 import Button from "../../../../shared/components/ui/Button";
-import { CloudDownload, CloudUploadIcon, LocateIcon, MapIcon, MapPin, MapPinCheck, MapPinHouseIcon, MapPinPen, MapPinX } from "lucide-react";
+import {
+  ArrowBigLeft,
+  ArrowLeft,
+  CloudDownload,
+  CloudUploadIcon,
+  LocateIcon,
+  MapIcon,
+  MapPin,
+  MapPinCheck,
+  MapPinHouseIcon,
+  MapPinPen,
+  MapPinX,
+  StepBack,
+} from "lucide-react";
 import LocationPickerPage from "../../../booking/pages/LocationPickerPage";
 
 const Driversignup = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { formData, userType, errors } = useSelector((state) => state.onboarding);
+  const { formData, userType, errors } = useSelector(
+    (state) => state.onboarding
+  );
   const { isLoading } = useSelector((state) => state.auth);
 
   // Step state
@@ -45,27 +66,39 @@ const Driversignup = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    const fieldValue = type === 'checkbox' ? checked : value;
+    const fieldValue = type === "checkbox" ? checked : value;
     setLocalData({ ...localData, [name]: fieldValue });
     if (errors[name]) dispatch(clearFieldError(name));
   };
 
   const handleGenderSelect = (gender) => {
     setLocalData({ ...localData, gender });
-    if (errors.gender) dispatch(clearFieldError('gender'));
+    if (errors.gender) dispatch(clearFieldError("gender"));
   };
 
   const handleProfileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) return dispatch(setFieldError({ field: 'profileImage', error: 'Please upload an image file' }));
-    if (file.size > 5 * 1024 * 1024) return dispatch(setFieldError({ field: 'profileImage', error: 'Image size should be less than 5MB' }));
+    if (!file.type.startsWith("image/"))
+      return dispatch(
+        setFieldError({
+          field: "profileImage",
+          error: "Please upload an image file",
+        })
+      );
+    if (file.size > 5 * 1024 * 1024)
+      return dispatch(
+        setFieldError({
+          field: "profileImage",
+          error: "Image size should be less than 5MB",
+        })
+      );
 
     const reader = new FileReader();
     reader.onloadend = () => {
       setProfilePreview(reader.result);
       setLocalData({ ...localData, profileImage: reader.result });
-      dispatch(clearFieldError('profileImage'));
+      dispatch(clearFieldError("profileImage"));
     };
     reader.readAsDataURL(file);
   };
@@ -74,13 +107,24 @@ const Driversignup = () => {
   const handleLicenseUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) return dispatch(setFieldError({ field: 'licenseImage', error: 'Please upload an image file' }));
+    if (!file.type.startsWith("image/"))
+      return dispatch(
+        setFieldError({
+          field: "licenseImage",
+          error: "Please upload an image file",
+        })
+      );
 
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       if (img.width < 300 || img.height < 300) {
-        dispatch(setFieldError({ field: 'licenseImage', error: 'Image must be at least 300x300 pixels' }));
+        dispatch(
+          setFieldError({
+            field: "licenseImage",
+            error: "Image must be at least 300x300 pixels",
+          })
+        );
         URL.revokeObjectURL(objectUrl);
         return;
       }
@@ -88,14 +132,20 @@ const Driversignup = () => {
       // Read as DataURL
       const reader = new FileReader();
       reader.onloadend = () => {
-        setLocalData({ ...localData, licenseImage: reader.result, licensePreview: reader.result });
-        dispatch(clearFieldError('licenseImage'));
+        setLocalData({
+          ...localData,
+          licenseImage: reader.result,
+          licensePreview: reader.result,
+        });
+        dispatch(clearFieldError("licenseImage"));
       };
       reader.readAsDataURL(file);
       URL.revokeObjectURL(objectUrl);
     };
     img.onerror = () => {
-      dispatch(setFieldError({ field: 'licenseImage', error: 'Invalid image file' }));
+      dispatch(
+        setFieldError({ field: "licenseImage", error: "Invalid image file" })
+      );
       URL.revokeObjectURL(objectUrl);
     };
     img.src = objectUrl;
@@ -105,19 +155,28 @@ const Driversignup = () => {
     dispatch(clearAllErrors());
     let ok = true;
     if (!localData.phone?.trim()) {
-      dispatch(setFieldError({ field: 'phone', error: 'Phone is required' }));
+      dispatch(setFieldError({ field: "phone", error: "Phone is required" }));
       ok = false;
     }
     if (!localData.dob) {
-      dispatch(setFieldError({ field: 'dob', error: 'Date of birth is required' }));
+      dispatch(
+        setFieldError({ field: "dob", error: "Date of birth is required" })
+      );
       ok = false;
     }
     if (!localData.gender) {
-      dispatch(setFieldError({ field: 'gender', error: 'Please select a gender' }));
+      dispatch(
+        setFieldError({ field: "gender", error: "Please select a gender" })
+      );
       ok = false;
     }
-    if (localData.ownCar !== 'yes' && localData.ownCar !== 'no') {
-      dispatch(setFieldError({ field: 'ownCar', error: 'Please indicate if you own a car' }));
+    if (localData.ownCar !== "yes" && localData.ownCar !== "no") {
+      dispatch(
+        setFieldError({
+          field: "ownCar",
+          error: "Please indicate if you own a car",
+        })
+      );
       ok = false;
     }
     return ok;
@@ -126,20 +185,70 @@ const Driversignup = () => {
   const validateStep2 = () => {
     dispatch(clearAllErrors());
     let ok = true;
-    if (!localData.firstName.trim()) { dispatch(setFieldError({ field: 'firstName', error: 'First name is required' })); ok = false; }
-    if (!localData.lastName.trim()) { dispatch(setFieldError({ field: 'lastName', error: 'Last name is required' })); ok = false; }
-    if (!localData.username.trim()) { dispatch(setFieldError({ field: 'username', error: 'Username is required' })); ok = false; }
-    if (!localData.vehicleName.trim()) { dispatch(setFieldError({ field: 'vehicleName', error: 'Vehicle name is required' })); ok = false; }
-    if (!localData.vehicleModel.trim()) { dispatch(setFieldError({ field: 'vehicleModel', error: 'Vehicle model is required' })); ok = false; }
-    if (!localData.vehicleColor.trim()) { dispatch(setFieldError({ field: 'vehicleColor', error: 'Vehicle color is required' })); ok = false; }
+    if (!localData.firstName.trim()) {
+      dispatch(
+        setFieldError({ field: "firstName", error: "First name is required" })
+      );
+      ok = false;
+    }
+    if (!localData.lastName.trim()) {
+      dispatch(
+        setFieldError({ field: "lastName", error: "Last name is required" })
+      );
+      ok = false;
+    }
+    if (!localData.username.trim()) {
+      dispatch(
+        setFieldError({ field: "username", error: "Username is required" })
+      );
+      ok = false;
+    }
+    if (!localData.vehicleName.trim()) {
+      dispatch(
+        setFieldError({
+          field: "vehicleName",
+          error: "Vehicle name is required",
+        })
+      );
+      ok = false;
+    }
+    if (!localData.vehicleModel.trim()) {
+      dispatch(
+        setFieldError({
+          field: "vehicleModel",
+          error: "Vehicle model is required",
+        })
+      );
+      ok = false;
+    }
+    if (!localData.vehicleColor.trim()) {
+      dispatch(
+        setFieldError({
+          field: "vehicleColor",
+          error: "Vehicle color is required",
+        })
+      );
+      ok = false;
+    }
     return ok;
   };
 
   const validateStep3 = () => {
     dispatch(clearAllErrors());
     let ok = true;
-    if (!localData.licenseImage) { dispatch(setFieldError({ field: 'licenseImage', error: 'Please upload your license/registration image' })); ok = false; }
-    if (!localData.nin.trim()) { dispatch(setFieldError({ field: 'nin', error: 'NIN is required' })); ok = false; }
+    if (!localData.licenseImage) {
+      dispatch(
+        setFieldError({
+          field: "licenseImage",
+          error: "Please upload your license/registration image",
+        })
+      );
+      ok = false;
+    }
+    if (!localData.nin.trim()) {
+      dispatch(setFieldError({ field: "nin", error: "NIN is required" }));
+      ok = false;
+    }
     return ok;
   };
 
@@ -156,7 +265,7 @@ const Driversignup = () => {
   const goBack = () => {
     if (step > 1) setStep(step - 1);
     else {
-      navigate('/onboarding');
+      navigate("/onboarding");
     }
   };
 
@@ -168,23 +277,42 @@ const Driversignup = () => {
 
     try {
       // Try to complete onboarding (backend call)
-      await dispatch(completeOnboardingProcess({ ...formData, ...localData })).unwrap();
+      await dispatch(
+        completeOnboardingProcess({ ...formData, ...localData })
+      ).unwrap();
       // On success navigate to provider dashboard
-      navigate('/provider/dashboard');
+      navigate("/provider/dashboard");
     } catch (err) {
-      dispatch(setFieldError({ field: 'submit', error: err || 'Submission failed' }));
+      dispatch(
+        setFieldError({ field: "submit", error: err || "Submission failed" })
+      );
     }
   };
 
   return (
-    <div className="min-h-screen bg-white px-6 py-4 flex flex-col max-w-md mx-auto">
+    <div className="min-h-screen bg-white text-black px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
-      <div onClick={goBack} className="text-2xl">←</div>
+        <div onClick={goBack} className="text-2xl  ">
+          <ArrowBigLeft/>
+          {/* <ArrowLeft/>   */}
+        </div>
         <div className="flex gap-2">
-          <div className={`w-6 h-1 rounded-full ${step >= 1 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
-          <div className={`w-6 h-1 rounded-full ${step >= 2 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
-          <div className={`w-6 h-1 rounded-full ${step >= 3 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
+          <div
+            className={`w-6 h-1 rounded-full ${
+              step >= 1 ? "bg-blue-600" : "bg-gray-200"
+            }`}
+          ></div>
+          <div
+            className={`w-6 h-1 rounded-full ${
+              step >= 2 ? "bg-blue-600" : "bg-gray-200"
+            }`}
+          ></div>
+          <div
+            className={`w-6 h-1 rounded-full ${
+              step >= 3 ? "bg-blue-600" : "bg-gray-200"
+            }`}
+          ></div>
         </div>
         <div className="w-12"></div>
       </header>
@@ -192,113 +320,362 @@ const Driversignup = () => {
       <main className="flex-1 overflow-y-auto">
         {step === 1 && (
           <>
-            <h1 className="text-sm- font-bold text-center text-gray-900 mb-3"> Welcome to Driver Logistics </h1>
-            <p className="text-center text-gray-500 text-sm mb-6">We would like to know more about you so that we can
-               personalize your experience here on Work-X</p>
+            <h1 className="text-sm- font-bold text-center text-gray-900 mb-3">
+              {" "}
+              Welcome to Driver Logistics{" "}
+            </h1>
+            <p className="text-center text-gray-500 text-sm mb-6">
+              We would like to know more about you so that we can personalize
+              your experience here on Work-X
+            </p>
 
             <div className="flex justify-center mb-6">
               <label className="cursor-pointer">
-                <input type="file" accept="image/*" onChange={handleProfileUpload} className="hidden" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProfileUpload}
+                  className="hidden"
+                />
                 <div className="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center border-2 border-dashed border-gray-400 hover:border-blue-500 transition-colors overflow-hidden">
                   {profilePreview ? (
-                    <img src={profilePreview} alt="Profile" className="w-full h-full object-cover" />
+                    <img
+                      src={profilePreview}
+                      alt="Profile"
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <span className="text-3xl text-gray-500">+</span>
                   )}
                 </div>
               </label>
             </div>
-         
 
-            <Input label="Bio" name="bio" isTextArea value={localData.bio} onChange={handleChange} placeholder="Tell us about yourself..." />
-            <Input label="Phone number" name="phone" type="tel" value={localData.phone} onChange={handleChange} placeholder="+234 803 456 7890" />
-            {errors.phone && <p className="text-red-500 text-xs -mt-3 mb-3">{errors.phone}</p>}
+            <Input
+              label="Bio"
+              name="bio"
+              isTextArea
+              value={localData.bio}
+              onChange={handleChange}
+              placeholder="Tell us about yourself..."
+            />
+            <Input
+              label="Phone number"
+              name="phone"
+              type="tel"
+              value={localData.phone}
+              onChange={handleChange}
+              placeholder="+234 803 456 7890"
+              required
+            />
+            {errors.phone && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.phone}</p>
+            )}
 
-            <Input label="Date of Birth" name="dob" type="date" value={localData.dob} onChange={handleChange} />
-            {errors.dob && <p className="text-red-500 text-xs -mt-3 mb-3">{errors.dob}</p>}
+            <Input
+              label="Date of Birth"
+              name="dob"
+              type="date"
+              value={localData.dob}
+              onChange={handleChange}
+               required
+            />
+            {errors.dob && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.dob}</p>
+            )}
 
-            <div className="mb-4 border">
-              <label className="block text-black font-bold mb-2">Gender</label><a href=""></a>
+            <div className="mb-4 ">
+              <label className="block text-black font-bold mb-2">Gender <span className="text-red-600">*</span></label>
+              <a href=""></a>
               <div className="grid grid-cols-2 text-black gap-3">
-                {["Male","Female"].map(g => (
-                  <div key={g} onClick={() => handleGenderSelect(g)} className={`py-3 rounded-xl border text-center ${localData.gender===g? 'border-blue-600 bg-blue-50 text-blue-600':'border-gray-900'}`}>{g}</div>
+                {["Male", "Female"].map((g) => (
+                  <div
+                    key={g}
+                    onClick={() => handleGenderSelect(g)}
+                    className={`py-3 rounded-xl border text-center ${
+                      localData.gender === g
+                        ? "border-blue-600 bg-blue-50 text-blue-600"
+                        : "border-gray-900"
+                    }`}
+                  >
+                    {g}
+                  </div>
                 ))}
               </div>
-              {errors.gender && <p className="text-red-500 text-xs mt-2">{errors.gender}</p>}
+              {errors.gender && (
+                <p className="text-red-500 text-xs mt-2">{errors.gender}</p>
+              )}
             </div>
 
             <div className="mb-6">
-              <label className="block  text-black font-bold mb-2">Do you Own a Car? <span className="text-red-500">*</span></label>
-              <div className="flex gap-4 text-black">
-                <button type="button" onClick={() => setLocalData({...localData, ownCar: 'yes'})} className={`py-2 px-4 rounded-xl border ${localData.ownCar==='yes' ? 'bg-blue-50 border-blue-600 text-blue-600':'border-gray-900'}`}>Yes</button>
-                <button type="button" onClick={() => setLocalData({...localData, ownCar: 'no'})} className={`py-2 px-4 rounded-xl border ${localData.ownCar==='no' ? 'bg-blue-50 border-blue-600 text-blue-600':'border-gray-900'}`}>No</button>
+             
+              <label className="block font-bold mb-2">
+                Do you Own a Car? <span className="text-red-500">*</span>
+              </label>
+              <div className="flex gap-6">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="ownCar"
+                    value="yes"
+                    checked={localData.ownCar === "yes"}
+                    onChange={() => {
+                      setLocalData({ ...localData, ownCar: "yes" });
+                      if (errors.ownCar) dispatch(clearFieldError("ownCar"));
+                    }}
+                    className="w-4 h-4 accent-blue-600"
+                  />
+                  <span className="font-medium">Yes</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer ">
+                  <input
+                    type="radio"
+                    name="ownCar"
+                    value="no"
+                    checked={localData.ownCar === "no"}
+                    onChange={() => {
+                      setLocalData({ ...localData, ownCar: "no" });
+                      if (errors.ownCar) dispatch(clearFieldError("ownCar"));
+                    }}
+                    className="w-4 h-4 accent-blue-600"
+                  />
+                  <span className="font-medium">No</span>
+                </label>
               </div>
-              {errors.ownCar && <p className="text-red-500 text-xs mt-2">{errors.ownCar}</p>}
+              {errors.ownCar && (
+                <p className="text-red-500 text-xs mt-2">{errors.ownCar}</p>
+              )}
             </div>
           </>
         )}
 
         {step === 2 && (
           <>
-            <h1 className="text-2xl font-bold text-center text-gray-900 mb-3">Vehicle & Identity</h1>
-            <p className="text-center text-gray-500 text-sm mb-6">Tell us about you and your vehicle.</p>
+            <h1 className="text-2xl font-bold text-center text-gray-900 mb-3">
+              Vehicle & Identity
+            </h1>
+            <p className="text-center text-gray-500 text-sm mb-6">
+              Tell us about you and your vehicle.
+            </p>
             <div className="grid grid-cols-1 gap-3">
-              <Input label="First Name" name="firstName" value={localData.firstName} onChange={handleChange} />
-              {errors.firstName && <p className="text-red-500 text-xs -mt-3">{errors.firstName}</p>}
-              <Input label="Last Name" name="lastName" value={localData.lastName} onChange={handleChange} />
-              {errors.lastName && <p className="text-red-500 text-xs -mt-3">{errors.lastName}</p>}
-              <Input label="Username" name="username" value={localData.username} onChange={handleChange} />
-              {errors.username && <p className="text-red-500 text-xs -mt-3">{errors.username}</p>}
+              <Input
+                label="First Name"
+                name="firstName"
+                value={localData.firstName}
+                onChange={handleChange}
+                 required
+              />
+              {errors.firstName && (
+                <p className="text-red-500 text-xs -mt-3">{errors.firstName}</p>
+              )}
+              <Input
+                label="Last Name"
+                name="lastName"
+                value={localData.lastName}
+                onChange={handleChange}
+                 required
+              />
+              {errors.lastName && (
+                <p className="text-red-500 text-xs -mt-3">{errors.lastName}</p>
+              )}
+              <Input
+                label="Username"
+                name="username"
+                value={localData.username}
+                onChange={handleChange}
+                 required
+              />
+              {errors.username && (
+                <p className="text-red-500 text-xs -mt-3">{errors.username}</p>
+              )}
 
-              <Input label="Vehicle Name" name="vehicleName" value={localData.vehicleName} onChange={handleChange} />
-              {errors.vehicleName && <p className="text-red-500 text-xs -mt-3">{errors.vehicleName}</p>}
-              <Input label="Vehicle Model" name="vehicleModel" value={localData.vehicleModel} onChange={handleChange} />
-              {errors.vehicleModel && <p className="text-red-500 text-xs -mt-3">{errors.vehicleModel}</p>}
-              <Input label="Vehicle Color" name="vehicleColor" value={localData.vehicleColor} onChange={handleChange} />
-              {errors.vehicleColor && <p className="text-red-500 text-xs -mt-3">{errors.vehicleColor}</p>}
+              {/* Vehicle Name Select */}
+              <div className="mb-3">
+                <label className="block text-black font-bold mb-2">
+                  Vehicle Name <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="vehicleName"
+                  value={localData.vehicleName}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
+                >
+                  <option value="">Select Vehicle Name</option>
+                  <option value="Honda">Honda</option>
+                  <option value="Toyota">Toyota</option>
+                  <option value="Ford">Ford</option>
+                  <option value="BMW">BMW</option>
+                  <option value="Mercedes">Mercedes</option>
+                  <option value="Nissan">Nissan</option>
+                  <option value="Hyundai">Hyundai</option>
+                  <option value="Volkswagen">Volkswagen</option>
+                  <option value="Chevrolet">Chevrolet</option>
+                  <option value="Mazda">Mazda</option>
+                </select>
+                {errors.vehicleName && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.vehicleName}
+                  </p>
+                )}
+              </div>
+
+              {/* Vehicle Model Select */}
+              <div className="mb-3">
+                <label className="block text-black font-bold mb-2">
+                  Vehicle Model <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="vehicleModel"
+                  value={localData.vehicleModel}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
+                >
+                  <option value="">Select Vehicle Model</option>
+                  <option value="2020">2020</option>
+                  <option value="2021">2021</option>
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                </select>
+                {errors.vehicleModel && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.vehicleModel}
+                  </p>
+                )}
+              </div>
+
+              {/* Vehicle Color Select */}
+              <div className="mb-3">
+                <label className="block text-black font-bold mb-2">
+                  Vehicle Color <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="vehicleColor"
+                  value={localData.vehicleColor}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
+                >
+                  <option value="">Select Vehicle Color</option>
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                  <option value="Silver">Silver</option>
+                  <option value="Gray">Gray</option>
+                  <option value="Red">Red</option>
+                  <option value="Blue">Blue</option>
+                  <option value="Green">Green</option>
+                  <option value="Yellow">Yellow</option>
+                  <option value="Orange">Orange</option>
+                  <option value="Brown">Brown</option>
+                  <option value="Gold">Gold</option>
+                  <option value="Purple">Purple</option>
+                </select>
+                {errors.vehicleColor && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.vehicleColor}
+                  </p>
+                )}
+              </div>
             </div>
           </>
         )}
 
         {step === 3 && (
           <>
-            <h1 className="text-2xl font-bold text-center text-gray-900 mb-3">License & Registration</h1>
-            <p className="text-center text-gray-500 text-sm mb-6">Upload clear images of your license and registration.</p>
+            <h1 className="text-2xl font-bold text-center text-gray-900 mb-3">
+              License & Registration
+            </h1>
+            <p className="text-center text-gray-500 text-sm mb-6">
+              Upload clear images of your license and registration.
+            </p>
 
             <div className="mb-4">
-              <label className="block font-semibold mb-2 text-black">Image <span className="text-red-500">*</span></label>
-            <div className="text-xs text-gray-500 mt-1">Your image needs to be at least 300x300 pixels, preferably square.</div>
-            
+              <label className="block font-semibold mb-2 text-black">
+                Image <span className="text-red-500">*</span>
+              </label>
+              <div className="text-xs text-gray-500 mt-1">
+                Your image needs to be at least 300x300 pixels, preferably
+                square.
+              </div>
+
               <label className="cursor-pointer block py-2">
-                <input type="file" accept="image/*" onChange={handleLicenseUpload} className="hidden" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLicenseUpload}
+                  className="hidden"
+                />
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 py-2 flex items-center gap-4">
                   <div className="w-12 h-12 bg-gray-100 flex items-center justify-center rounded-md">
-                    <CloudUploadIcon className="w-5 text-gray-500"/>
+                    <CloudUploadIcon className="w-5 text-gray-500" />
                     {/* <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" /></svg> */}
                   </div>
                   <div>
-                    <div className="text-sm my-2 font-medium text-black">Drag & Drop your Document image or <span className="text-red-600">Browse</span></div>
+                    <div className="text-sm my-2 font-medium text-black">
+                      Drag & Drop your Document image or{" "}
+                      <span className="text-red-600">Browse</span>
+                    </div>
                   </div>
                 </div>
               </label>
-              {localData.licensePreview && <img src={localData.licensePreview} alt="license" className="mt-3 w-full rounded-md object-cover" />}
-              {errors.licenseImage && <p className="text-red-500 text-xs mt-2">{errors.licenseImage}</p>}
+              {localData.licensePreview && (
+                <img
+                  src={localData.licensePreview}
+                  alt="license"
+                  className="mt-3 w-full rounded-md object-cover"
+                />
+              )}
+              {errors.licenseImage && (
+                <p className="text-red-500 text-xs mt-2">
+                  {errors.licenseImage}
+                </p>
+              )}
             </div>
 
-            <Input label="NIN*" name="nin" value={localData.nin} onChange={handleChange} placeholder="12345678901" />
-            {errors.nin && <p className="text-red-500 text-xs -mt-3">{errors.nin}</p>}
+            <Input
+              label="NIN"
+              name="nin"
+              value={localData.nin}
+              onChange={handleChange}
+              placeholder="12345678901"
+              required
+            />
+            {errors.nin && (
+              <p className="text-red-500 text-xs -mt-3">{errors.nin}</p>
+            )}
           </>
         )}
 
         {/* Submit error */}
-        {errors.submit && <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm">{errors.submit}</div>}
+        {errors.submit && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm">
+            {errors.submit}
+          </div>
+        )}
       </main>
 
       <footer className="pb-8">
         <div className="flex gap-3">
-          {step > 1 && (<Button onClick={goBack} className="flex-1">Back</Button>)}
-          {step < 3 && (<Button onClick={goNext} className="flex-1">Next</Button>)}
-          {step === 3 && (<Button onClick={handleSubmit} className="flex-1" disabled={isLoading}>{isLoading ? 'Submitting...' : 'Submit'}</Button>)}
+          {step > 1 && (
+            <Button onClick={goBack} className="flex-1">
+              Back
+            </Button>
+          )}
+          {step < 3 && (
+            <Button onClick={goNext} className="flex-1">
+              Next
+            </Button>
+          )}
+          {step === 3 && (
+            <Button
+              onClick={handleSubmit}
+              className="flex-1"
+              disabled={isLoading}
+            >
+              {isLoading ? "Submitting..." : "Submit"}
+            </Button>
+          )}
         </div>
       </footer>
     </div>

@@ -4,10 +4,10 @@
   padding: 2rem;
   text-align: center;
 } */
-input, textarea {
-  color: #111827 !important; /* gray-900 */
-  -webkit-text-fill-color: #111827 !important;
-}
+/* input, textarea { */
+  /* color: #111827 !important; */
+  /* -webkit-text-fill-color: #111827 !important; */
+/* } */
 
 .logo {
   height: 6em;

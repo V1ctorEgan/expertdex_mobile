@@ -85,7 +85,7 @@ textarea:-webkit-autofill:active {
 }
 
 /* Additional mobile input fix */
-input, textarea, select {
+ textarea, select {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
