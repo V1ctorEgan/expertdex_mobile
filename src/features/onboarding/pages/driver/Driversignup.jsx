@@ -5,7 +5,8 @@ import { updateFormData, setFieldError, clearFieldError, clearAllErrors, complet
 // import { register } from "../../auth/store/authSlice";
 import Input from "../../../../shared/components/ui/Input";
 import Button from "../../../../shared/components/ui/Button";
-import { CloudDownload, CloudUploadIcon } from "lucide-react";
+import { CloudDownload, CloudUploadIcon, LocateIcon, MapIcon, MapPin, MapPinCheck, MapPinHouseIcon, MapPinPen, MapPinX } from "lucide-react";
+import LocationPickerPage from "../../../booking/pages/LocationPickerPage";
 
 const Driversignup = () => {
   const navigate = useNavigate();
@@ -179,7 +180,7 @@ const Driversignup = () => {
     <div className="min-h-screen bg-white px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
-        <div onClick={goBack} className="text-2xl">←</div>
+      <div onClick={goBack} className="text-2xl">←</div>
         <div className="flex gap-2">
           <div className={`w-6 h-1 rounded-full ${step >= 1 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
           <div className={`w-6 h-1 rounded-full ${step >= 2 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
@@ -193,7 +194,7 @@ const Driversignup = () => {
           <>
             <h1 className="text-sm- font-bold text-center text-gray-900 mb-3"> Welcome to Driver Logistics </h1>
             <p className="text-center text-gray-500 text-sm mb-6">We would like to know more about you so that we can
-personalize your experience here on Work-X</p>
+               personalize your experience here on Work-X</p>
 
             <div className="flex justify-center mb-6">
               <label className="cursor-pointer">
@@ -207,6 +208,7 @@ personalize your experience here on Work-X</p>
                 </div>
               </label>
             </div>
+         
 
             <Input label="Bio" name="bio" isTextArea value={localData.bio} onChange={handleChange} placeholder="Tell us about yourself..." />
             <Input label="Phone number" name="phone" type="tel" value={localData.phone} onChange={handleChange} placeholder="+234 803 456 7890" />
