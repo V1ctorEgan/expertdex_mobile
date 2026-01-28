@@ -1,22 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSelectedVehicle, calculatePrice } from '../store/bookingSlice';
-import { mockVehicleTypes } from '../../../core/api/mockData';
+import { setSelectedVehicle } from '../store/bookingSlice';
 import Button from '../../../shared/components/ui/Button';
+import { Map, useApiIsLoaded,AdvancedMarker } from '@vis.gl/react-google-maps';
 
 const VehicleDetailsPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const isLoaded = useApiIsLoaded();
   const { selectedVehicle, pickupLocation, dropoffLocation } = useSelector(
     (state) => state.booking
   );
 
   const [activeTab, setActiveTab] = useState('recommended');
   const [selectedVariant, setSelectedVariant] = useState(null);
+  console.log("Pickup Coordinates:", pickupLocation?.coordinates);
 
-  // Mock vehicle variants with different sizes
-  const vehicleVariants = [
+const mapCenter = useMemo(() => {
+  const coords = pickupLocation?.coordinates;
+  // If lat/lng is 0 or missing, default to Port Harcourt
+  if (!coords || (coords.lat === 0 && coords.lng === 0)) {
+    return { lat: 4.8472, lng: 6.9746 }; 
+  }
+  return { lat: Number(coords.lat), lng: Number(coords.lng) };
+}, [pickupLocation]);
+
+  // Vehicle variants - moved outside to avoid recreating on every render
+  const vehicleVariants = React.useMemo(() => [
     {
       id: `${selectedVehicle?.id}-mini`,
       name: `Mini ${selectedVehicle?.name || 'Van'}`,
@@ -46,26 +57,29 @@ const VehicleDetailsPage = () => {
       price: 100,
       icon: selectedVehicle?.icon || '🚐',
     },
-  ];
+  ], [selectedVehicle]);
 
+  // Redirect if no vehicle selected
   useEffect(() => {
-    // Auto-select recommended variant
-    const recommended = vehicleVariants.find((v) => v.recommended);
-    if (recommended) {
-      setSelectedVariant(recommended);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Redirect if no vehicle selected
     if (!selectedVehicle) {
       navigate('/booking/vehicle-selection');
     }
   }, [selectedVehicle, navigate]);
 
+  // Set recommended variant
+  useEffect(() => {
+    if (vehicleVariants.length > 0) {
+      const recommended = vehicleVariants.find((v) => v.recommended);
+      if (recommended && !selectedVariant) {
+        setSelectedVariant(recommended);
+      }
+    }
+  }, [vehicleVariants, selectedVariant]);
+
+  // Initialize map - FIXED DEPENDENCY ARRAY
+
   const handleSelectVehicle = () => {
     if (selectedVariant) {
-      // Update selected vehicle with variant details
       dispatch(
         setSelectedVehicle({
           ...selectedVehicle,
@@ -74,7 +88,6 @@ const VehicleDetailsPage = () => {
         })
       );
       
-      // Navigate to route selection
       navigate('/booking/vehicle-confirmation');
     }
   };
@@ -94,59 +107,71 @@ const VehicleDetailsPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-white w-screen flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Header */}
       <div className="bg-white px-6 py-4 border-b border-gray-100">
         <div className="flex items-center">
-          <div onClick={handleBack} className="mr-4">
+          <button onClick={handleBack} className="mr-4">
             <span className="text-2xl">←</span>
-          </div>
-          <p className="text-lg font-semibold text-gray-900">
+          </button>
+          <h1 className="text-lg font-semibold text-gray-900">
             {selectedVehicle.name}
-          </p>
+          </h1>
         </div>
       </div>
 
-      {/* Map Section - Placeholder */}
+      {/* Map Section */}
       <div className="relative w-full h-64 bg-gray-100">
-        {/* Map placeholder - you can integrate Google Maps or Mapbox here */}
-        <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-blue-100 to-green-100">
-          <div className="text-center">
-            <span className="text-6xl mb-2 block">🗺️</span>
-            <p className="text-sm text-gray-600">Map View</p>
-            <p className="text-xs text-gray-500 mt-1">
-              Pickup → Dropoff Route
-            </p>
-          </div>
-        </div>
+        <Map
+        style={{ width: '100%', height: '100%' }}
+          defaultZoom={13}
+          defaultCenter={mapCenter}
+          center={mapCenter}
+          gestureHandling={'greedy'}
+          disableDefaultUI={true}
+          mapId="a0874421649c5d74f879eb0e"
 
-        {/* Location Markers on Map */}
-        <div className="absolute top-4 left-4 bg-white rounded-lg shadow-lg px-3 py-2">
-          <p className="text-xs text-gray-600">📍 Pickup</p>
-        </div>
-        <div className="absolute bottom-4 right-4 bg-white rounded-lg shadow-lg px-3 py-2">
-          <p className="text-xs text-gray-600">📍 Dropoff</p>
-        </div>
+        >
+          {/* Map is empty here as requested for now, just the view */}
+        </Map>
+       <AdvancedMarker position={mapCenter}>
+    <div className="flex flex-col items-center">
+      <div className="bg-blue-600 text-white p-2 rounded-lg shadow-lg text-xs font-bold whitespace-nowrap mb-1">
+        Pickup Point
+      </div>
+      <div className="w-4 h-4 bg-blue-600 rounded-full border-2 border-white shadow-md"></div>
+    </div>
+  </AdvancedMarker>
+
+        {/* Maintain your Loading State UI */}
+        {!isLoaded && (
+          <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-linear-to-br from-blue-100 to-green-100 z-10">
+            <div className="text-center">
+              <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-sm text-gray-600 font-medium">Loading map...</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Tabs */}
       <div className="bg-white border-b border-gray-200 px-6 py-3">
-        <div className="flex flex-nowrap scrollbar-hide overflow-x-auto gap-4">
+        <div className="flex gap-4 overflow-x-auto scrollbar-hide">
           {tabs.map((tab) => (
-            <div
+            <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors  ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-white text-black border-white'
-                  : 'bg-[#F5F4F8] text-gray-700 hover:bg-gray-200'
+                  ? 'bg-gray-900 text-blue-100'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
               {tab.id === 'recommended' && <span>⭐</span>}
               {tab.id === 'faster' && <span>⚡</span>}
               {tab.id === 'cheaper' && <span>💰</span>}
               {tab.label}
-            </div>
+            </button>
           ))}
         </div>
       </div>
@@ -155,7 +180,7 @@ const VehicleDetailsPage = () => {
       <div className="flex-1 overflow-y-auto px-6 py-4 pb-32">
         <div className="space-y-3">
           {vehicleVariants.map((variant) => (
-            <div
+            <button
               key={variant.id}
               onClick={() => setSelectedVariant(variant)}
               className={`w-full bg-white rounded-2xl p-4 flex items-center border-2 transition-all ${
@@ -183,21 +208,34 @@ const VehicleDetailsPage = () => {
               <div className="ml-4 text-right">
                 <p className="text-lg font-bold text-gray-900">${variant.price}</p>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>
 
-      {/* Select Vehicle Button - Fixed at bottom */}
+      {/* Select Vehicle Button */}
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-6 max-w-md mx-auto">
         <Button
           onClick={handleSelectVehicle}
           disabled={!selectedVariant}
-          className='text-center'
         >
           Select Vehicle
         </Button>
       </div>
+
+      {/* <style jsx>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style> */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+      `}} />
     </div>
   );
 };

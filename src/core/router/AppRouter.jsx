@@ -19,6 +19,10 @@ import PaymentPage from '../../features/booking/pages/PaymentPage';
 import PackageDetailsPage from '../../features/booking/pages/PackageDetailsPage';
 import RecipientInfoPage from '../../features/booking/pages/RecipientInfoPage';
 import LocationPermissionPage from '../../features/booking/pages/LocationPermissionPage';
+
+// Tracking Pages
+import TrackingPage from '../../features/tracking/TrackingPage';
+
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
 
@@ -202,6 +206,14 @@ function AppRouter() {
             </ProtectedRoute>
           } 
         />
+<Route 
+          path="/booking/track/:id" 
+          element={
+            <ProtectedRoute>
+              <TrackingPage />
+            </ProtectedRoute>
+          } />
+
         <Route 
           path="/booking/recipient-info" 
           element={
@@ -219,6 +231,15 @@ function AppRouter() {
             </ProtectedRoute>
           } 
         />
+        {/* Tracking Routes*/}
+        <Route 
+          path="/booking/track/:id" 
+          element={
+            <ProtectedRoute>
+              <TrackingPage />
+            </ProtectedRoute>
+          } 
+/>
         
         {/* Protected Routes - Provider */}
         <Route 

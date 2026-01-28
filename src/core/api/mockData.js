@@ -589,7 +589,7 @@ export const mockVehicleTypes = [
     features: ["Fast delivery", "Small packages", "Documents"],
   },
   {
-    id: "van",
+    id: "van-small",
     name: "Van",
     icon: "🚐",
     capacity: "500kg",
