@@ -132,7 +132,6 @@ const mapCenter = useMemo(() => {
           mapId="a0874421649c5d74f879eb0e"
 
         >
-          {/* Map is empty here as requested for now, just the view */}
         </Map>
        <AdvancedMarker position={mapCenter}>
     <div className="flex flex-col items-center">
