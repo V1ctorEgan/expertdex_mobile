@@ -32,7 +32,7 @@ const AuthenticationPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col w-screen ">
       {/* Header */}
       <div className="px-6 py-4">
         <button onClick={handleBack} className="w-10 h-10 flex items-center justify-center">

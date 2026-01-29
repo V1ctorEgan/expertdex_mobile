@@ -107,9 +107,9 @@ const mapCenter = useMemo(() => {
   ];
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden w-screen">
       {/* Header */}
-      <div className="bg-white px-6 py-4 border-b border-gray-100">
+      <div className="bg-white px-6 py-4 border-b border-gray-100 shrink-0">
         <div className="flex items-center">
           <button onClick={handleBack} className="mr-4">
             <span className="text-2xl">←</span>
@@ -122,18 +122,18 @@ const mapCenter = useMemo(() => {
 
       {/* Map Section */}
       <div className="relative w-full h-64 bg-gray-100">
-        <Map
-        style={{ width: '100%', height: '100%' }}
-          defaultZoom={13}
-          defaultCenter={mapCenter}
-          center={mapCenter}
-          gestureHandling={'greedy'}
-          disableDefaultUI={true}
-          mapId="a0874421649c5d74f879eb0e"
 
-        >
-        </Map>
-       <AdvancedMarker position={mapCenter}>
+       <Map
+  style={{ width: '100%', height: '100%' }}
+  defaultZoom={13}
+  center={mapCenter}
+  // 'greedy' is correct for 1-finger, but ensure no other overlays block it
+  gestureHandling={'greedy'} 
+  disableDefaultUI={true}
+  mapId="a0874421649c5d74f879eb0e"
+>
+  {/* Move the Marker INSIDE the Map component tags */}
+  <AdvancedMarker position={mapCenter}>
     <div className="flex flex-col items-center">
       <div className="bg-blue-600 text-white p-2 rounded-lg shadow-lg text-xs font-bold whitespace-nowrap mb-1">
         Pickup Point
@@ -141,6 +141,7 @@ const mapCenter = useMemo(() => {
       <div className="w-4 h-4 bg-blue-600 rounded-full border-2 border-white shadow-md"></div>
     </div>
   </AdvancedMarker>
+</Map>
 
         {/* Maintain your Loading State UI */}
         {!isLoaded && (
@@ -176,7 +177,7 @@ const mapCenter = useMemo(() => {
       </div>
 
       {/* Vehicle Variants List */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 pb-32">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4 pb-32 scrollbar-hide">
         <div className="space-y-3">
           {vehicleVariants.map((variant) => (
             <button
@@ -213,14 +214,17 @@ const mapCenter = useMemo(() => {
       </div>
 
       {/* Select Vehicle Button */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-6 max-w-md mx-auto">
-        <Button
-          onClick={handleSelectVehicle}
-          disabled={!selectedVariant}
-        >
-          Select Vehicle
-        </Button>
-      </div>
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-6 z-50">
+  <div className="max-w-md mx-auto"> {/* Centers button on larger mobile screens */}
+    <Button
+      onClick={handleSelectVehicle}
+      disabled={!selectedVariant}
+      className="w-full py-4 rounded-xl font-bold bg-blue-600 text-white"
+    >
+      Select Vehicle
+    </Button>
+  </div>
+</div>
 
       {/* <style jsx>{`
         .scrollbar-hide::-webkit-scrollbar {
@@ -232,9 +236,20 @@ const mapCenter = useMemo(() => {
         }
       `}</style> */}
       <style dangerouslySetInnerHTML={{ __html: `
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-      `}} />
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+    
+    /* Smooth scrolling for iOS devices */
+    -webkit-overflow-scrolling: touch;
+  }
+`}} />
     </div>
   );
 };
