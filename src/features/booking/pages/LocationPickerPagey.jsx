@@ -1,18 +1,18 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { setPickupLocation } from '../store/bookingSlice'; // Adjust path if needed
+import { setPickupLocation, setDropoffLocation } from '../store/bookingSlice'; // Adjust path if needed
 import { Map, useApiIsLoaded, useMapsLibrary } from '@vis.gl/react-google-maps';
 import Button from '../../../shared/components/ui/Button';
-
+import RoutePreview from './RoutePreview';
 const LocationPickerPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const isLoaded = useApiIsLoaded();
   const geocodingLib = useMapsLibrary('geocoding');
   const placesLib = useMapsLibrary('places');
-
-  const { pickupLocation } = useSelector((state) => state.booking);
+  const [pickingStage, setPickingStage] = useState('pickup'); // 'pickup' or 'dropoff'
+  const { pickupLocation, dropoffLocation } = useSelector((state) => state.booking);
 
   // States
   const [mapCenter, setMapCenter] = useState(
@@ -84,13 +84,52 @@ const LocationPickerPage = () => {
     });
   };
 
-  const handleConfirm = () => {
+//   const handleConfirm = () => {
+//     dispatch(setPickupLocation({
+//       address: address,
+//       coordinates: mapCenter
+//     }));
+//     navigate('/booking/vehicle-selection');
+//   };
+
+const handleConfirm = (e) => {
+  // Prevent any default bubbling
+  if (e && e.stopPropagation) e.stopPropagation();
+
+  if (pickingStage === 'pickup') {
+    // 1. Save Pickup to Redux
     dispatch(setPickupLocation({
       address: address,
       coordinates: mapCenter
     }));
-    navigate('/booking/vehicle-selection');
-  };
+    
+    // 2. Change stage IMMEDIATELY
+    setPickingStage('dropoff');
+    
+    // 3. Reset UI for destination selection
+    setSearchQuery(""); 
+    setAddress("Select destination..."); 
+
+    // 4. IMPORTANT: Exit the function here so it doesn't run the 'dropoff' logic
+    return;
+  } 
+
+  if (pickingStage === 'dropoff') {
+    // 1. Save Dropoff to Redux
+    dispatch(setDropoffLocation({
+      address: address,
+      coordinates: mapCenter
+    }));
+
+    // 2. Visual cue that we are done
+    setPickingStage('summary'); 
+    
+    // 3. Small delay to let Redux finish before leaving the page
+    setTimeout(() => {
+      navigate('/booking/vehicle-selection');
+    }, 300);
+  }
+};
 
   return (
     <div className="h-screen w-screen bg-white relative overflow-hidden flex flex-col">
@@ -105,7 +144,7 @@ const LocationPickerPage = () => {
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
-              placeholder="Search pickup location..."
+              placeholder={pickingStage === 'pickup' ? "Search pickup..." : "Where to?"}
               className="flex-1 bg-transparent border-none focus:ring-0 text-sm font-medium text-gray-800"
             />
           </div>
@@ -141,13 +180,24 @@ const LocationPickerPage = () => {
           gestureHandling={'greedy'}
           disableDefaultUI={true}
           mapId="a0874421649c5d74f879eb0e"
-        />
+        >
+            {pickupLocation?.coordinates && dropoffLocation?.coordinates && (
+          <RoutePreview 
+  pickup={pickupLocation.coordinates} 
+  dropoff={dropoffLocation.coordinates}
+  onRouteFound={(data) => {
+    console.log("Trip Distance:", data.distanceText);
+    // You can dispatch this to Redux here if you want to store it
+  }}
+/>
+        )}
+        </Map>
 
         {/* Center Pin (Bolt Style) */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className={`flex flex-col items-center transition-transform duration-200 ${isMoving ? '-translate-y-4 scale-110' : 'translate-y-0'}`}>
-             <div className="bg-black text-white px-3 py-1.5 rounded-lg text-[10px] font-bold shadow-xl mb-1 uppercase tracking-tighter whitespace-nowrap">
-                {isMoving ? "Pick point..." : "Set Pickup"}
+        { (pickingStage === 'pickup' || pickingStage === 'dropoff') && (<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className={`flex flex-col items-center transition-transform duration-200  ${isMoving ? '-translate-y-4 scale-110' : 'translate-y-0'}`}>
+             <div className="bg-blue-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold shadow-xl mb-1 uppercase tracking-tighter whitespace-nowrap">
+                {isMoving ? "Pick point..." : (pickingStage === 'pickup' ? "Set Pickup" : "Set Destination")}
              </div>
              {/* The Pin Needle */}
              <div className="w-1 h-6 bg-black shadow-lg"></div>
@@ -155,18 +205,18 @@ const LocationPickerPage = () => {
              {/* Pin Shadow on Ground */}
              {!isMoving && <div className="w-1.5 h-1 bg-black/20 rounded-full blur-[1px] mt-1"></div>}
           </div>
-        </div>
+        </div>)}
       </div>
 
       {/* Bottom Confirmation Area */}
       <div className="bg-white p-6 pb-10 rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.05)] z-20">
         <div className="max-w-md mx-auto">
           <div className="mb-4">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Pickup Address</p>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{pickingStage === 'pickup' ? "Pickup Address" : "Destination Address"}</p>
             <p className="text-sm font-semibold text-gray-900 line-clamp-2">{address}</p>
           </div>
           <Button onClick={handleConfirm} className="w-full py-4 h-14 text-lg font-bold">
-            Confirm Pickup
+           { pickingStage ==  'pickup' ? "Confirm PickUp" : "Confirm Destination"}
           </Button>
         </div>
       </div>
