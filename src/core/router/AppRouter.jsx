@@ -9,7 +9,7 @@ import PersonalDetailsPage from '../../features/onboarding/pages/PersonalDetails
 // Booking Pages
 import BookingHomePage from '../../features/booking/pages/BookingHomePage';
 import RouteSelectionPage from '../../features/booking/pages/RouteSelectionPage';
-import LocationPickerPage from '../../features/booking/pages/LocationPickerPage';
+import LocationPickerPage from '../../features/booking/pages/LocationPickerPagey';
 import BookingDetailsPage from '../../features/booking/pages/BookingDetailsPage';
 import BookingSuccessPage from '../../features/booking/pages/BookingSuccessPage';
 import VehicleSelectionPage from '../../features/booking/pages/VehicleSelectionPage';

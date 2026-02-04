@@ -6,6 +6,14 @@ const initialState = {
   bookings: [],
   activeBooking: null,
   pickupLocation: null,
+  pickupLocation: {
+    address: "",
+    coordinates: { lat: 4.8472, lng: 6.9746 }, // Default to Port Harcourt
+  },
+  dropoffLocation: {
+    address: "",
+    coordinates: null,
+  },
   dropoffLocation: null,
   selectedVehicle: null,
   priceEstimate: null,
@@ -23,10 +31,10 @@ export const createBooking = createAsyncThunk(
       return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to create booking"
+        error.response?.data?.message || "Failed to create booking",
       );
     }
-  }
+  },
 );
 
 export const fetchBookings = createAsyncThunk(
@@ -37,10 +45,10 @@ export const fetchBookings = createAsyncThunk(
       return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch bookings"
+        error.response?.data?.message || "Failed to fetch bookings",
       );
     }
-  }
+  },
 );
 
 export const fetchBookingById = createAsyncThunk(
@@ -51,10 +59,10 @@ export const fetchBookingById = createAsyncThunk(
       return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch booking"
+        error.response?.data?.message || "Failed to fetch booking",
       );
     }
-  }
+  },
 );
 
 export const calculatePrice = createAsyncThunk(
@@ -65,10 +73,10 @@ export const calculatePrice = createAsyncThunk(
       return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to calculate price"
+        error.response?.data?.message || "Failed to calculate price",
       );
     }
-  }
+  },
 );
 
 export const cancelBooking = createAsyncThunk(
@@ -79,10 +87,10 @@ export const cancelBooking = createAsyncThunk(
       return response;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Failed to cancel booking"
+        error.response?.data?.message || "Failed to cancel booking",
       );
     }
-  }
+  },
 );
 
 const bookingSlice = createSlice({
@@ -202,7 +210,7 @@ const bookingSlice = createSlice({
       .addCase(cancelBooking.fulfilled, (state, action) => {
         state.isLoading = false;
         const index = state.bookings.findIndex(
-          (b) => b.id === action.payload.id
+          (b) => b.id === action.payload.id,
         );
         if (index !== -1) {
           state.bookings[index] = action.payload;
