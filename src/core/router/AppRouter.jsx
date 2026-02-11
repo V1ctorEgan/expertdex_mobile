@@ -9,7 +9,7 @@ import PersonalDetailsPage from '../../features/onboarding/pages/PersonalDetails
 // Booking Pages
 import BookingHomePage from '../../features/booking/pages/BookingHomePage';
 import RouteSelectionPage from '../../features/booking/pages/RouteSelectionPage';
-import LocationPickerPage from '../../features/booking/pages/LocationPickerPage';
+import LocationPickerPage from '../../features/booking/pages/LocationPickerPagey';
 import BookingDetailsPage from '../../features/booking/pages/BookingDetailsPage';
 import BookingSuccessPage from '../../features/booking/pages/BookingSuccessPage';
 import VehicleSelectionPage from '../../features/booking/pages/VehicleSelectionPage';
@@ -19,6 +19,10 @@ import PaymentPage from '../../features/booking/pages/PaymentPage';
 import PackageDetailsPage from '../../features/booking/pages/PackageDetailsPage';
 import RecipientInfoPage from '../../features/booking/pages/RecipientInfoPage';
 import LocationPermissionPage from '../../features/booking/pages/LocationPermissionPage';
+
+// Tracking Pages
+import TrackingPage from '../../features/tracking/TrackingPage';
+
 // Auth Pages
 import LoginPage from '../../features/auth/pages/LoginPage';
 
@@ -231,6 +235,14 @@ function AppRouter() {
             </ProtectedRoute>
           } 
         />
+<Route 
+          path="/booking/track/:id" 
+          element={
+            <ProtectedRoute>
+              <TrackingPage />
+            </ProtectedRoute>
+          } />
+
         <Route 
           path="/booking/recipient-info" 
           element={
@@ -248,6 +260,15 @@ function AppRouter() {
             </ProtectedRoute>
           } 
         />
+        {/* Tracking Routes*/}
+        <Route 
+          path="/booking/track/:id" 
+          element={
+            <ProtectedRoute>
+              <TrackingPage />
+            </ProtectedRoute>
+          } 
+/>
         
         {/* Driver Dashboard Routes - Protected */}
         <Route 

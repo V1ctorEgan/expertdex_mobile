@@ -14,12 +14,19 @@ const RouteSelectionPage = () => {
   const [localPickup, setLocalPickup] = useState(pickupLocation?.address || '');
   const [localDropoff, setLocalDropoff] = useState(dropoffLocation?.address || '');
 
-  useEffect(() => {
-    // If location was passed from previous page
+useEffect(() => {
+    if (pickupLocation?.address) {
+      setLocalPickup(pickupLocation.address);
+    }
+    if (dropoffLocation?.address) {
+      setLocalDropoff(dropoffLocation.address);
+    }
+    
+    // This part handles data specifically passed via navigation state
     if (location.state?.pickupLocation) {
       setLocalPickup(location.state.pickupLocation.name);
     }
-  }, [location.state]);
+  }, [pickupLocation, dropoffLocation, location.state]);
 
   const handleSwapLocations = () => {
     const temp = localPickup;
@@ -48,14 +55,17 @@ const RouteSelectionPage = () => {
   const handleContinue = () => {
     if (localPickup && localDropoff) {
       // Save to Redux
-      dispatch(setPickupLocation({ 
-        address: localPickup, 
-        coordinates: { lat: 0, lng: 0 } // Will be set by location picker
-      }));
-      dispatch(setDropoffLocation({ 
-        address: localDropoff, 
-        coordinates: { lat: 0, lng: 0 } 
-      }));
+      // dispatch(setPickupLocation({ 
+      //   address: localPickup, 
+      //   coordinates: { lat: 0, lng: 0 } // Will be set by location picker
+      // }));
+      // dispatch(setDropoffLocation({ 
+      //   address: localDropoff, 
+      //   coordinates: { lat: 0, lng: 0 } 
+      // }));
+      if (pickupLocation?.coordinates?.lat === 0 || !pickupLocation) {
+       console.error("Warning: Pickup coordinates are missing!");
+    }
       
       // Navigate to booking details/confirmation
       navigate('/booking/vehicle-selection');
@@ -143,25 +153,34 @@ const RouteSelectionPage = () => {
               Recent locations
             </h3>
             <div className="space-y-2">
-              {[1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="w-full flex items-center p-3 hover:bg-gray-50 rounded-xl transition-colors"
-                  onClick={() => setLocalPickup(`Market square shop ${item}`)}
-                >
-                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3">
-                    <span>📍</span>
-                  </div>
-                  <div className="flex-1 text-left">
-                    <p className="text-sm font-medium text-gray-900">
-                      Market square shop
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      Onitsha, Rivers State
-                    </p>
-                  </div>
-                </div>
-              ))}
+              {[
+        { id: 1, name: 'Market Square', address: 'Onitsha, Rivers State', lat: 4.8242, lng: 7.0272 },
+        { id: 2, name: 'Garden City Mall', address: 'Port Harcourt', lat: 4.8495, lng: 7.0436 },
+        { id: 3, name: 'Port Harcourt Airport', address: 'Omagwa', lat: 5.0113, lng: 6.9497 }
+      ].map((loc) => (
+        <div
+          key={loc.id}
+          className="w-full flex items-center p-3 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer"
+          onClick={() => {
+            const data = {
+              address: loc.address,
+              name: loc.name,
+              fullAddress: loc.address,
+              coordinates: { lat: loc.lat, lng: loc.lng }
+            };
+            dispatch(setPickupLocation(data));
+            setLocalPickup(loc.name);
+          }}
+        >
+          <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mr-3">
+            <span>📍</span>
+          </div>
+          <div className="flex-1 text-left">
+            <p className="text-sm font-medium text-gray-900">{loc.name}</p>
+            <p className="text-xs text-gray-500">{loc.address}</p>
+          </div>
+        </div>
+      ))}
             </div>
           </div>
         )}

@@ -38,6 +38,7 @@ const PackageDetailsPage = () => {
 
   const handleTrack = () => {
     // Navigate to tracking page
+    console.log("currebt booking id: ",currentBooking?.id)
     navigate(`/booking/track/${currentBooking?.id || 'mock-id'}`);
   };
 
