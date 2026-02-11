@@ -28,6 +28,35 @@ import AuthenticationPage from '../../features/booking/pages/AuthenticationPage'
 // import ConfirmOrderPage from '../../features/payment/pages/ConfirmOrderPage';
 import Driversignup from '../../features/onboarding/pages/driver/Driversignup';
 
+// Driver Dashboard Pages
+import {
+  DashboardPage,
+  JobRequestPage,
+  WithdrawPage,
+  ProfilePage,
+  DriverLoginPage,
+} from '../../features/driver-dashboard/pages';
+import ProfileEditPage from '../../features/driver-dashboard/pages/ProfileEditPage';
+import MainDashboard from '../../features/driver-dashboard/pages/MainDashboard';
+
+// Company Dashboard Pages
+import CompanyOnboarding from '../../features/company/pages/CompanyOnboarding';
+import CompanyOnboardingStep2 from '../../features/company/pages/CompanyOnboardingStep2';
+import CompanyMainDashboard from '../../features/company/pages/CompanyMainDashboard';
+import CompanyVehiclesPage from '../../features/company/pages/CompanyVehiclesPage';
+import CompanyAddVehiclePage from '../../features/company/pages/CompanyAddVehiclePage';
+import CompanyAssignVehiclePage from '../../features/company/pages/CompanyAssignVehiclePage';
+import CompanyVehicleOverviewPage from '../../features/company/pages/CompanyVehicleOverviewPage';
+import CompanyDriversPage from '../../features/company/pages/CompanyDriversPage';
+import CompanyInviteDriverPage from '../../features/company/pages/CompanyInviteDriverPage';
+import CompanyDriverListPage from '../../features/company/pages/CompanyDriverListPage';
+import CompanyDriverProfilePage from '../../features/company/pages/CompanyDriverProfilePage';
+import CompanyRemoveDriverPage from '../../features/company/pages/CompanyRemoveDriverPage';
+import CompanyJobsPage from '../../features/company/pages/CompanyJobsPage';
+import CompanyWalletPage from '../../features/company/pages/CompanyWalletPage';
+import CompanyPayDriverPage from '../../features/company/pages/CompanyPayDriverPage';
+import CompanySettingsPage from '../../features/company/pages/CompanySettingsPage';
+
 // Temporary placeholder components
 const Dashboard = () => <div className="p-8">Dashboard - Coming Soon</div>;
 const ProviderDashboard = () => <div className="p-8">Provider Dashboard - Coming Soon</div>;
@@ -220,13 +249,172 @@ function AppRouter() {
           } 
         />
         
+        {/* Driver Dashboard Routes - Protected */}
+        <Route 
+          path="/driver/login" 
+          element={<DriverLoginPage />}
+        />
+        <Route 
+          path="/driver/dashboard" 
+          element={
+            // <ProtectedRoute>
+              <MainDashboard />
+            // </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/driver/jobs" 
+          element={
+            // <ProtectedRoute>
+              <JobRequestPage />
+            // </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/driver/earnings" 
+          element={
+            // <ProtectedRoute>
+              <DashboardPage/>
+            // </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/driver/withdraw" 
+          element={
+            // <ProtectedRoute>
+              <WithdrawPage />
+            // </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/driver/profile" 
+          element={
+            // <ProtectedRoute>
+              <ProfilePage />
+            // </ProtectedRoute>
+          } 
+        />
+
+        <Route 
+          path="/driver/profile/edit" 
+          element={
+            // <ProtectedRoute>
+              <ProfileEditPage />
+            // </ProtectedRoute>
+          } 
+        />
+
+        {/* Company Onboarding Routes */}
+        <Route 
+          path="/company/onboarding" 
+          element={
+            <PublicRoute>
+              <CompanyOnboarding />
+            </PublicRoute>
+          } 
+        />
+        <Route 
+          path="/company/onboarding/step2" 
+          element={
+            <PublicRoute>
+              <CompanyOnboardingStep2 />
+            </PublicRoute>
+          } 
+        />
+
+        {/* Company Dashboard Routes - Protected */}
+        <Route 
+          path="/company/dashboard" 
+          element={
+            <CompanyMainDashboard />
+          } 
+        />
+        <Route 
+          path="/company/vehicles" 
+          element={
+            <CompanyVehiclesPage />
+          } 
+        />
+        <Route 
+          path="/company/vehicles/add" 
+          element={
+            <CompanyAddVehiclePage />
+          } 
+        />
+        <Route 
+          path="/company/vehicles/assign" 
+          element={
+            <CompanyAssignVehiclePage />
+          } 
+        />
+        <Route 
+          path="/company/vehicles/overview" 
+          element={
+            <CompanyVehicleOverviewPage />
+          } 
+        />
+        <Route 
+          path="/company/drivers" 
+          element={
+            <CompanyDriversPage />
+          } 
+        />
+        <Route 
+          path="/company/drivers/invite" 
+          element={
+            <CompanyInviteDriverPage />
+          } 
+        />
+        <Route 
+          path="/company/drivers/list" 
+          element={
+            <CompanyDriverListPage />
+          } 
+        />
+        <Route 
+          path="/company/drivers/profile/:driverId" 
+          element={
+            <CompanyDriverProfilePage />
+          } 
+        />
+        <Route 
+          path="/company/drivers/remove" 
+          element={
+            <CompanyRemoveDriverPage />
+          } 
+        />
+        <Route 
+          path="/company/jobs" 
+          element={
+            <CompanyJobsPage />
+          } 
+        />
+        <Route 
+          path="/company/wallet" 
+          element={
+            <CompanyWalletPage />
+          } 
+        />
+        <Route 
+          path="/company/wallet/pay-driver" 
+          element={
+            <CompanyPayDriverPage />
+          } 
+        />
+        <Route 
+          path="/company/settings" 
+          element={
+            <CompanySettingsPage />
+          } 
+        />
+        
         {/* Protected Routes - Provider */}
         <Route 
           path="/provider/dashboard" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <ProviderDashboard />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         

@@ -10,7 +10,9 @@ import {
 } from "../store/onboardingSlice";
 import { register } from "../../auth/store/authSlice";
 import Button from "../../../shared/components/ui/Button";
-import Input from "../../../shared/components/ui/Input";
+import SharedFields from "../components/SharedFields";
+import Driversignup from "./driver/Driversignup";
+import CompanyOnboarding from "../../company/pages/CompanyOnboarding";
 import { ArrowBigLeft } from "lucide-react";
 
 const PersonalDetailsPage = () => {
@@ -18,7 +20,10 @@ const PersonalDetailsPage = () => {
   const dispatch = useDispatch();
   const { formData, userType, errors } = useSelector((state) => state.onboarding);
   const { isLoading } = useSelector((state) => state.auth);
-  const [checkeds, setChecked] = useState(false)
+
+  // If a role-specific full signup page exists, render it exclusively
+  if (userType === 'driver') return <Driversignup />;
+  if (userType === 'company') return <CompanyOnboarding />;
 
   // Local state for the form - matching backend requirements
   const [localData, setLocalData] = useState({
@@ -29,6 +34,8 @@ const PersonalDetailsPage = () => {
     confirmPassword: formData.confirmPassword || "",
     acceptTerms: formData.acceptTerms || false,
   });
+
+  const [checkeds, setChecked] = useState(false)
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -99,31 +106,43 @@ const PersonalDetailsPage = () => {
       return;
     }
 
-    // Update form data in Redux
+    // persist common fields to onboarding slice
     dispatch(updateFormData(localData));
 
+    // build unified payload (role, commonFields, roleSpecificFields)
+    const commonKeys = ['name','email','phoneNumber','pwd','confirmPassword','acceptTerms'];
+    const roleSpecificFields = Object.keys(formData || {}).reduce((acc, key) => {
+      if (!commonKeys.includes(key)) acc[key] = formData[key];
+      return acc;
+    }, {});
+
+    const unifiedPayload = {
+      role: userType,
+      commonFields: { ...localData },
+      roleSpecificFields,
+    };
+
+    // expose the unified payload (keeps previous behaviour for user signup)
+    console.log('unifiedSignupPayload', unifiedPayload);
+
     try {
-      // Map userType to accountType for backend
-      const accountType = userType === 'user' ? 'individual' : 
-                         userType === 'driver' ? 'driver' : 
-                         userType === 'company' ? 'company' : 'individual';
-
-      // Register user with auth service
-      await dispatch(register({
-        name: localData.name,
-        email: localData.email,
-        pwd: localData.pwd,
-        phoneNumber: localData.phoneNumber,
-        accountType: accountType,
-      })).unwrap();
-
-      // Navigate based on user type
       if (userType === 'user') {
+        const accountType = userType === 'user' ? 'individual' : 
+                           userType === 'driver' ? 'driver' : 
+                           userType === 'company' ? 'company' : 'individual';
+
+        await dispatch(register({
+          name: localData.name,
+          email: localData.email,
+          pwd: localData.pwd,
+          phoneNumber: localData.phoneNumber,
+          accountType: accountType,
+        })).unwrap();
+
         navigate('/booking');
-      } else if (userType === 'driver') {
-        navigate('/provider/dashboard');
-      } else if (userType === 'company') {
-        navigate('/provider/dashboard');
+      } else {
+        // For driver/company we only save data here; role-specific components handle their own flows
+        // Data is already persisted via updateFormData; user can continue with role-specific steps
       }
     } catch (error) {
       dispatch(setFieldError({ 
@@ -178,87 +197,29 @@ const PersonalDetailsPage = () => {
           </p>
         </div>
 
-        {/* Full Name */}
-        <Input
-          label="Full Name"
-          name="name"
-          value={localData.name}
-          onChange={handleChange}
-          placeholder="John Doe"
-          error={errors.name}
-          required
+        {/* Shared/common fields */}
+        <SharedFields
+          localData={localData}
+          handleChange={handleChange}
+          errors={errors}
+          checkeds={checkeds}
+          setChecked={setChecked}
         />
 
-        {/* Email */}
-        <Input
-          label="Email Address"
-          name="email"
-          type="email"
-          value={localData.email}
-          onChange={handleChange}
-          placeholder="john.doe@example.com"
-          error={errors.email}
-          required
-        />
+        {/* Role specific fields/components */}
+        {userType === 'driver' && (
+          <div className="mt-4">
+            <h2 className="text-lg font-semibold mb-2">Driver Details</h2>
+            <Driversignup />
+          </div>
+        )}
 
-        {/* Phone Number */}
-        <Input
-          label="Phone Number"
-          name="phoneNumber"
-          type="tel"
-          value={localData.phoneNumber}
-          onChange={handleChange}
-          placeholder="08162878498"
-          error={errors.phoneNumber}
-          required
-        />
-
-        {/* Password */}
-        <Input
-          label="Password"
-          name="pwd"
-          type="password"
-          value={localData.pwd}
-          onChange={handleChange}
-          placeholder="At least 6 characters"
-          error={errors.pwd}
-          required
-        />
-
-        {/* Confirm Password */}
-        <Input
-          label="Confirm Password"
-          name="confirmPassword"
-          type="password"
-          value={localData.confirmPassword}
-          onChange={handleChange}
-          placeholder="Re-enter password"
-          error={errors.confirmPassword}
-          required
-        />
-
-        {/* Terms and Conditions */}
-        <div className="mb-6">
-          <label className="flex items-start cursor-pointer">
-            {!checkeds ? <input
-              type="checkbox"
-              name="acceptTerms"
-              checked={localData.acceptTerms}
-              onChange={handleChange}
-              className="mt-1 mr-3 w-5 h-5  border border-gray-300 rounded hover:bg-black"
-              onClick={()=> setChecked(!checkeds)}
-            /> :<input type="checkbox" className="border border-gray-300 rounded bg-green-400 mt-1 mr-3 w-5 h-5" />}
-            <span className="text-sm text-gray-700">
-              I agree to the{' '}
-              <span className="text-blue-600 font-semibold">Terms and Conditions</span>
-              {' '}and{' '}
-              <span className="text-blue-600 font-semibold">Privacy Policy</span>
-            </span>
-          </label>
-          {errors.acceptTerms && (
-            <p className="text-red-500 text-xs mt-1">{errors.acceptTerms}</p>
-          )}
-        </div>
+        {userType === 'company' && (
+          <div className="mt-4">
+            <h2 className="text-lg font-semibold mb-2">Company Verification</h2>
+            <CompanyOnboardingStep2 />
+          </div>
+        )}
       </main>
 
       <footer className="pb-8">

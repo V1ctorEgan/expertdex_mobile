@@ -3,8 +3,10 @@ import authReducer from "../../features/auth/store/authSlice";
 import bookingReducer from "../../features/booking/store/bookingSlice";
 import providerReducer from "../../features/provider/store/providerSlice";
 import userReducer from "../../features/user/store/userSlice";
+import driverProfileReducer from "../../features/driver-dashboard/store/driverProfileSlice";
 import { onboardingReducer } from "../../features/onboarding/store";
 import uiReducer from "./uiSlice";
+import companyReducer from "../../features/company/store/companySlice";
 // import { paymentReducer } from "../../features/payment/store";
 export const store = configureStore({
   reducer: {
@@ -12,8 +14,10 @@ export const store = configureStore({
     booking: bookingReducer,
     provider: providerReducer,
     user: userReducer,
+    driverProfile: driverProfileReducer,
     ui: uiReducer,
     onboarding: onboardingReducer,
+    company: companyReducer,
     // payment: paymentReducer,
   },
 

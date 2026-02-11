@@ -17,20 +17,9 @@ const RoleSelectionPage = () => {
 
   const handleRoleSelect = (roleId) => {
     dispatch(setUserType(roleId));
-  };
-
-  const handleNext = () => {
-    console.log(userType)
     dispatch(nextStep());
-    if (userType === "user") {
-      navigate('/onboarding/details');
-    }else if (userType === 'driver') {
-        navigate('/onboarding/driversignup');
-      } 
-      else {
-        navigate('/onboarding/details');
-      }
-    
+    // Navigate to unified personal details signup for all roles
+    navigate('/onboarding/details');
   };
 
   const handleBack = () => {
@@ -94,13 +83,15 @@ const RoleSelectionPage = () => {
 
       {/* Footer Action */}
       <footer className="pb-8">
-        <Button 
-          disabled={!userType}
-          onClick={handleNext}
-          className='text-center'
-        >
-          Next
-        </Button>
+        <p className="text-center text-sm text-gray-600">
+          Already have an account?{' '}
+          <span 
+            onClick={() => navigate('/login')}
+            className="text-blue-600 font-semibold cursor-pointer hover:underline"
+          >
+            Sign In
+          </span>
+        </p>
       </footer>
     </div>
   );

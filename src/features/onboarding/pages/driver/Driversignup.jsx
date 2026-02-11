@@ -26,6 +26,7 @@ import {
   StepBack,
 } from "lucide-react";
 import LocationPickerPage from "../../../booking/pages/LocationPickerPage";
+import { register } from "../../../auth/store/authSlice";
 
 const Driversignup = () => {
   const navigate = useNavigate();
@@ -35,23 +36,26 @@ const Driversignup = () => {
   );
   const { isLoading } = useSelector((state) => state.auth);
 
+
   // Step state
   const [step, setStep] = useState(1);
 
   // Local state for driver-specific fields
   const [localData, setLocalData] = useState({
     // Step 1
+    firstName: formData.firstName || "",
+    lastName: formData.lastName || "",
     profileImage: formData.profileImage || null,
     bio: formData.bio || "",
     phone: formData.phone || "",
     dob: formData.dob || "",
     gender: formData.gender || "",
-    ownCar: formData.ownCar ?? null, // 'yes' or 'no' or null
+    ownCar: formData.ownCar ?? null, 
+    email: formData.email || "",
+    pwd: formData.pwd || "",
+    confirmPassword: formData.confirmPassword || "",
 
     // Step 2
-    firstName: formData.firstName || "",
-    lastName: formData.lastName || "",
-    username: formData.username || "",
     vehicleName: formData.vehicleName || "",
     vehicleModel: formData.vehicleModel || "",
     vehicleColor: formData.vehicleColor || "",
@@ -154,6 +158,18 @@ const Driversignup = () => {
   const validateStep1 = () => {
     dispatch(clearAllErrors());
     let ok = true;
+    if (!localData.firstName?.trim()) {
+      dispatch(
+        setFieldError({ field: "firstName", error: "First name is required" })
+      );
+      ok = false;
+    }
+    if (!localData.lastName?.trim()) {
+      dispatch(
+        setFieldError({ field: "lastName", error: "Last name is required" })
+      );
+      ok = false;
+    }
     if (!localData.phone?.trim()) {
       dispatch(setFieldError({ field: "phone", error: "Phone is required" }));
       ok = false;
@@ -179,31 +195,36 @@ const Driversignup = () => {
       );
       ok = false;
     }
+
+    // Email and password validation
+    if (!localData.email?.trim()) {
+      dispatch(setFieldError({ field: "email", error: "Email is required" }));
+      ok = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(localData.email)) {
+      dispatch(setFieldError({ field: "email", error: "Please enter a valid email" }));
+      ok = false;
+    }
+
+    if (!localData.pwd) {
+      dispatch(setFieldError({ field: "pwd", error: "Password is required" }));
+      ok = false;
+    } else if (localData.pwd.length < 6) {
+      dispatch(setFieldError({ field: "pwd", error: "Password must be at least 6 characters" }));
+      ok = false;
+    }
+
+    if (localData.pwd !== localData.confirmPassword) {
+      dispatch(setFieldError({ field: "confirmPassword", error: "Passwords do not match" }));
+      ok = false;
+    }
     return ok;
   };
 
   const validateStep2 = () => {
     dispatch(clearAllErrors());
     let ok = true;
-    if (!localData.firstName.trim()) {
-      dispatch(
-        setFieldError({ field: "firstName", error: "First name is required" })
-      );
-      ok = false;
-    }
-    if (!localData.lastName.trim()) {
-      dispatch(
-        setFieldError({ field: "lastName", error: "Last name is required" })
-      );
-      ok = false;
-    }
-    if (!localData.username.trim()) {
-      dispatch(
-        setFieldError({ field: "username", error: "Username is required" })
-      );
-      ok = false;
-    }
-    if (!localData.vehicleName.trim()) {
+    
+    if (!localData.vehicleName.trim() && localData.ownCar == 'yes') {
       dispatch(
         setFieldError({
           field: "vehicleName",
@@ -212,7 +233,7 @@ const Driversignup = () => {
       );
       ok = false;
     }
-    if (!localData.vehicleModel.trim()) {
+    if (!localData.vehicleModel.trim() && localData.ownCar == 'yes') {
       dispatch(
         setFieldError({
           field: "vehicleModel",
@@ -221,7 +242,7 @@ const Driversignup = () => {
       );
       ok = false;
     }
-    if (!localData.vehicleColor.trim()) {
+    if (!localData.vehicleColor.trim() && localData.ownCar == 'yes') {
       dispatch(
         setFieldError({
           field: "vehicleColor",
@@ -280,8 +301,26 @@ const Driversignup = () => {
       await dispatch(
         completeOnboardingProcess({ ...formData, ...localData })
       ).unwrap();
-      // On success navigate to provider dashboard
-      navigate("/provider/dashboard");
+
+      // After onboarding completes, register (create account) and log in
+      try {
+        await dispatch(
+          register({
+            name: `${localData.firstName} ${localData.lastName}`,
+            email: localData.email,
+            pwd: localData.pwd,
+            phoneNumber: localData.phone,
+            accountType: 'driver',
+          })
+        ).unwrap();
+
+        // Navigate to driver dashboard after successful registration/login
+        navigate("/driver/dashboard");
+      } catch (regErr) {
+        dispatch(
+          setFieldError({ field: "submit", error: regErr || "Registration/login failed" })
+        );
+      }
     } catch (err) {
       dispatch(
         setFieldError({ field: "submit", error: err || "Submission failed" })
@@ -289,8 +328,15 @@ const Driversignup = () => {
     }
   };
 
+
+
+
+  const navigatehome= ()=>{
+    navigate("/driver/dashboard");
+  }
+
   return (
-    <div className="min-h-screen bg-white text-black px-6 py-4 flex flex-col max-w-md mx-auto">
+    <div className="min-h-screen w-screen bg-white text-black px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
         <div onClick={goBack} className="text-2xl   ">
@@ -319,8 +365,9 @@ const Driversignup = () => {
 
       <main className="flex-1 overflow-y-auto">
         {step === 1 && (
-          <>
-            <h1 className="text-sm- font-bold text-center text-gray-900 mb-3">
+          <>            {/* Account Type Display */}
+      
+            <h1 className="text-3xl font-bold text-center  text-gray-900 mb-3">
               {" "}
               Welcome to Driver Logistics{" "}
             </h1>
@@ -328,6 +375,11 @@ const Driversignup = () => {
               We would like to know more about you so that we can personalize
               your experience here on Work-X
             </p>
+
+                  <div className="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-200">
+              <p className="text-xs text-gray-600 mb-1">Account Type</p>
+              <p className="text-sm font-semibold text-blue-600">Driver</p>
+            </div>
 
             <div className="flex justify-center mb-6">
               <label className="cursor-pointer">
@@ -350,6 +402,69 @@ const Driversignup = () => {
                 </div>
               </label>
             </div>
+
+            <Input
+              label="First Name"
+              name="firstName"
+              value={localData.firstName}
+              onChange={handleChange}
+              placeholder="Your first name"
+              required
+            />
+            {errors.firstName && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.firstName}</p>
+            )}
+
+            <Input
+              label="Last Name"
+              name="lastName"
+              value={localData.lastName}
+              onChange={handleChange}
+              placeholder="Your last name"
+              required
+            />
+            {errors.lastName && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.lastName}</p>
+            )}
+
+            <Input
+              label="Email Address"
+              name="email"
+              type="email"
+              value={localData.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              required
+            />
+            {errors.email && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.email}</p>
+            )}
+
+            <Input
+              label="Password"
+              name="pwd"
+              type="password"
+              value={localData.pwd}
+              onChange={handleChange}
+              placeholder="Enter a password"
+              required
+            />
+            {errors.pwd && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.pwd}</p>
+            )}
+
+            <Input
+              label="Confirm Password"
+              name="confirmPassword"
+              type="password"
+              value={localData.confirmPassword}
+              onChange={handleChange}
+              placeholder="Re-enter your password"
+              required
+            />
+            {errors.confirmPassword && (
+              <p className="text-red-500 text-xs -mt-3 mb-3">{errors.confirmPassword}</p>
+            )}
 
             <Input
               label="Bio"
@@ -451,45 +566,16 @@ const Driversignup = () => {
 
         {step === 2 && (
           <>
-            <h1 className="text-2xl font-bold text-center text-gray-900 mb-3">
-              Vehicle & Identity
+            <h1 className="text-xl font-bold text-center  text-gray-900 mb-3">
+              Vehicle Details
             </h1>
             <p className="text-center text-gray-500 text-sm mb-6">
-              Tell us about you and your vehicle.
+              Tell us about your vehicle.
             </p>
             <div className="grid grid-cols-1 gap-3">
-              <Input
-                label="First Name"
-                name="firstName"
-                value={localData.firstName}
-                onChange={handleChange}
-                 required
-              />
-              {errors.firstName && (
-                <p className="text-red-500 text-xs -mt-3">{errors.firstName}</p>
-              )}
-              <Input
-                label="Last Name"
-                name="lastName"
-                value={localData.lastName}
-                onChange={handleChange}
-                 required
-              />
-              {errors.lastName && (
-                <p className="text-red-500 text-xs -mt-3">{errors.lastName}</p>
-              )}
-              <Input
-                label="Username"
-                name="username"
-                value={localData.username}
-                onChange={handleChange}
-                 required
-              />
-              {errors.username && (
-                <p className="text-red-500 text-xs -mt-3">{errors.username}</p>
-              )}
-
               {/* Vehicle Name Select */}
+              { localData.ownCar == 'yes' &&
+
               <div className="mb-3">
                 <label className="block text-black font-bold mb-2">
                   Vehicle Name <span className="text-red-500">*</span>
@@ -517,9 +603,10 @@ const Driversignup = () => {
                     {errors.vehicleName}
                   </p>
                 )}
-              </div>
+              </div>}
 
               {/* Vehicle Model Select */}
+              {localData.ownCar == 'yes'&&
               <div className="mb-3">
                 <label className="block text-black font-bold mb-2">
                   Vehicle Model <span className="text-red-500">*</span>
@@ -545,8 +632,12 @@ const Driversignup = () => {
                   </p>
                 )}
               </div>
+              
+              }
 
-              {/* Vehicle Color Select */}
+              {localData.ownCar == 'yes'&&
+
+          
               <div className="mb-3">
                 <label className="block text-black font-bold mb-2">
                   Vehicle Color <span className="text-red-500">*</span>
@@ -577,6 +668,9 @@ const Driversignup = () => {
                   </p>
                 )}
               </div>
+              
+              }
+              
             </div>
           </>
         )}
@@ -669,7 +763,8 @@ const Driversignup = () => {
           )}
           {step === 3 && (
             <Button
-              onClick={handleSubmit}
+              onClick={navigatehome}
+              // onClick={handleSubmit}
               className="flex-1"
               disabled={isLoading}
             >
