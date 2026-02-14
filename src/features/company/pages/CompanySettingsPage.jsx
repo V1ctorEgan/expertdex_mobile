@@ -19,6 +19,12 @@ const CompanySettingsPage = () => {
       icon: Settings,
       items: [
         {
+          label: "Personal Information",
+          value: "Edit profile details and documents",
+          action: "edit-profile",
+          clickable: true,
+        },
+        {
           label: "Company Name",
           value: profile?.enterpriseName || "ExpertDex Company",
           action: "edit",
@@ -62,6 +68,12 @@ const CompanySettingsPage = () => {
   const handleLogout = () => {
     dispatch(logout());
     navigate("/login");
+  };
+
+  const handleSettingClick = (item) => {
+    if (item.action === "edit-profile") {
+      navigate("/company/profile/edit");
+    }
   };
 
   const handleDeleteAccount = () => {
@@ -115,11 +127,14 @@ const CompanySettingsPage = () => {
                 {section.items.map((item, index) => (
                   <div
                     key={index}
+                    onClick={() => item.clickable && handleSettingClick(item)}
                     className={`p-4 ${
                       index !== section.items.length - 1
                         ? "border-b border-gray-200"
                         : ""
-                    } flex items-center justify-between hover:bg-gray-50 transition-colors`}
+                    } flex items-center justify-between ${
+                      item.clickable ? "hover:bg-blue-50 cursor-pointer" : "hover:bg-gray-50"
+                    } transition-colors`}
                   >
                     <div>
                       <p className="font-bold text-gray-900">{item.label}</p>
@@ -141,7 +156,7 @@ const CompanySettingsPage = () => {
                         ></div>
                       </button>
                     ) : (
-                      <ChevronRight size={20} className="text-gray-400" />
+                      <ChevronRight size={20} className={item.clickable ? "text-blue-600" : "text-gray-400"} />
                     )}
                   </div>
                 ))}
