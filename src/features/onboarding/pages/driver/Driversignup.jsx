@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import LocationPickerPage from "../../../booking/pages/LocationPickerPage";
 import { register } from "../../../auth/store/authSlice";
+import providerService from "../../../provider/services/providerService";
 
 const Driversignup = () => {
   const navigate = useNavigate();
@@ -276,7 +277,12 @@ const Driversignup = () => {
   const goNext = () => {
     if (step === 1) {
       if (!validateStep1()) return;
-      setStep(2);
+      // If user owns a car, go to Step 2. Otherwise, skip to Step 3
+      if (localData.ownCar === "yes") {
+        setStep(2);
+      } else {
+        setStep(3);
+      }
     } else if (step === 2) {
       if (!validateStep2()) return;
       setStep(3);
@@ -284,8 +290,12 @@ const Driversignup = () => {
   };
 
   const goBack = () => {
-    if (step > 1) setStep(step - 1);
-    else {
+    if (step === 3 && localData.ownCar === "no") {
+      // If coming back from Step 3 and user doesn't own car, go back to Step 1
+      setStep(1);
+    } else if (step > 1) {
+      setStep(step - 1);
+    } else {
       navigate("/onboarding");
     }
   };
@@ -297,33 +307,61 @@ const Driversignup = () => {
     dispatch(updateFormData({ ...localData }));
 
     try {
-      // Try to complete onboarding (backend call)
-      await dispatch(
-        completeOnboardingProcess({ ...formData, ...localData })
+      // Register user via auth service
+      const registrationData = {
+        name: `${localData.firstName} ${localData.lastName}`,
+        email: localData.email,
+        pwd: localData.pwd,
+        phoneNumber: localData.phone,
+        accountType: 'driver',
+      };
+
+      const authResponse = await dispatch(
+        register(registrationData)
       ).unwrap();
 
-      // After onboarding completes, register (create account) and log in
-      try {
-        await dispatch(
-          register({
-            name: `${localData.firstName} ${localData.lastName}`,
-            email: localData.email,
-            pwd: localData.pwd,
-            phoneNumber: localData.phone,
-            accountType: 'driver',
-          })
-        ).unwrap();
+      // If user owns a car, add vehicle to their fleet
+      if (localData.ownCar === "yes") {
+        try {
+          const vehicleData = {
+            type: "van", // Default type - can be extended to support more types
+            name: localData.vehicleName,
+            model: localData.vehicleModel,
+            color: localData.vehicleColor,
+            licenseImage: localData.licenseImage, // Include license for verification
+            nin: localData.nin, // Include NIN for verification
+            isActive: true,
+          };
 
-        // Navigate to driver dashboard after successful registration/login
-        navigate("/driver/dashboard");
-      } catch (regErr) {
-        dispatch(
-          setFieldError({ field: "submit", error: regErr || "Registration/login failed" })
-        );
+          // Add vehicle via provider service
+          await providerService.addVehicle(vehicleData);
+          console.log("Vehicle added successfully");
+        } catch (vehicleErr) {
+          console.warn("Vehicle addition encountered an issue, but driver registration successful", vehicleErr);
+          // Continue anyway - driver is registered even if vehicle addition fails
+        }
       }
+
+      // Store driver-specific onboarding data in redux
+      dispatch(updateFormData({
+        ...localData,
+        registrationComplete: true,
+        firstName: localData.firstName,
+        lastName: localData.lastName,
+        profileImage: localData.profileImage,
+        email: localData.email,
+        phone: localData.phone,
+        ownCar: localData.ownCar,
+        licenseImage: localData.licenseImage,
+        nin: localData.nin,
+      }));
+
+      // Navigate to driver dashboard after successful registration
+      navigate("/driver/dashboard");
     } catch (err) {
+      const errorMessage = err?.message || err || "Submission failed";
       dispatch(
-        setFieldError({ field: "submit", error: err || "Submission failed" })
+        setFieldError({ field: "submit", error: errorMessage })
       );
     }
   };
@@ -335,6 +373,10 @@ const Driversignup = () => {
     navigate("/driver/dashboard");
   }
 
+  // Determine total steps - 2 if no car, 3 if owns car
+  const totalSteps = localData.ownCar === "yes" ? 3 : 2;
+  const displayStep = localData.ownCar === "no" && step === 3 ? 2 : step;
+
   return (
     <div className="min-h-screen w-screen bg-white text-black px-6 py-4 flex flex-col max-w-md mx-auto">
       {/* Header */}
@@ -344,21 +386,27 @@ const Driversignup = () => {
           {/* <ArrowLeft/>   */}
         </div>
         <div className="flex gap-2">
-          <div
-            className={`w-6 h-1 rounded-full ${
-              step >= 1 ? "bg-blue-600" : "bg-gray-200"
-            }`}
-          ></div>
-          <div
-            className={`w-6 h-1 rounded-full ${
-              step >= 2 ? "bg-blue-600" : "bg-gray-200"
-            }`}
-          ></div>
-          <div
-            className={`w-6 h-1 rounded-full ${
-              step >= 3 ? "bg-blue-600" : "bg-gray-200"
-            }`}
-          ></div>
+          {totalSteps >= 1 && (
+            <div
+              className={`w-6 h-1 rounded-full ${
+                displayStep >= 1 ? "bg-blue-600" : "bg-gray-200"
+              }`}
+            ></div>
+          )}
+          {totalSteps >= 2 && (
+            <div
+              className={`w-6 h-1 rounded-full ${
+                displayStep >= 2 ? "bg-blue-600" : "bg-gray-200"
+              }`}
+            ></div>
+          )}
+          {totalSteps >= 3 && (
+            <div
+              className={`w-6 h-1 rounded-full ${
+                displayStep >= 3 ? "bg-blue-600" : "bg-gray-200"
+              }`}
+            ></div>
+          )}
         </div>
         <div className="w-12"></div>
       </header>
@@ -570,6 +618,7 @@ const Driversignup = () => {
               Vehicle Details
             </h1>
             <p className="text-center text-gray-500 text-sm mb-6">
+              
               Tell us about your vehicle.
             </p>
             <div className="grid grid-cols-1 gap-3">
@@ -756,15 +805,14 @@ const Driversignup = () => {
               Back
             </Button>
           )}
-          {step < 3 && (
+          {step < totalSteps && (
             <Button onClick={goNext} className="flex-1">
               Next
             </Button>
           )}
-          {step === 3 && (
+          {step === totalSteps && (
             <Button
-              onClick={navigatehome}
-              // onClick={handleSubmit}
+              onClick={handleSubmit}
               className="flex-1"
               disabled={isLoading}
             >
