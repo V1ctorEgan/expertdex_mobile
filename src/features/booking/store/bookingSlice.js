@@ -6,14 +6,6 @@ const initialState = {
   bookings: [],
   activeBooking: null,
   pickupLocation: null,
-  pickupLocation: {
-    address: "",
-    coordinates: { lat: 4.8472, lng: 6.9746 }, // Default to Port Harcourt
-  },
-  dropoffLocation: {
-    address: "",
-    coordinates: null,
-  },
   dropoffLocation: null,
   selectedVehicle: null,
   priceEstimate: null,

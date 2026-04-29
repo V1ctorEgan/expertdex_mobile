@@ -1,0 +1,995 @@
+Logistics Platform - Complete API Documentation
+Base URL: http://localhost:3000
+Version: 1.0
+Last Updated: February 2024
+
+?? Table of Contents
+1.Authentication
+2.Driver Management
+3.Company Management
+4.Vehicle Management
+5.Job Management (Driver)
+6.Booking Management
+7.Data Models
+8.Error Codes
+
+?? Authentication
+Register User
+Endpoint: POST /register
+Authentication: None
+Description: Register a new user account
+Request Body:
+{
+  "name": "",
+  "email": "",
+  "pwd": "",
+  "phoneNumber": "",
+  "accountType": ""
+}
+Response (201 Created):
+{
+  "success": true,
+  "message": "New user created!"
+}
+
+Login
+Endpoint: POST /auth
+Authentication: None
+Description: Login and receive access token
+Request Body:
+{
+  "user": "john@example.com",
+  "pwd": "password123"
+}
+Response (200 OK):
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+Note: Use the access token in all subsequent requests as Authorization: Bearer {token}
+
+Refresh Token
+Endpoint: GET /refresh
+Authentication: Refresh Token (Cookie)
+Description: Get a new access token
+Response (200 OK):
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+
+Logout
+Endpoint: POST /logout
+Authentication: Bearer Token
+Description: Logout user and clear refresh token
+Response (200 OK):
+{
+  "success": true,
+  "message": "Logout successful"
+}
+
+?? Driver Management
+Driver Onboarding
+Endpoint: POST /driver/onboarding
+Authentication: None (Public)
+Description: Complete driver registration with profile and vehicle details
+Request Body:
+{
+  "email": "driver@example.com",
+  "pwd": "password123",
+  "firstName": "John",
+  "lastName": "Doe",
+  "profileImage": "base64_string_or_null",
+  "bio": "Experienced driver...",
+  "phone": "+2348012345678",
+  "dob": "1990-01-15",
+  "gender": "Male",
+  "ownCar": "yes"
+  "vehicleType": "van",
+  "vehicleSubtype": "mini_van",
+  "vehicleColor": "Black",
+  "licenseImage": "base64_string",
+  "nin": "12345678901"
+}
+Response (201 Created):
+{
+  "success": true,
+  "message": "Driver registration successful!",
+  "data": {
+    "userId": "698f99abae34bc89e1235a01",
+    "email": "driver@example.com",
+    "accountType": "driver",
+    "driverProfileId": "698f99abae34bc89e1235a03",
+    "firstName": "John",
+    "lastName": "Doe"
+  }
+}
+Notes:
+?If ownCar = "no", omit vehicle fields
+?All fields are required except bio and profileImage
+
+Get All Drivers
+Endpoint: GET /driver
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Get list of all drivers (Admin sees all, Company sees only their drivers)
+Response (200 OK):
+{
+  "success": true,
+  "count": 10,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235a03",
+      "userId": {
+        "email": "driver@example.com",
+        "accountType": "driver",
+        "isVerified": false
+      },
+      "firstName": "John",
+      "lastName": "Doe",
+      "phone": "+2348012345678",
+      "dob": "1990-01-15T00:00:00.000Z",
+      "gender": "Male",
+      "ownCar": "yes",
+      "vehicle": {
+        "vehicleType": "van",
+        "vehicleSubtype": "mini_van",
+        "vehicleColor": "Black"
+      },
+      "isAvailable": true,
+      "isVerified": false,
+      "isApproved": false,
+      "companyId": null,
+      "assignedVehicleId": null,
+      "createdAt": "2024-02-13T10:00:00.000Z"
+    }
+  ]
+}
+
+Get Driver Profile
+Endpoint: GET /driver/:id
+Authentication: Bearer Token
+Description: Get driver profile by ID (accepts both userId and driverProfileId)
+Response (200 OK):
+{
+  "success": true,
+  "data": {
+    "_id": "698f99abae34bc89e1235a03",
+    "userId": {
+      "email": "driver@example.com",
+      "accountType": "driver",
+      "isVerified": false
+    },
+    "firstName": "John",
+    "lastName": "Doe",
+    "phone": "+2348012345678",
+    "bio": "Experienced driver...",
+    "vehicle": {...},
+    "companyId": {
+      "enterpriseName": "Swift Logistics",
+      "contactEmail": "contact@swift.com"
+    },
+    "assignedVehicleId": {
+      "vehicleType": "van",
+      "vehicleSubtype": "standard_van",
+      "vehicleColor": "White"
+    }
+  }
+}
+
+Update Driver Profile
+Endpoint: PUT /driver/:id
+Authentication: Bearer Token
+Roles: Admin, Company, Driver
+Description: Update driver profile (accepts both userId and driverProfileId)
+Request Body:
+{
+  "bio": "Updated bio...",
+  "isAvailable": false,
+  "phone": "+2348099999999"
+}
+Response (200 OK):
+{
+  "success": true,
+  "message": "Driver profile updated successfully.",
+  "data": {
+    "_id": "698f99abae34bc89e1235a03",
+    "bio": "Updated bio...",
+    "isAvailable": false
+  }
+}
+Note: Cannot update userId, isVerified, isApproved
+
+?? Company Management
+Company Onboarding
+Endpoint: POST /company/onboarding
+Authentication: None (Public)
+Description: Complete company registration
+Request Body:
+{
+  "companyImage": "base64_string_or_null",
+  "enterpriseName": "Swift Logistics Ltd",
+  "enterpriseDescription": "Leading logistics provider...",
+  "enterpriseSize": "51-200",
+  "companyLogo": "base64_string_or_null",
+  "contactName": "John Smith",
+  "contactEmail": "contact@swift.com",
+  "password": "password123",
+  "confirmPassword": "password123",
+  "acceptTerms": true,
+  "taxId": "TAX123456789",
+  "taxIdApplicable": true,
+  "nin": "98765432101",
+  "cacDocument": "base64_string",
+  "cacDocumentDetails": "CAC Registration Number: RC123456"
+}
+Response (201 Created):
+{
+  "success": true,
+  "message": "Company registration successful!",
+  "data": {
+    "userId": "698f99abae34bc89e1235c01",
+    "email": "contact@swift.com",
+    "accountType": "company",
+    "companyProfileId": "698f99abae34bc89e1235c02",
+    "enterpriseName": "Swift Logistics Ltd",
+    "contactName": "John Smith"
+  }
+}
+
+Get All Companies
+Endpoint: GET /company
+Authentication: Bearer Token
+Roles: Admin
+Description: Get list of all registered companies
+Response (200 OK):
+{
+  "success": true,
+  "count": 5,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235c02",
+      "userId": {
+        "email": "contact@swift.com",
+        "accountType": "company"
+      },
+      "enterpriseName": "Swift Logistics Ltd",
+      "enterpriseSize": "51-200",
+      "totalDrivers": 5,
+      "totalVehicles": 10,
+      "isVerified": false,
+      "createdAt": "2024-02-13T11:00:00.000Z"
+    }
+  ]
+}
+
+Get Company Profile
+Endpoint: GET /company/:id
+Authentication: Bearer Token
+Description: Get company profile by ID (accepts both userId and companyProfileId)
+Response (200 OK):
+{
+  "success": true,
+  "data": {
+    "_id": "698f99abae34bc89e1235c02",
+    "enterpriseName": "Swift Logistics Ltd",
+    "enterpriseDescription": "Leading logistics provider...",
+    "enterpriseSize": "51-200",
+    "contactName": "John Smith",
+    "contactEmail": "contact@swift.com",
+    "taxId": "TAX123456789",
+    "nin": "98765432101",
+    "totalDrivers": 5,
+    "totalVehicles": 10,
+    "isVerified": false
+  }
+}
+
+Update Company Profile
+Endpoint: PUT /company/:id
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Update company profile
+Request Body:
+{
+  "enterpriseDescription": "Updated description...",
+  "contactName": "Jane Smith"
+}
+Response (200 OK):
+{
+  "success": true,
+  "message": "Company profile updated successfully.",
+  "data": {...}
+}
+
+Get Company Drivers
+Endpoint: GET /company/:id/drivers
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Get all drivers assigned to a company
+Response (200 OK):
+{
+  "success": true,
+  "count": 5,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235a03",
+      "firstName": "John",
+      "lastName": "Doe",
+      "phone": "+2348012345678",
+      "companyId": "698f99abae34bc89e1235c02",
+      "assignedVehicleId": "698f99abae34bc89e1235b01",
+      "isAvailable": true
+    }
+  ]
+}
+
+?? Vehicle Management
+Add Vehicle
+Endpoint: POST /vehicle
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Add a new vehicle to company fleet
+Request Body:
+{
+  "type": "van",
+  "name": "Toyota Hiace",
+  "model": "2023",
+  "color": "White",
+  "plateNumber": "LAG-456-XY",
+  "licenseImage": "base64_string",
+  "nin": "12345678901",
+  "basePrice": 5000,
+  "isActive": true
+}
+Response (201 Created):
+{
+  "success": true,
+  "message": "Vehicle added successfully!",
+  "data": {
+    "_id": "698f99abae34bc89e1235b01",
+    "companyId": "698f99abae34bc89e1235c02",
+    "type": "van",
+    "name": "Toyota Hiace",
+    "model": "2023",
+    "color": "White",
+    "plateNumber": "LAG-456-XY",
+    "basePrice": 5000,
+    "isActive": true,
+    "isAssigned": false,
+    "assignedDriverId": null,
+    "totalTrips": 0,
+    "totalRevenue": 0
+  }
+}
+Vehicle Types: bike, van, pickup, truck
+
+Get All Company Vehicles
+Endpoint: GET /vehicle
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Get all vehicles for the authenticated company
+Response (200 OK):
+{
+  "success": true,
+  "count": 3,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235b01",
+      "type": "van",
+      "name": "Toyota Hiace",
+      "model": "2023",
+      "color": "White",
+      "isActive": true,
+      "isAssigned": true,
+      "assignedDriverId": {
+        "firstName": "John",
+        "lastName": "Doe",
+        "phone": "+2348012345678"
+      },
+      "totalTrips": 15,
+      "totalRevenue": 75000
+    }
+  ]
+}
+
+Get Single Vehicle
+Endpoint: GET /vehicle/:id
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Get vehicle details by ID
+Response (200 OK):
+{
+  "success": true,
+  "data": {
+    "_id": "698f99abae34bc89e1235b01",
+    "companyId": {
+      "enterpriseName": "Swift Logistics Ltd",
+      "contactEmail": "contact@swift.com"
+    },
+    "type": "van",
+    "name": "Toyota Hiace",
+    "model": "2023",
+    "plateNumber": "LAG-456-XY",
+    "assignedDriverId": {...}
+  }
+}
+
+Update Vehicle
+Endpoint: PUT /vehicle/:id
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Update vehicle details
+Request Body:
+{
+  "color": "Blue",
+  "plateNumber": "LAG-789-XY",
+  "basePrice": 6000,
+  "isActive": true
+}
+Response (200 OK):
+{
+  "success": true,
+  "message": "Vehicle updated successfully.",
+  "data": {...}
+}
+
+Delete Vehicle
+Endpoint: DELETE /vehicle/:id
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Delete a vehicle (must be unassigned)
+Response (200 OK):
+{
+  "success": true,
+  "message": "Vehicle deleted successfully."
+}
+Error (400): If vehicle is assigned to a driver
+
+Assign Vehicle to Driver
+Endpoint: PUT /vehicle/:vehicleId/assign/:driverId
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Assign a vehicle to a driver
+Response (200 OK):
+{
+  "success": true,
+  "message": "Vehicle assigned to driver successfully.",
+  "data": {
+    "vehicle": {
+      "_id": "698f99abae34bc89e1235b01",
+      "name": "Toyota Hiace",
+      "isAssigned": true,
+      "assignedDriverId": {
+        "firstName": "John",
+        "lastName": "Doe"
+      }
+    },
+    "driver": {
+      "_id": "698f99abae34bc89e1235a03",
+      "firstName": "John",
+      "assignedVehicleId": {
+        "name": "Toyota Hiace",
+        "model": "2023"
+      }
+    }
+  }
+}
+Side Effects:
+?Sets vehicle.isAssigned = true
+?Sets driver.companyId = companyId
+?Increments company.totalDrivers (if first assignment)
+
+Unassign Vehicle
+Endpoint: PUT /vehicle/:vehicleId/unassign
+Authentication: Bearer Token
+Roles: Admin, Company
+Description: Unassign vehicle from driver
+Response (200 OK):
+{
+  "success": true,
+  "message": "Vehicle unassigned successfully.",
+  "data": {
+    "_id": "698f99abae34bc89e1235b01",
+    "isAssigned": false,
+    "assignedDriverId": null
+  }
+}
+
+?? Job Management (Driver)
+Set Driver Status (Online/Offline)
+Endpoint: POST /provider/status
+Authentication: Bearer Token
+Roles: Driver
+Description: Set driver availability status
+Request Body:
+{
+  "isAvailable": true
+}
+Response (200 OK):
+{
+  "success": true,
+  "message": "You are now online.",
+  "data": {
+    "isAvailable": true
+  }
+}
+
+Get Available Jobs
+Endpoint: GET /provider/jobs?status=available
+Authentication: Bearer Token
+Roles: Driver
+Description: Get list of available jobs (pending bookings)
+Query Parameters:
+?status=available - Get pending jobs
+Response (200 OK):
+{
+  "success": true,
+  "count": 5,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235d01",
+      "userId": {
+        "name": "Sarah Johnson",
+        "email": "sarah@example.com",
+        "phoneNumber": "08098765432"
+      },
+      "pickupLocation": {
+        "latitude": 6.5244,
+        "longitude": 3.3792,
+        "address": "123 Ikeja Street, Lagos"
+      },
+      "dropoffLocation": {
+        "latitude": 6.4541,
+        "longitude": 3.3947,
+        "address": "456 Victoria Island, Lagos"
+      },
+      "distance": 15.5,
+      "vehicleType": "van",
+      "estimatedPrice": 5000,
+      "status": "pending",
+      "notes": "Fragile items",
+      "createdAt": "2024-02-13T14:00:00.000Z"
+    }
+  ]
+}
+Note: Driver must be online (isAvailable = true)
+
+Get Active Jobs
+Endpoint: GET /provider/jobs?status=active
+Authentication: Bearer Token
+Roles: Driver
+Description: Get driver's current active jobs
+Query Parameters:
+?status=active - Get accepted/in-progress jobs
+Response (200 OK):
+{
+  "success": true,
+  "count": 1,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235d01",
+      "status": "in_progress",
+      "acceptedDate": "2024-02-13T14:30:00.000Z",
+      "startedDate": "2024-02-13T14:35:00.000Z",
+      "pickupLocation": {...},
+      "dropoffLocation": {...},
+      "estimatedPrice": 5000
+    }
+  ]
+}
+
+Get Completed Jobs
+Endpoint: GET /provider/jobs?status=completed
+Authentication: Bearer Token
+Roles: Driver
+Description: Get driver's job history
+Query Parameters:
+?status=completed - Get completed jobs
+Response (200 OK):
+{
+  "success": true,
+  "count": 10,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235d01",
+      "status": "completed",
+      "completedDate": "2024-02-13T15:00:00.000Z",
+      "actualPrice": 5500,
+      "estimatedPrice": 5000,
+      "rating": 5,
+      "review": "Great service!"
+    }
+  ]
+}
+
+Accept Job
+Endpoint: POST /provider/jobs/:jobId/accept
+Authentication: Bearer Token
+Roles: Driver
+Description: Accept an available job
+Response (200 OK):
+{
+  "success": true,
+  "message": "Job accepted successfully!",
+  "data": {
+    "_id": "698f99abae34bc89e1235d01",
+    "userId": {...},
+    "driverId": {
+      "firstName": "John",
+      "lastName": "Doe"
+    },
+    "status": "accepted",
+    "acceptedDate": "2024-02-13T14:30:00.000Z"
+  }
+}
+Validations:
+?Job must be in pending status
+?Driver must be online
+?Driver cannot have another active job
+
+Start Job
+Endpoint: POST /provider/jobs/:jobId/start
+Authentication: Bearer Token
+Roles: Driver
+Description: Start an accepted job
+Response (200 OK):
+{
+  "success": true,
+  "message": "Job started successfully!",
+  "data": {
+    "_id": "698f99abae34bc89e1235d01",
+    "status": "in_progress",
+    "startedDate": "2024-02-13T14:35:00.000Z"
+  }
+}
+Validations:
+?Job must be in accepted status
+?Job must belong to this driver
+
+Complete Job
+Endpoint: POST /provider/jobs/:jobId/complete
+Authentication: Bearer Token
+Roles: Driver
+Description: Mark job as completed
+Request Body (Optional):
+{
+  "actualPrice": 5500
+}
+Response (200 OK):
+{
+  "success": true,
+  "message": "Job completed successfully!",
+  "data": {
+    "_id": "698f99abae34bc89e1235d01",
+    "status": "completed",
+    "completedDate": "2024-02-13T15:00:00.000Z",
+    "actualPrice": 5500
+  }
+}
+Side Effects:
+?Updates vehicle statistics (totalTrips, totalRevenue)
+?Allows driver to accept new jobs
+
+Get Earnings
+Endpoint: GET /provider/earnings
+Authentication: Bearer Token
+Roles: Driver
+Description: Get driver earnings summary
+Query Parameters:
+?period (optional) - today, week, month, all (default: all)
+Response (200 OK):
+{
+  "success": true,
+  "data": {
+    "period": "all",
+    "totalEarnings": 45000,
+    "totalTrips": 10,
+    "averagePerTrip": 4500,
+    "jobs": [
+      {
+        "_id": "698f99abae34bc89e1235d01",
+        "actualPrice": 5500,
+        "completedDate": "2024-02-13T15:00:00.000Z",
+        "pickupLocation": {...},
+        "dropoffLocation": {...}
+      }
+    ]
+  }
+}
+
+?? Booking Management
+Create Booking
+Endpoint: POST /bookings
+Authentication: Bearer Token
+Description: Create a new booking/job request
+Request Body:
+{
+  "pickupLocation": {
+    "latitude": 6.5244,
+    "longitude": 3.3792,
+    "address": "123 Ikeja Street, Lagos"
+  },
+  "dropoffLocation": {
+    "latitude": 6.4541,
+    "longitude": 3.3947,
+    "address": "456 Victoria Island, Lagos"
+  },
+  "distance": 15.5,
+  "vehicleType": "van",
+  "estimatedPrice": 5000,
+  "scheduledDate": "2024-02-13T14:00:00.000Z",
+  "notes": "Fragile items, handle with care"
+}
+Response (201 Created):
+{
+  "success": true,
+  "message": "Booking created successfully!",
+  "data": {
+    "_id": "698f99abae34bc89e1235d01",
+    "userId": {
+      "name": "Sarah Johnson",
+      "email": "sarah@example.com"
+    },
+    "pickupLocation": {...},
+    "dropoffLocation": {...},
+    "distance": 15.5,
+    "vehicleType": "van",
+    "estimatedPrice": 5000,
+    "status": "pending",
+    "paymentStatus": "pending",
+    "createdAt": "2024-02-13T13:00:00.000Z"
+  }
+}
+
+Get All Bookings
+Endpoint: GET /bookings
+Authentication: Bearer Token
+Roles: Admin
+Description: Get all bookings in the system
+Response (200 OK):
+{
+  "success": true,
+  "count": 50,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235d01",
+      "userId": {...},
+      "driverId": {...},
+      "status": "completed",
+      "estimatedPrice": 5000,
+      "actualPrice": 5500,
+      "createdAt": "2024-02-13T13:00:00.000Z"
+    }
+  ]
+}
+
+Get User's Bookings
+Endpoint: GET /bookings/my
+Authentication: Bearer Token
+Description: Get bookings for the authenticated user
+Response (200 OK):
+{
+  "success": true,
+  "count": 5,
+  "data": [
+    {
+      "_id": "698f99abae34bc89e1235d01",
+      "driverId": {
+        "firstName": "John",
+        "lastName": "Doe",
+        "phone": "+2348012345678"
+      },
+      "status": "completed",
+      "completedDate": "2024-02-13T15:00:00.000Z",
+      "actualPrice": 5500
+    }
+  ]
+}
+
+?? Data Models
+User
+{
+  _id: ObjectId,
+  name: String,
+  email: String (unique),
+  password: String (hashed),
+  accountType: "individual" | "driver" | "company" | "admin",
+  phoneNumber: Number,
+  refreshToken: String,
+  isVerified: Boolean,
+  createdAt: Date,
+  updatedAt: Date
+}
+
+DriverProfile
+{
+  _id: ObjectId,
+  userId: ObjectId (ref: Users),
+  firstName: String,
+  lastName: String,
+  profileImage: String,
+  bio: String,
+  phone: String,
+  dob: Date,
+  gender: "Male" | "Female",
+  ownCar: "yes" | "no",
+  vehicle: {
+    vehicleType: String,
+    vehicleSubtype: String,
+    vehicleColor: String
+  },
+  licenseImage: String,
+  nin: String,
+  isAvailable: Boolean,
+  companyId: ObjectId (ref: CompanyProfiles),
+  assignedVehicleId: ObjectId (ref: Vehicles),
+  isVerified: Boolean,
+  isApproved: Boolean,
+  createdAt: Date,
+  updatedAt: Date
+}
+
+CompanyProfile
+{
+  _id: ObjectId,
+  userId: ObjectId (ref: Users),
+  companyImage: String,
+  enterpriseName: String,
+  enterpriseDescription: String,
+  enterpriseSize: "1-10" | "11-50" | "51-200" | "200+",
+  companyLogo: String,
+  contactName: String,
+  contactEmail: String,
+  taxId: String,
+  taxIdApplicable: Boolean,
+  nin: String,
+  cacDocument: String,
+  cacDocumentDetails: String,
+  acceptTerms: Boolean,
+  isVerified: Boolean,
+  isApproved: Boolean,
+  totalDrivers: Number,
+  totalVehicles: Number,
+  createdAt: Date,
+  updatedAt: Date
+}
+
+Vehicle
+{
+  _id: ObjectId,
+  companyId: ObjectId (ref: CompanyProfiles),
+  type: "bike" | "van" | "pickup" | "truck",
+  name: String,
+  model: String,
+  color: String,
+  plateNumber: String,
+  licenseImage: String,
+  nin: String,
+  basePrice: Number,
+  isActive: Boolean,
+  assignedDriverId: ObjectId (ref: DriverProfiles),
+  isAssigned: Boolean,
+  totalTrips: Number,
+  totalRevenue: Number,
+  createdAt: Date,
+  updatedAt: Date
+}
+
+Booking
+{
+  _id: ObjectId,
+  userId: ObjectId (ref: Users),
+  driverId: ObjectId (ref: DriverProfiles),
+  companyId: ObjectId (ref: CompanyProfiles),
+  pickupLocation: {
+    latitude: Number,
+    longitude: Number,
+    address: String
+  },
+  dropoffLocation: {
+    latitude: Number,
+    longitude: Number,
+    address: String
+  },
+  distance: Number,
+  vehicleType: "bike" | "van" | "pickup" | "truck",
+  estimatedPrice: Number,
+  actualPrice: Number,
+  status: "pending" | "accepted" | "in_progress" | "completed" | "cancelled",
+  paymentStatus: "pending" | "paid" | "failed" | "refunded",
+  paymentMethod: "cash" | "card" | "wallet" | "transfer" | "ussd",
+  scheduledDate: Date,
+  acceptedDate: Date,
+  startedDate: Date,
+  completedDate: Date,
+  notes: String,
+  rating: Number (1-5),
+  review: String,
+  createdAt: Date,
+  updatedAt: Date
+}
+
+?? Error Codes
+400 - Bad Request
+{
+  "message": "Validation error message"
+}
+Common causes:
+?Missing required fields
+?Invalid data format
+?Business logic violation
+
+401 - Unauthorized
+Unauthorized
+Causes:
+?Missing or invalid access token
+?Token expired
+
+403 - Forbidden
+Forbidden
+Causes:
+?User doesn't have required role
+?Accessing another user's resources
+
+404 - Not Found
+{
+  "message": "Resource not found."
+}
+
+409 - Conflict
+Conflict
+Causes:
+?Duplicate email registration
+?Resource already exists
+
+500 - Internal Server Error
+{
+  "message": "Error description",
+  "error": "Detailed error message"
+}
+
+?? Authentication Flow
+1.Register ? POST /register or POST /driver/onboarding or POST /company/onboarding
+2.Login ? POST /auth ? Receive accessToken
+3.Use Token ? Include in all requests: Authorization: Bearer {accessToken}
+4.Refresh ? GET /refresh when token expires
+5.Logout ? POST /logout
+
+?? Common Workflows
+Driver Workflow
+1.Register via /driver/onboarding
+2.Login via /auth
+3.Set status online via /provider/status
+4.View jobs via /provider/jobs?status=available
+5.Accept job via /provider/jobs/:id/accept
+6.Start job via /provider/jobs/:id/start
+7.Complete job via /provider/jobs/:id/complete
+8.Check earnings via /provider/earnings
+Company Workflow
+1.Register via /company/onboarding
+2.Login via /auth
+3.Add vehicles via POST /vehicle
+4.View drivers via GET /driver
+5.Assign vehicle to driver via PUT /vehicle/:vehicleId/assign/:driverId
+6.Monitor fleet via GET /vehicle and GET /company/:id/drivers
+Customer Workflow
+1.Register via /register
+2.Login via /auth
+3.Create booking via POST /bookings
+4.Track booking status via GET /bookings/my
+
+?? Summary
+Total Endpoints Implemented: 28
+?Authentication: 4 endpoints
+?Driver Management: 4 endpoints
+?Company Management: 4 endpoints
+?Vehicle Management: 7 endpoints
+?Job Management: 8 endpoints
+?Booking Management: 3 endpoints
+Next to Implement:
+?Extended booking features (estimate, cancel, rate)
+?Payment system
+?User profile management
+?Admin approval workflows
+
+Last Updated: February 2024
+Version: 1.0

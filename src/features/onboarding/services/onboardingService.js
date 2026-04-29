@@ -1,112 +1,71 @@
-import axiosInstance from "../../../core/api/axiosConfig";
-import { delay, generateId } from "../../../core/api/mockData";
-
-const USE_MOCK = true;
+import api from "../../../core/api/api";
+import { toast } from "react-toastify";
 
 const onboardingService = {
-  // Complete onboarding and create user account
+  // Complete onboarding for different roles
   completeOnboarding: async (userData) => {
-    if (USE_MOCK) {
-      await delay(1000);
-
-      // Simulate successful registration
-      const newUser = {
-        id: generateId("user"),
-        ...userData,
-        avatar:
-          userData.profileImage ||
-          `https://i.pravatar.cc/150?img=${Math.floor(Math.random() * 70)}`,
-        createdAt: new Date().toISOString(),
-        isOnboarded: true,
-      };
-
-      const { password, confirmPassword, ...userWithoutPassword } = newUser;
-      const token = `mock-token-${newUser.id}`;
-
-      return {
-        user: userWithoutPassword,
-        token,
-        message: "Onboarding completed successfully",
-      };
-    }
-
-    const response = await axiosInstance.post("/onboarding/complete", userData);
-    return response.data;
-  },
-
-  // Validate email availability
-  checkEmailAvailability: async (email) => {
-    if (USE_MOCK) {
-      await delay(500);
-
-      // Mock: check if email is already used
-      const existingEmails = ["test@example.com", "admin@expertdex.com"];
-      const isAvailable = !existingEmails.includes(email.toLowerCase());
-
-      return {
-        available: isAvailable,
-        message: isAvailable ? "Email is available" : "Email already exists",
-      };
-    }
-
-    const response = await axiosInstance.post("/onboarding/check-email", {
-      email,
-    });
-    return response.data;
-  },
-
-  // Upload profile image
-  uploadProfileImage: async (imageFile) => {
-    if (USE_MOCK) {
-      await delay(800);
-
-      // Mock: return a fake URL
-      return {
-        url: URL.createObjectURL(imageFile),
-        message: "Image uploaded successfully",
-      };
-    }
-
-    const formData = new FormData();
-    formData.append("image", imageFile);
-
-    const response = await axiosInstance.post(
-      "/onboarding/upload-image",
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+    try {
+      // userData should include at least { role, commonFields, roleSpecificFields }
+      if (userData.role === "driver") {
+        const response = await api.onboarding.completeDriver(userData);
+        toast.success("Driver onboarding completed successfully");
+        return response.data;
+      } else if (userData.role === "company") {
+        const response = await api.onboarding.completeCompany(userData);
+        toast.success("Company onboarding completed successfully");
+        return response.data;
       }
-    );
-    return response.data;
+      // For regular users nothing extra is required beyond registration
+      return { success: true };
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Onboarding failed");
+      throw error;
+    }
   },
 
-  // Save onboarding progress (for resuming later)
+  checkEmailAvailability: async (email) => {
+    try {
+      // Backend endpoint not specified; leave as no-op or implement later
+      // Could call /auth/check-email or similar
+      return { available: true };
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to check email");
+      throw error;
+    }
+  },
+
+  uploadProfileImage: async (imageFile) => {
+    try {
+      const form = new FormData();
+      form.append('image', imageFile);
+      const response = await api.onboarding.uploadProfileImage(form);
+      toast.success("Profile image uploaded successfully");
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to upload image");
+      throw error;
+    }
+  },
+
   saveProgress: async (progressData) => {
-    if (USE_MOCK) {
-      await delay(300);
-      localStorage.setItem("onboarding_progress", JSON.stringify(progressData));
-      return { message: "Progress saved" };
+    try {
+      // Persist to localStorage
+      localStorage.setItem('onboardingProgress', JSON.stringify(progressData));
+      return { success: true };
+    } catch (error) {
+      toast.error(error?.message || "Failed to save progress");
+      throw error;
     }
-
-    const response = await axiosInstance.post(
-      "/onboarding/save-progress",
-      progressData
-    );
-    return response.data;
   },
 
-  // Load saved progress
   loadProgress: async () => {
-    if (USE_MOCK) {
-      await delay(300);
-      const saved = localStorage.getItem("onboarding_progress");
-      return saved ? JSON.parse(saved) : null;
+    try {
+      const data = localStorage.getItem('onboardingProgress');
+      return data ? JSON.parse(data) : null;
+    } catch (error) {
+      toast.error(error?.message || "Failed to load progress");
+      throw error;
     }
-
-    const response = await axiosInstance.get("/onboarding/progress");
-    return response.data;
   },
 };
 

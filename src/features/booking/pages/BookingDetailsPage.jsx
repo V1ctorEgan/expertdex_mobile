@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { calculatePrice, createBooking, resetBookingFlow } from '../store/bookingSlice';
+import { createBooking, resetBookingFlow } from '../store/bookingSlice';
 import Button from '../../../shared/components/ui/Button';
 import Input from '../../../shared/components/ui/Input';
 
@@ -25,15 +25,22 @@ const BookingDetailsPage = () => {
     notes: '',
   });
 
-  useEffect(() => {
-    // Calculate price when component mounts
-    if (pickupLocation && dropoffLocation && selectedVehicle) {
-      dispatch(calculatePrice({
-        distance: 10, // Mock distance - replace with actual calculation
-        vehicleType: selectedVehicle.id,
-      }));
-    }
-  }, [dispatch, pickupLocation, dropoffLocation, selectedVehicle]);
+  // price estimation currently not implemented on backend; distance calculated locally when creating booking
+
+  const computeDistance = (p1, p2) => {
+    if (!p1 || !p2) return 0;
+    const R = 6371;
+    const dLat = ((p2.lat - p1.lat) * Math.PI) / 180;
+    const dLng = ((p2.lng - p1.lng) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((p1.lat * Math.PI) / 180) *
+        Math.cos((p2.lat * Math.PI) / 180) *
+        Math.sin(dLng / 2) *
+        Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
 
   const handleChange = (e) => {
     setBookingDetails({
@@ -44,11 +51,15 @@ const BookingDetailsPage = () => {
 
   const handleConfirmBooking = async () => {
     try {
+      const distance = computeDistance(
+        pickupLocation.coordinates,
+        dropoffLocation.coordinates
+      );
       await dispatch(createBooking({
         pickupLocation,
         dropoffLocation,
         vehicleType: selectedVehicle.id,
-        distance: 10, // Mock
+        distance,
         estimatedPrice: priceEstimate?.estimatedPrice || 0,
         ...bookingDetails,
       })).unwrap();

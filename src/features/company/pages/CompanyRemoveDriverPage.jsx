@@ -11,7 +11,7 @@ const CompanyRemoveDriverPage = () => {
   const driversToRemove = [
     {
       id: 1,
-      name: "John Doe",
+      name: "",
       phone: "08012345678",
       status: "Active",
       jobsCompleted: 145,

@@ -4,7 +4,7 @@ import CompanyBottomNavigation from "../components/CompanyBottomNavigation";
 
 const CompanyJobsPage = () => {
   const jobs = [
-    { id: 1, title: "Delivery to Marina", status: "In Progress", driver: "John Doe", time: "2:30 PM" },
+    { id: 1, title: "Delivery to Marina", status: "In Progress", driver: "", time: "2:30 PM" },
     { id: 2, title: "Pickup from Warehouse", status: "Pending", driver: "Unassigned", time: "3:00 PM" },
     { id: 3, title: "Express Delivery", status: "Completed", driver: "Jane Smith", time: "1:45 PM" },
     { id: 4, title: "Bulk Transport", status: "In Progress", driver: "Sarah Williams", time: "4:15 PM" },

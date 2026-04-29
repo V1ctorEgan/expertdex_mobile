@@ -46,7 +46,7 @@ const LocationPermissionPage = () => {
       <div className="absolute bottom-0 left-0 right-0 z-20 bg-white rounded-t-[40px] px-8 pt-10 pb-8 flex flex-col items-center shadow-2xl animate-slide-up">
         {/* Close Button */}
         <button 
-          onClick={() => navigate('/booking/new')}
+          onClick={() => navigate('/booking')}
           className="absolute top-4 right-6 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 font-bold"
         >
           ✕
@@ -77,7 +77,7 @@ const LocationPermissionPage = () => {
           </Button>
           
           <button 
-            onClick={() => navigate('/booking/new')}
+            onClick={() => navigate('/booking')}
             className="w-full py-4 text-blue-600 font-bold text-sm"
           >
             Maybe later

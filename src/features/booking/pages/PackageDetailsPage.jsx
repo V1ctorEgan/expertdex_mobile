@@ -8,24 +8,15 @@ const PackageDetailsPage = () => {
   const { currentBooking } = useSelector((state) => state.booking);
   const { user } = useSelector((state) => state.auth);
 
-  // Mock data - replace with actual booking data
+  // use booking information from redux state
   const bookingDetails = {
-    trackingId: currentBooking?.id || 'TRK-9F2A7C-512',
-    driver: {
-      name: 'Jeff Doe',
-      phone: '+234 803 456 7890',
-      avatar: 'https://i.pravatar.cc/150?img=12',
-    },
-    vehicle: {
-      type: 'Small Pickup',
-      model: 'UBEGD - MKD',
-    },
-    sender: {
-      name: user?.firstName && user?.lastName 
-        ? `${user.firstName} ${user.lastName}` 
-        : 'Thomas Ekemini',
-      address: 'Eneka flyerover',
-      phone: '08114850281',
+    trackingId: currentBooking?.id,
+    driver: currentBooking?.driver || {},
+    vehicle: currentBooking?.vehicle || {},
+    sender: currentBooking?.sender || {
+      name: user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : '',
+      address: '',
+      phone: user?.phone || '',
     },
   };
 
@@ -39,7 +30,7 @@ const PackageDetailsPage = () => {
   const handleTrack = () => {
     // Navigate to tracking page
     console.log("currebt booking id: ",currentBooking?.id)
-    navigate(`/booking/track/${currentBooking?.id || 'mock-id'}`);
+    navigate(`/booking/track/${currentBooking?.id}`);
   };
 
   const handleAddRecipientInfo = () => {

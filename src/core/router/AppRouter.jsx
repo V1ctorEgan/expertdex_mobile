@@ -39,6 +39,7 @@ import {
   WithdrawPage,
   ProfilePage,
   DriverLoginPage,
+  DriverSettingsPage,
 } from '../../features/driver-dashboard/pages';
 import ProfileEditPage from '../../features/driver-dashboard/pages/ProfileEditPage';
 import MainDashboard from '../../features/driver-dashboard/pages/MainDashboard';
@@ -60,19 +61,47 @@ import CompanyJobsPage from '../../features/company/pages/CompanyJobsPage';
 import CompanyWalletPage from '../../features/company/pages/CompanyWalletPage';
 import CompanyPayDriverPage from '../../features/company/pages/CompanyPayDriverPage';
 import CompanySettingsPage from '../../features/company/pages/CompanySettingsPage';
+import CompanyProfileEditPage from '../../features/company/pages/CompanyProfileEditPage';
 
-// Temporary placeholder components
-const Dashboard = () => <div className="p-8">Dashboard - Coming Soon</div>;
-const ProviderDashboard = () => <div className="p-8">Provider Dashboard - Coming Soon</div>;
+// Provider Dashboard Pages
+import { ProviderDashboard } from '../../features/provider';
+
+// helper that checks localStorage flag per-current-user
+const hasCompletedOnboarding = () => {
+  try {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+      const user = JSON.parse(userStr);
+      if (user.id) {
+        return localStorage.getItem(`onboardingComplete_${user.id}`) === 'true';
+      }
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return localStorage.getItem('onboardingComplete') === 'true';
+};
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { isAuthenticated, userType } = useSelector((state) => state.auth);
   
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
-  
+
+  // if authenticated but onboarding not done, redirect to onboarding flow
+  if (!hasCompletedOnboarding()) {
+    if (userType === 'driver') {
+      return <Navigate to="/onboarding/driversignup" replace />;
+    }
+    if (userType === 'company') {
+      return <Navigate to="/company/onboarding" replace />;
+    }
+    // default to driver onboarding
+    return <Navigate to="/onboarding/driversignup" replace />;
+  }
+
   return children;
 };
 
@@ -80,11 +109,32 @@ const ProtectedRoute = ({ children }) => {
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, userType } = useSelector((state) => state.auth);
   
+  // if onboarding has been completed and user is not logged in, send to login
+  if (!isAuthenticated && hasCompletedOnboarding()) {
+    return <Navigate to="/login" replace />;
+  }
+
   if (isAuthenticated) {
-    // Redirect based on user type
+    // also if login occurs but onboarding still pending, send to onboarding
+    if (!hasCompletedOnboarding()) {
+      if (userType === 'driver') {
+        return <Navigate to="/onboarding/driversignup" replace />;
+      }
+      if (userType === 'company') {
+        return <Navigate to="/company/onboarding" replace />;
+      }
+      return <Navigate to="/onboarding/driversignup" replace />;
+    }
+
+    // Redirect based on user type when fully onboarded
     if (userType === 'user' || userType === 'customer') {
       return <Navigate to="/booking" replace />;
+    } else if (userType === 'driver') {
+      return <Navigate to="/driver/dashboard" replace />;
+    } else if (userType === 'company') {
+      return <Navigate to="/company/dashboard" replace />;
     } else {
+      // fallback for any other provider types
       return <Navigate to="/provider/dashboard" replace />;
     }
   }
@@ -118,14 +168,11 @@ function AppRouter() {
         <Route 
           path="/onboarding/details" 
           element={
-            <PublicRoute>
+            // <PublicRoute>
               <PersonalDetailsPage />
-            </PublicRoute>
+            // </PublicRoute>
           } 
         />
-
-        {/* this is where i am starting my edit of the drivers route .  */}
-
 
         <Route 
           path="/onboarding/driversignup" 
@@ -141,57 +188,57 @@ function AppRouter() {
         <Route 
           path="/booking" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <BookingHomePage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
           path="/booking/route" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <RouteSelectionPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
           path="/booking/location-picker" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <LocationPickerPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
           path="/booking/details" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <BookingDetailsPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
           path="/booking/success" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <BookingSuccessPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
           path="/booking/vehicle-selection" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <VehicleSelectionPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
           path="/booking/location-permission" 
           element={
-            <ProtectedRoute>
+            // <ProtectedRoute>
               <LocationPermissionPage />
-            </ProtectedRoute>
+            // </ProtectedRoute>
           } 
         />
         <Route 
@@ -261,20 +308,12 @@ function AppRouter() {
           } 
         />
         {/* Tracking Routes*/}
-        <Route 
-          path="/booking/track/:id" 
-          element={
-            <ProtectedRoute>
-              <TrackingPage />
-            </ProtectedRoute>
-          } 
-/>
         
         {/* Driver Dashboard Routes - Protected */}
-        <Route 
+        {/* <Route 
           path="/driver/login" 
           element={<DriverLoginPage />}
-        />
+        /> */}
         <Route 
           path="/driver/dashboard" 
           element={
@@ -325,7 +364,14 @@ function AppRouter() {
           } 
         />
 
-        {/* Company Onboarding Routes */}
+        <Route 
+          path="/driver/profile/settings" 
+          element={
+            // <ProtectedRoute>
+              <DriverSettingsPage />
+            // </ProtectedRoute>
+          } 
+        />
         <Route 
           path="/company/onboarding" 
           element={
@@ -428,8 +474,12 @@ function AppRouter() {
             <CompanySettingsPage />
           } 
         />
-        
-        {/* Protected Routes - Provider */}
+        <Route 
+          path="/company/profile/edit" 
+          element={
+            <CompanyProfileEditPage />
+          } 
+        />
         <Route 
           path="/provider/dashboard" 
           element={

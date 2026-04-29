@@ -10,7 +10,7 @@ const CompanyAssignVehiclePage = () => {
   const [searchVehicle, setSearchVehicle] = useState("");
 
   const drivers = [
-    { id: 1, name: "John Doe", phone: "08012345678", status: "Active", assignedVehicle: null },
+    { id: 1, name: "", phone: "08012345678", status: "Active", assignedVehicle: null },
     { id: 2, name: "Jane Smith", phone: "08087654321", status: "Active", assignedVehicle: "Truck 002" },
     { id: 3, name: "Michael Johnson", phone: "08034567890", status: "Pending", assignedVehicle: null },
     { id: 4, name: "Sarah Williams", phone: "08056789012", status: "Active", assignedVehicle: "Van 002" },

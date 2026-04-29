@@ -8,10 +8,10 @@ const CompanyVehiclesPage = () => {
 
   const vehicles = [
     { id: 1, name: "Van 001", plate: "ABC-123", status: "Available", driver: null },
-    { id: 2, name: "Van 002", plate: "DEF-456", status: "In Transit", driver: "John Doe" },
+    { id: 2, name: "Van 002", plate: "DEF-456", status: "In Transit", driver: "" },
     { id: 3, name: "Van 003", plate: "GHI-789", status: "Available", driver: null },
     { id: 4, name: "Truck 001", plate: "JKL-012", status: "Available", driver: null },
-    { id: 5, name: "Truck 002", plate: "MNO-345", status: "In Transit", driver: "Jane Smith" },
+    { id: 5, name: "Truck 002", plate: "MNO-345", status: "In Transit", driver: "" },
     { id: 6, name: "Truck 003", plate: "PQR-678", status: "Maintenance", driver: null },
   ];
 

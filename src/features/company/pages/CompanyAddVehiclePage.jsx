@@ -1,31 +1,18 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Upload, X } from "lucide-react";
+import { VEHICLE_CATEGORIES, getVehicleSubtype } from "../../../shared/constants/vehicleTypes";
 
 const CompanyAddVehiclePage = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    vehicleName: "",
-    plateNumber: "",
-    vehicleType: "",
-    capacity: "",
+    vehicleTypeCategory: "",
+    vehicleSubtype: "",
     color: "",
-    manufacturingYear: "",
-    registrationExpiry: "",
-    insuranceExpiry: "",
-    documents: [],
   });
 
   const [imagePreview, setImagePreview] = useState(null);
   const [errors, setErrors] = useState({});
-
-  const vehicleTypes = [
-    { value: "van", label: "Van" },
-    { value: "truck", label: "Truck" },
-    { value: "sedan", label: "Sedan" },
-    { value: "suv", label: "SUV" },
-    { value: "motorcycle", label: "Motorcycle" },
-  ];
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -56,14 +43,9 @@ const CompanyAddVehiclePage = () => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.vehicleName.trim()) newErrors.vehicleName = "Vehicle name is required";
-    if (!formData.plateNumber.trim()) newErrors.plateNumber = "Plate number is required";
-    if (!formData.vehicleType) newErrors.vehicleType = "Vehicle type is required";
-    if (!formData.capacity) newErrors.capacity = "Capacity is required";
-    if (!formData.color.trim()) newErrors.color = "Color is required";
-    if (!formData.manufacturingYear) newErrors.manufacturingYear = "Manufacturing year is required";
-    if (!formData.registrationExpiry) newErrors.registrationExpiry = "Registration expiry date is required";
-    if (!formData.insuranceExpiry) newErrors.insuranceExpiry = "Insurance expiry date is required";
+    if (!formData.vehicleTypeCategory) newErrors.vehicleTypeCategory = "Please select a vehicle";
+    if (!formData.vehicleSubtype) newErrors.vehicleSubtype = "Please select a vehicle category";
+    if (!formData.color?.trim()) newErrors.color = "Please select a color";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -76,13 +58,19 @@ const CompanyAddVehiclePage = () => {
       return;
     }
 
+    // Get subtype data
+    const subtypeData = getVehicleSubtype(formData.vehicleTypeCategory, formData.vehicleSubtype);
+
     // TODO: Backend Integration
     // Send formData to backend API
-    // POST /api/company/vehicles/add
-    console.log("Vehicle Data:", {
-      ...formData,
-      image: imagePreview,
-    });
+    // POST /api/company/vehicles
+    const payload = {
+      vehicleTypeCategory: formData.vehicleTypeCategory,
+      vehicleSubtype: formData.vehicleSubtype,
+      color: formData.color,
+    };
+
+    console.log("Company vehicle payload:", { ...payload, subtypeData });
 
     // Simulated success
     alert("Vehicle added successfully!");
@@ -155,145 +143,102 @@ const CompanyAddVehiclePage = () => {
           <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
             <h3 className="font-bold text-gray-900 mb-4">Vehicle Details</h3>
 
-            {/* Vehicle Name */}
+            {/* Vehicle Type and Category */}
             <div className="mb-4">
-              <label className="text-xs font-bold text-gray-700 mb-2 block">
-                Vehicle Name *
+              <label className="block text-xs font-bold mb-2 text-gray-900">
+                Vehicle Type *
               </label>
-              <input
-                type="text"
-                name="vehicleName"
-                value={formData.vehicleName}
-                onChange={handleInputChange}
-                placeholder="e.g., Van 001"
-                className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none ${
-                  errors.vehicleName
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:border-blue-500"
-                }`}
-              />
-              {errors.vehicleName && (
-                <p className="text-xs text-red-600 mt-1">{errors.vehicleName}</p>
+              <select
+                name="vehicleTypeCategory"
+                value={formData.vehicleTypeCategory}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFormData((prev) => ({
+                    ...prev,
+                    vehicleTypeCategory: val,
+                    vehicleSubtype: "",
+                  }));
+                  if (errors.vehicleTypeCategory) {
+                    setErrors((prev) => ({ ...prev, vehicleTypeCategory: "" }));
+                  }
+                }}
+                className="w-full px-4 py-3 rounded-xl border border-gray-900 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Select Vehicle Type</option>
+                {VEHICLE_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+              {errors.vehicleTypeCategory && (
+                <p className="text-red-500 text-xs mt-2">
+                  {errors.vehicleTypeCategory}
+                </p>
               )}
             </div>
-
-            {/* Plate Number */}
-            <div className="mb-4">
-              <label className="text-xs font-bold text-gray-700 mb-2 block">
-                Plate Number *
-              </label>
-              <input
-                type="text"
-                name="plateNumber"
-                value={formData.plateNumber}
-                onChange={handleInputChange}
-                placeholder="e.g., ABC-123"
-                className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none uppercase ${
-                  errors.plateNumber
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-gray-300 focus:border-blue-500"
-                }`}
-              />
-              {errors.plateNumber && (
-                <p className="text-xs text-red-600 mt-1">{errors.plateNumber}</p>
-              )}
-            </div>
-
-            {/* Vehicle Type and Capacity */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="text-xs font-bold text-gray-700 mb-2 block">
-                  Vehicle Type *
+            {formData.vehicleTypeCategory && (
+              <div className="mb-4">
+                <label className="block text-xs font-bold mb-2 text-gray-900">
+                  Vehicle Category *
                 </label>
                 <select
-                  name="vehicleType"
-                  value={formData.vehicleType}
-                  onChange={handleInputChange}
-                  className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none ${
-                    errors.vehicleType
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-gray-300 focus:border-blue-500"
-                  }`}
+                  name="vehicleSubtype"
+                  value={formData.vehicleSubtype}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      vehicleSubtype: val,
+                    }));
+                    if (errors.vehicleSubtype) {
+                      setErrors((prev) => ({ ...prev, vehicleSubtype: "" }));
+                    }
+                  }}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-900 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Select Type</option>
-                  {vehicleTypes.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
+                  <option value="">Select Vehicle Category</option>
+                  {VEHICLE_CATEGORIES.find(
+                    (cat) => cat.id === formData.vehicleTypeCategory
+                  )?.subtypes.map((sub) => (
+                    <option key={sub.id} value={sub.id}>
+                      {sub.name}
                     </option>
                   ))}
                 </select>
-                {errors.vehicleType && (
-                  <p className="text-xs text-red-600 mt-1">{errors.vehicleType}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-gray-700 mb-2 block">
-                  Capacity (kg) *
-                </label>
-                <input
-                  type="number"
-                  name="capacity"
-                  value={formData.capacity}
-                  onChange={handleInputChange}
-                  placeholder="e.g., 1000"
-                  className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none ${
-                    errors.capacity
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-gray-300 focus:border-blue-500"
-                  }`}
-                />
-                {errors.capacity && (
-                  <p className="text-xs text-red-600 mt-1">{errors.capacity}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Color and Year */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="text-xs font-bold text-gray-700 mb-2 block">
-                  Color *
-                </label>
-                <input
-                  type="text"
-                  name="color"
-                  value={formData.color}
-                  onChange={handleInputChange}
-                  placeholder="e.g., White"
-                  className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none ${
-                    errors.color
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-gray-300 focus:border-blue-500"
-                  }`}
-                />
-                {errors.color && (
-                  <p className="text-xs text-red-600 mt-1">{errors.color}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-gray-700 mb-2 block">
-                  Manufacturing Year *
-                </label>
-                <input
-                  type="number"
-                  name="manufacturingYear"
-                  value={formData.manufacturingYear}
-                  onChange={handleInputChange}
-                  placeholder="e.g., 2020"
-                  className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none ${
-                    errors.manufacturingYear
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-gray-300 focus:border-blue-500"
-                  }`}
-                />
-                {errors.manufacturingYear && (
-                  <p className="text-xs text-red-600 mt-1">
-                    {errors.manufacturingYear}
+                {errors.vehicleSubtype && (
+                  <p className="text-red-500 text-xs mt-2">
+                    {errors.vehicleSubtype}
                   </p>
                 )}
               </div>
+            )}
+            {/* Color */}
+            <div className="mb-4">
+              <label className="text-xs font-bold text-gray-700 mb-2 block">Color *</label>
+              <select
+                name="color"
+                value={formData.color}
+                onChange={handleInputChange}
+                className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none ${
+                  errors.color ? "border-red-500" : "border-gray-300"
+                }`}
+              >
+                <option value="">Select color</option>
+                <option>Black</option>
+                <option>White</option>
+                <option>Silver</option>
+                <option>Gray</option>
+                <option>Red</option>
+                <option>Blue</option>
+                <option>Green</option>
+                <option>Yellow</option>
+                <option>Orange</option>
+                <option>Brown</option>
+                <option>Gold</option>
+                <option>Purple</option>
+              </select>
+              {errors.color && <p className="text-xs text-red-600 mt-1">{errors.color}</p>}
             </div>
 
             {/* Expiry Dates */}

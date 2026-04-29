@@ -9,7 +9,7 @@ const SharedFields = ({ localData, handleChange, errors, checkeds, setChecked })
         name="name"
         value={localData.name}
         onChange={handleChange}
-        placeholder="John Doe"
+        placeholder=""
         error={errors.name}
         required
       />

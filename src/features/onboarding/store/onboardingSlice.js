@@ -108,6 +108,17 @@ const onboardingSlice = createSlice({
       .addCase(completeOnboardingProcess.fulfilled, (state, action) => {
         state.isLoading = false;
         state.isComplete = true;
+        // mark in localStorage so onboarding route is skipped next time (per user)
+        try {
+          const currentUser = authService.getCurrentUserSync();
+          if (currentUser && currentUser.id) {
+            localStorage.setItem(`onboardingComplete_${currentUser.id}`, 'true');
+          } else {
+            localStorage.setItem('onboardingComplete', 'true');
+          }
+        } catch {}
+        // clear any saved progress
+        localStorage.removeItem('onboardingProgress');
       })
       .addCase(completeOnboardingProcess.rejected, (state, action) => {
         state.isLoading = false;

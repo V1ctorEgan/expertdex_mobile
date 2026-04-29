@@ -1,249 +1,145 @@
-import axiosInstance from "../../../core/api/axiosConfig";
-import { ENDPOINTS } from "../../../core/api/endpoints";
-import {
-  mockVehicles,
-  mockJobs,
-  mockEarnings,
-  mockBookings,
-  delay,
-  generateId,
-} from "../../../core/api/mockData";
-
-const USE_MOCK = true;
+import api from "../../../core/api/api";
+import { toast } from "react-toastify";
 
 const providerService = {
+  // ==================== VEHICLES ====================
+  
   // Get Provider Vehicles
   getVehicles: async () => {
-    if (USE_MOCK) {
-      await delay(600);
-
-      // Filter vehicles for current provider
-      return mockVehicles.filter((v) => v.providerId === "provider-1");
+    try {
+      const response = await api.provider.getVehicles();
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch vehicles");
+      throw error;
     }
-
-    const response = await axiosInstance.get(ENDPOINTS.PROVIDER.VEHICLES);
-    return response.data;
   },
 
   // Add Vehicle
   addVehicle: async (vehicleData) => {
-    if (USE_MOCK) {
-      await delay(800);
-
-      const newVehicle = {
-        id: generateId("vehicle"),
-        ...vehicleData,
-        providerId: "provider-1",
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      };
-
-      mockVehicles.push(newVehicle);
-      return newVehicle;
+    try {
+      const response = await api.provider.addVehicle(vehicleData);
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to add vehicle");
+      throw error;
     }
-
-    const response = await axiosInstance.post(
-      ENDPOINTS.PROVIDER.ADD_VEHICLE,
-      vehicleData
-    );
-    return response.data;
   },
 
   // Update Vehicle
   updateVehicle: async (vehicleId, vehicleData) => {
-    if (USE_MOCK) {
-      await delay(600);
-
-      const vehicleIndex = mockVehicles.findIndex((v) => v.id === vehicleId);
-
-      if (vehicleIndex === -1) {
-        throw { response: { data: { message: "Vehicle not found" } } };
-      }
-
-      mockVehicles[vehicleIndex] = {
-        ...mockVehicles[vehicleIndex],
-        ...vehicleData,
-        updatedAt: new Date().toISOString(),
-      };
-
-      return mockVehicles[vehicleIndex];
+    try {
+      const response = await api.provider.updateVehicle(vehicleId, vehicleData);
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to update vehicle");
+      throw error;
     }
-
-    const response = await axiosInstance.put(
-      ENDPOINTS.PROVIDER.UPDATE_VEHICLE(vehicleId),
-      vehicleData
-    );
-    return response.data;
   },
 
   // Delete Vehicle
   deleteVehicle: async (vehicleId) => {
-    if (USE_MOCK) {
-      await delay(500);
-
-      const vehicleIndex = mockVehicles.findIndex((v) => v.id === vehicleId);
-
-      if (vehicleIndex === -1) {
-        throw { response: { data: { message: "Vehicle not found" } } };
-      }
-
-      mockVehicles.splice(vehicleIndex, 1);
-      return { message: "Vehicle deleted successfully" };
+    try {
+      const response = await api.provider.deleteVehicle(vehicleId);
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to delete vehicle");
+      throw error;
     }
-
-    const response = await axiosInstance.delete(
-      ENDPOINTS.PROVIDER.DELETE_VEHICLE(vehicleId)
-    );
-    return response.data;
   },
+
+  // Get Vehicle by ID
+  getVehicle: async (vehicleId) => {
+    try {
+      const response = await api.provider.getVehicles(); // Get from list, filter by ID if needed
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch vehicle");
+      throw error;
+    }
+  },
+
+  // ==================== JOBS ====================
 
   // Get Available Jobs
   getAvailableJobs: async () => {
-    if (USE_MOCK) {
-      await delay(600);
-
-      // Return jobs that match provider's vehicle types
-      return mockJobs.filter((job) => job.status === "available");
+    try {
+      const response = await api.provider.getAvailableJobs();
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch available jobs");
+      throw error;
     }
-
-    const response = await axiosInstance.get(ENDPOINTS.PROVIDER.JOBS);
-    return response.data;
-  },
-
-  // Accept Job
-  acceptJob: async (jobId) => {
-    if (USE_MOCK) {
-      await delay(800);
-
-      const jobIndex = mockJobs.findIndex((j) => j.id === jobId);
-
-      if (jobIndex === -1) {
-        throw { response: { data: { message: "Job not found" } } };
-      }
-
-      const job = mockJobs[jobIndex];
-
-      if (job.status !== "available") {
-        throw { response: { data: { message: "Job no longer available" } } };
-      }
-
-      // Update job status
-      job.status = "accepted";
-      job.providerId = "provider-1";
-      job.acceptedAt = new Date().toISOString();
-
-      // Update corresponding booking
-      const booking = mockBookings.find((b) => b.id === jobId);
-      if (booking) {
-        booking.status = "in_progress";
-        booking.providerId = "provider-1";
-      }
-
-      return job;
-    }
-
-    const response = await axiosInstance.post(
-      ENDPOINTS.PROVIDER.ACCEPT_JOB(jobId)
-    );
-    return response.data;
-  },
-
-  // Complete Job
-  completeJob: async (jobId) => {
-    if (USE_MOCK) {
-      await delay(800);
-
-      const jobIndex = mockJobs.findIndex((j) => j.id === jobId);
-
-      if (jobIndex === -1) {
-        throw { response: { data: { message: "Job not found" } } };
-      }
-
-      const job = mockJobs[jobIndex];
-      job.status = "completed";
-      job.completedAt = new Date().toISOString();
-
-      // Update corresponding booking
-      const booking = mockBookings.find((b) => b.id === jobId);
-      if (booking) {
-        booking.status = "completed";
-        booking.completedDate = new Date().toISOString();
-        booking.actualPrice = booking.estimatedPrice;
-        booking.paymentStatus = "paid";
-      }
-
-      // Update earnings
-      mockEarnings.today += job.price;
-      mockEarnings.week += job.price;
-      mockEarnings.month += job.price;
-      mockEarnings.total += job.price;
-
-      return job;
-    }
-
-    const response = await axiosInstance.post(
-      ENDPOINTS.PROVIDER.COMPLETE_JOB(jobId)
-    );
-    return response.data;
-  },
-
-  // Get Earnings
-  getEarnings: async () => {
-    if (USE_MOCK) {
-      await delay(500);
-      return mockEarnings;
-    }
-
-    const response = await axiosInstance.get(ENDPOINTS.PROVIDER.EARNINGS);
-    return response.data;
-  },
-
-  // Set Online Status
-  setOnlineStatus: async (isOnline) => {
-    if (USE_MOCK) {
-      await delay(300);
-      return { isOnline, updatedAt: new Date().toISOString() };
-    }
-
-    const response = await axiosInstance.post(
-      ENDPOINTS.PROVIDER.ONLINE_STATUS,
-      {
-        isOnline,
-      }
-    );
-    return response.data;
   },
 
   // Get Active Jobs
   getActiveJobs: async () => {
-    if (USE_MOCK) {
-      await delay(500);
-
-      return mockJobs.filter(
-        (job) => job.providerId === "provider-1" && job.status === "accepted"
-      );
+    try {
+      const response = await api.provider.getActiveJobs();
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch active jobs");
+      throw error;
     }
-
-    const response = await axiosInstance.get(
-      `${ENDPOINTS.PROVIDER.JOBS}?status=active`
-    );
-    return response.data;
   },
 
   // Get Completed Jobs
   getCompletedJobs: async () => {
-    if (USE_MOCK) {
-      await delay(500);
-
-      return mockJobs.filter(
-        (job) => job.providerId === "provider-1" && job.status === "completed"
-      );
+    try {
+      const response = await api.provider.getCompletedJobs();
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch completed jobs");
+      throw error;
     }
+  },
 
-    const response = await axiosInstance.get(
-      `${ENDPOINTS.PROVIDER.JOBS}?status=completed`
-    );
-    return response.data;
+  // Accept Job
+  acceptJob: async (jobId, vehicleData = {}) => {
+    try {
+      const response = await api.provider.acceptJob(jobId, vehicleData);
+      toast.success("Job accepted successfully");
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to accept job");
+      throw error;
+    }
+  },
+
+  // Complete Job
+  completeJob: async (jobId, completionData = {}) => {
+    try {
+      const response = await api.provider.completeJob(jobId, completionData);
+      toast.success("Job completed successfully");
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to complete job");
+      throw error;
+    }
+  },
+
+  // ==================== STATUS & EARNINGS ====================
+
+  // Set Online Status
+  setOnlineStatus: async (status) => {
+    try {
+      const response = await api.provider.setOnlineStatus(status);
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to update status");
+      throw error;
+    }
+  },
+
+  // Get Earnings
+  getEarnings: async (period = null) => {
+    try {
+      const response = await api.provider.getEarnings({ period });
+      return response.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch earnings");
+      throw error;
+    }
   },
 };
 

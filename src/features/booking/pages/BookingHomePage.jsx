@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { mockRecentLocations } from '../../../core/api/mockData';
+// import of mock data removed; recent locations should be fetched from backend or derived from user history
+
 import { WhereIcon } from '../../../shared/components/icon/icon';
 
 const BookingHomePage = () => {
@@ -25,7 +26,8 @@ const BookingHomePage = () => {
   };
 
   const handleProfileClick = () => {
-    navigate('/profile');
+    // TODO: Implement user profile
+    console.log('Profile clicked');
   };
 
   return (
@@ -88,7 +90,8 @@ const BookingHomePage = () => {
           Recent locations
         </h3>
         <div className="space-y-2">
-          {mockRecentLocations.slice(0, 5).map((location) => (
+          {/* recentLocations should come from user booking history or backend; placeholder array used for now */}
+          {[].slice(0, 5).map((location) => (
             <div
               key={location.id}
               onClick={() => handleLocationSelect(location)}

@@ -2,58 +2,23 @@ import React from "react";
 import { Bell, Settings, Download, TrendingUp, TrendingDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BottomNavigation from "../components/BottomNavigation";
+import { useSelector } from "react-redux";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const driverName = "John"; // This should come from Redux store
+  const userProfile = useSelector((state) => state.driverProfile.profile);
+  const authUser = useSelector((state) => state.auth.user);
+  const driverName = authUser?.firstName || userProfile.firstName || "";
 
-  // Mock transaction data
-  const transactions = [
-    {
-      id: 1,
-      type: "transfer",
-      from: "THOMAS EKE",
-      amount: 60,
-      date: "Dec 11th, 16:33:06",
-      status: "Successful",
-    },
-    {
-      id: 2,
-      type: "transfer",
-      from: "SARAH SMITH",
-      amount: 45,
-      date: "Dec 10th, 14:22:15",
-      status: "Successful",
-    },
-    {
-      id: 3,
-      type: "transfer",
-      from: "MIKE JOHNSON",
-      amount: 75,
-      date: "Dec 9th, 09:15:30",
-      status: "Successful",
-    },
-    {
-      id: 4,
-      type: "transfer",
-      from: "JANE DOE",
-      amount: 50,
-      date: "Dec 8th, 18:45:20",
-      status: "Successful",
-    },
-  ];
+  // transaction history should be populated from backend/provider state
+  const transactions = useSelector((state) => state.provider.transactions || []);
 
-  // Mock analytics data for chart
-  const chartData = [
-    { month: "Oct", current: 180, comparison: 160 },
-    { month: "Nov", current: 220, comparison: 190 },
-    { month: "Dec", current: 240, comparison: 210 },
-  ];
-
-  const maxValue = 240;
+  // analytics chart data could come from provider earnings or stats
+  const chartData = useSelector((state) => state.provider.analytics || []);
+  const maxValue = chartData.reduce((max, d) => Math.max(max, d.current || 0, d.comparison || 0), 0) || 100;
 
   return (
-    <div className="min-h-screen bg-white pb-32 px-6 py-6">
+    <div className="w-screen bg-white pb-32 px-6 py-6">
       {/* Header */}
       <div className="flex justify-between items-center mb-8">
         <div>

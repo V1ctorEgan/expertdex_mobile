@@ -28,6 +28,7 @@ import {
 import LocationPickerPage from "../../../booking/pages/LocationPickerPage";
 import { register } from "../../../auth/store/authSlice";
 import providerService from "../../../provider/services/providerService";
+import { VEHICLE_CATEGORIES, getVehicleSubtype } from "../../../../shared/constants/vehicleTypes";
 
 const Driversignup = () => {
   const navigate = useNavigate();
@@ -57,8 +58,8 @@ const Driversignup = () => {
     confirmPassword: formData.confirmPassword || "",
 
     // Step 2
-    vehicleName: formData.vehicleName || "",
-    vehicleModel: formData.vehicleModel || "",
+    vehicleType: formData.vehicleType || "",
+    vehicleSubtype: formData.vehicleSubtype || "",
     vehicleColor: formData.vehicleColor || "",
 
     // Step 3
@@ -225,32 +226,34 @@ const Driversignup = () => {
     dispatch(clearAllErrors());
     let ok = true;
     
-    if (!localData.vehicleName.trim() && localData.ownCar == 'yes') {
-      dispatch(
-        setFieldError({
-          field: "vehicleName",
-          error: "Vehicle name is required",
-        })
-      );
-      ok = false;
-    }
-    if (!localData.vehicleModel.trim() && localData.ownCar == 'yes') {
-      dispatch(
-        setFieldError({
-          field: "vehicleModel",
-          error: "Vehicle model is required",
-        })
-      );
-      ok = false;
-    }
-    if (!localData.vehicleColor.trim() && localData.ownCar == 'yes') {
-      dispatch(
-        setFieldError({
-          field: "vehicleColor",
-          error: "Vehicle color is required",
-        })
-      );
-      ok = false;
+    if (localData.ownCar === 'yes') {
+      if (!localData.vehicleType) {
+        dispatch(
+          setFieldError({
+            field: "vehicleType",
+            error: "Please select a vehicle type",
+          })
+        );
+        ok = false;
+      }
+      if (!localData.vehicleSubtype) {
+        dispatch(
+          setFieldError({
+            field: "vehicleSubtype",
+            error: "Please select a vehicle category",
+          })
+        );
+        ok = false;
+      }
+      if (!localData.vehicleColor) {
+        dispatch(
+          setFieldError({
+            field: "vehicleColor",
+            error: "Please select a vehicle color",
+          })
+        );
+        ok = false;
+      }
     }
     return ok;
   };
@@ -277,23 +280,21 @@ const Driversignup = () => {
   const goNext = () => {
     if (step === 1) {
       if (!validateStep1()) return;
-      // If user owns a car, go to Step 2. Otherwise, skip to Step 3
-      if (localData.ownCar === "yes") {
-        setStep(2);
-      } else {
-        setStep(3);
-      }
+      // Always move to step 2 (vehicle step). If user doesn't own a car, vehicle step will show skip message.
+      setStep(2);
     } else if (step === 2) {
       if (!validateStep2()) return;
-      setStep(3);
+      if (localData.ownCar === "yes") {
+        setStep(3);
+      } else {
+        // if user doesn't own car, treat next as final submit step
+        setStep(3);
+      }
     }
   };
 
   const goBack = () => {
-    if (step === 3 && localData.ownCar === "no") {
-      // If coming back from Step 3 and user doesn't own car, go back to Step 1
-      setStep(1);
-    } else if (step > 1) {
+    if (step > 1) {
       setStep(step - 1);
     } else {
       navigate("/onboarding");
@@ -320,16 +321,32 @@ const Driversignup = () => {
         register(registrationData)
       ).unwrap();
 
+      // Call onboarding API to persist driver-specific information
+      try {
+        await dispatch(
+          completeOnboardingProcess({
+            role: 'driver',
+            commonFields: registrationData,
+            roleSpecificFields: { ...localData },
+          })
+        ).unwrap();
+      } catch (onboardErr) {
+        console.warn('Driver onboarding API failed:', onboardErr);
+        // continue; user account has been created
+      }
+
       // If user owns a car, add vehicle to their fleet
       if (localData.ownCar === "yes") {
         try {
+          const subtypeData = getVehicleSubtype(localData.vehicleType, localData.vehicleSubtype);
           const vehicleData = {
-            type: "van", // Default type - can be extended to support more types
-            name: localData.vehicleName,
-            model: localData.vehicleModel,
+            vehicleType: localData.vehicleType,
+            vehicleSubtype: localData.vehicleSubtype,
+            subtypeName: subtypeData?.name || 'Vehicle',
+            capacity: subtypeData?.capacity || '',
             color: localData.vehicleColor,
-            licenseImage: localData.licenseImage, // Include license for verification
-            nin: localData.nin, // Include NIN for verification
+            licenseImage: localData.licenseImage,
+            nin: localData.nin,
             isActive: true,
           };
 
@@ -338,7 +355,6 @@ const Driversignup = () => {
           console.log("Vehicle added successfully");
         } catch (vehicleErr) {
           console.warn("Vehicle addition encountered an issue, but driver registration successful", vehicleErr);
-          // Continue anyway - driver is registered even if vehicle addition fails
         }
       }
 
@@ -369,9 +385,6 @@ const Driversignup = () => {
 
 
 
-  const navigatehome= ()=>{
-    navigate("/driver/dashboard");
-  }
 
   // Determine total steps - 2 if no car, 3 if owns car
   const totalSteps = localData.ownCar === "yes" ? 3 : 2;
@@ -614,113 +627,112 @@ const Driversignup = () => {
 
         {step === 2 && (
           <>
-            <h1 className="text-xl font-bold text-center  text-gray-900 mb-3">
-              Vehicle Details
+            <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
+              Your Vehicle
             </h1>
             <p className="text-center text-gray-500 text-sm mb-6">
-              
-              Tell us about your vehicle.
+              Tell us about your delivery vehicle.
             </p>
-            <div className="grid grid-cols-1 gap-3">
-              {/* Vehicle Name Select */}
-              { localData.ownCar == 'yes' &&
 
-              <div className="mb-3">
-                <label className="block text-black font-bold mb-2">
-                  Vehicle Name <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="vehicleName"
-                  value={localData.vehicleName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
-                >
-                  <option value="">Select Vehicle Name</option>
-                  <option value="Honda">Honda</option>
-                  <option value="Toyota">Toyota</option>
-                  <option value="Ford">Ford</option>
-                  <option value="BMW">BMW</option>
-                  <option value="Mercedes">Mercedes</option>
-                  <option value="Nissan">Nissan</option>
-                  <option value="Hyundai">Hyundai</option>
-                  <option value="Volkswagen">Volkswagen</option>
-                  <option value="Chevrolet">Chevrolet</option>
-                  <option value="Mazda">Mazda</option>
-                </select>
-                {errors.vehicleName && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.vehicleName}
-                  </p>
-                )}
-              </div>}
+            {localData.ownCar === 'yes' ? (
+              <div>
+                {/* Vehicle Type dropdown */}
+                <div className="mb-4">
+                  <label className="block text-sm font-bold mb-2 text-gray-900">
+                    Vehicle Type <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="vehicleType"
+                    value={localData.vehicleType}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setLocalData({ ...localData, vehicleType: val, vehicleSubtype: '' });
+                      if (errors.vehicleType) dispatch(clearFieldError('vehicleType'));
+                    }}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-900 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select Vehicle Type</option>
+                    {VEHICLE_CATEGORIES.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.vehicleType && (
+                    <p className="text-red-500 text-xs mt-2">{errors.vehicleType}</p>
+                  )}
+                </div>
 
-              {/* Vehicle Model Select */}
-              {localData.ownCar == 'yes'&&
-              <div className="mb-3">
-                <label className="block text-black font-bold mb-2">
-                  Vehicle Model <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="vehicleModel"
-                  value={localData.vehicleModel}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
-                >
-                  <option value="">Select Vehicle Model</option>
-                  <option value="2020">2020</option>
-                  <option value="2021">2021</option>
-                  <option value="2022">2022</option>
-                  <option value="2023">2023</option>
-                  <option value="2024">2024</option>
-                  <option value="2025">2025</option>
-                  <option value="2026">2026</option>
-                </select>
-                {errors.vehicleModel && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.vehicleModel}
-                  </p>
+                {/* Vehicle Subtype dropdown */}
+                {localData.vehicleType && (
+                  <div className="mb-4">
+                    <label className="block text-sm font-bold mb-2 text-gray-900">
+                      Vehicle Category <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      name="vehicleSubtype"
+                      value={localData.vehicleSubtype}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setLocalData({ ...localData, vehicleSubtype: val });
+                        if (errors.vehicleSubtype)
+                          dispatch(clearFieldError('vehicleSubtype'));
+                      }}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-900 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select Vehicle Category</option>
+                      {VEHICLE_CATEGORIES.find(
+                        (cat) => cat.id === localData.vehicleType
+                      )?.subtypes.map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.vehicleSubtype && (
+                      <p className="text-red-500 text-xs mt-2">
+                        {errors.vehicleSubtype}
+                      </p>
+                    )}
+                  </div>
                 )}
+
+                {/* Vehicle Color */}
+                <div className="mb-4">
+                  <label className="block text-sm font-bold mb-2 text-gray-900">
+                    Color <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="vehicleColor"
+                    value={localData.vehicleColor}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-900 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select Vehicle Color</option>
+                    <option value="Black">Black</option>
+                    <option value="White">White</option>
+                    <option value="Silver">Silver</option>
+                    <option value="Gray">Gray</option>
+                    <option value="Red">Red</option>
+                    <option value="Blue">Blue</option>
+                    <option value="Green">Green</option>
+                    <option value="Yellow">Yellow</option>
+                    <option value="Orange">Orange</option>
+                    <option value="Brown">Brown</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Purple">Purple</option>
+                  </select>
+                  {errors.vehicleColor && (
+                    <p className="text-red-500 text-xs mt-1">{errors.vehicleColor}</p>
+                  )}
+                </div>
               </div>
-              
-              }
-
-              {localData.ownCar == 'yes'&&
-
-          
-              <div className="mb-3">
-                <label className="block text-black font-bold mb-2">
-                  Vehicle Color <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="vehicleColor"
-                  value={localData.vehicleColor}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
-                >
-                  <option value="">Select Vehicle Color</option>
-                  <option value="Black">Black</option>
-                  <option value="White">White</option>
-                  <option value="Silver">Silver</option>
-                  <option value="Gray">Gray</option>
-                  <option value="Red">Red</option>
-                  <option value="Blue">Blue</option>
-                  <option value="Green">Green</option>
-                  <option value="Yellow">Yellow</option>
-                  <option value="Orange">Orange</option>
-                  <option value="Brown">Brown</option>
-                  <option value="Gold">Gold</option>
-                  <option value="Purple">Purple</option>
-                </select>
-                {errors.vehicleColor && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.vehicleColor}
-                  </p>
-                )}
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-600">You indicated you don't own a vehicle.</p>
+                <p className="text-sm text-gray-500 mt-2">You can proceed to complete your registration.</p>
               </div>
-              
-              }
-              
-            </div>
+            )}
           </>
         )}
 

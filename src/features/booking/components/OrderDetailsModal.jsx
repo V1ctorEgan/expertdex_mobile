@@ -8,7 +8,7 @@ const OrderDetailsModal = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const totalPrice = selectedVehicle?.finalPrice || selectedVehicle?.variant?.price || 60;
+  const totalPrice = selectedVehicle?.finalPrice || selectedVehicle?.variant?.price || null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end sm:items-center justify-center">
@@ -30,10 +30,10 @@ const OrderDetailsModal = ({ isOpen, onClose }) => {
               <span className="text-4xl">{selectedVehicle?.icon}</span>
               <div className="flex-1">
                 <p className="font-semibold text-gray-900">
-                  {selectedVehicle?.variant?.name || selectedVehicle?.name}
+                  {selectedVehicle?.variant?.name || selectedVehicle?.name || 'No information available'}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {selectedVehicle?.variant?.description || selectedVehicle?.description}
+                  {selectedVehicle?.variant?.description || selectedVehicle?.description || 'No information available'}
                 </p>
               </div>
             </div>
@@ -50,7 +50,7 @@ const OrderDetailsModal = ({ isOpen, onClose }) => {
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Pickup</p>
                   <p className="text-sm font-medium text-gray-900">
-                    {pickupLocation?.address || 'Not set'}
+                    {pickupLocation?.address || 'No information available'}
                   </p>
                 </div>
               </div>
@@ -62,7 +62,7 @@ const OrderDetailsModal = ({ isOpen, onClose }) => {
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Dropoff</p>
                   <p className="text-sm font-medium text-gray-900">
-                    {dropoffLocation?.address || 'Not set'}
+                    {dropoffLocation?.address || 'No information available'}
                   </p>
                 </div>
               </div>
@@ -73,18 +73,14 @@ const OrderDetailsModal = ({ isOpen, onClose }) => {
           <div className="mb-6">
             <h3 className="text-sm font-semibold text-gray-700 mb-3">Price Breakdown</h3>
             <div className="space-y-2">
-              <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-gray-600">Base fare</span>
-                <span className="text-sm font-medium text-gray-900">$40</span>
-              </div>
-              <div className="flex items-center justify-between py-2">
-                <span className="text-sm text-gray-600">Distance (10km)</span>
-                <span className="text-sm font-medium text-gray-900">$20</span>
-              </div>
-              <div className="flex items-center justify-between py-2 border-t border-gray-200 pt-3">
-                <span className="text-base font-semibold text-gray-900">Total</span>
-                <span className="text-xl font-bold text-gray-900">${totalPrice}</span>
-              </div>
+              {totalPrice ? (
+                <div className="flex items-center justify-between py-2 border-t border-gray-200 pt-3">
+                  <span className="text-base font-semibold text-gray-900">Total</span>
+                  <span className="text-base font-bold text-gray-900">${totalPrice}</span>
+                </div>
+              ) : (
+                <div className="text-sm text-gray-500">No price information available</div>
+              )}
             </div>
           </div>
         </div>

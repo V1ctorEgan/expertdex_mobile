@@ -13,18 +13,9 @@ const CompanyMainDashboard = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [chartRange, setChartRange] = useState("1W");
 
-  // Mock chart data
-  const chartData = {
-    Mon: 75,
-    Tue: 82,
-    Wed: 68,
-    Thu: 85,
-    Fri: 90,
-    Sat: 70,
-    Sun: 65,
-  };
-
-  const maxValue = 100;
+  // performance data will be derived from `stats` when backend provides time-series information
+  const chartData = stats?.performance || {};
+  const maxValue = stats?.maxPerformance || 100;  // fallback
 
   const handleTabClick = (tabId) => {
     setActiveTab(tabId);

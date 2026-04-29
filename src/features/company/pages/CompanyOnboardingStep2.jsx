@@ -8,6 +8,8 @@ import {
   clearFieldError,
   clearAllErrors,
 } from "../store/companySlice";
+import { register } from "../../auth/store/authSlice";
+import { completeOnboardingProcess } from "../../onboarding/store/onboardingSlice";
 import Input from "../../../shared/components/ui/Input";
 import Button from "../../../shared/components/ui/Button";
 
@@ -107,13 +109,41 @@ const CompanyOnboardingStep2 = () => {
     return isValid;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) return;
 
     dispatch(updateCompanyFormData(localData));
-    
-    // After successful submission, navigate to company dashboard
-    navigate("/company/dashboard");
+
+    try {
+      // Register company user
+      const registrationData = {
+        name: localData.contactName,
+        email: localData.contactEmail,
+        pwd: localData.password,
+        phoneNumber: localData.contactEmail,
+        accountType: 'company',
+      };
+      await dispatch(register(registrationData)).unwrap();
+
+      // Send onboarding details to backend
+      try {
+        await dispatch(
+          completeOnboardingProcess({
+            role: 'company',
+            commonFields: registrationData,
+            roleSpecificFields: { ...formData, ...localData },
+          })
+        ).unwrap();
+      } catch (onboardErr) {
+        console.warn('Company onboarding API failed:', onboardErr);
+      }
+
+      navigate("/company/dashboard");
+    } catch (err) {
+      dispatch(
+        setFieldError({ field: 'submit', error: err.message || 'Submission failed' })
+      );
+    }
   };
 
   const handleBack = () => {

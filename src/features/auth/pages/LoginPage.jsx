@@ -22,14 +22,43 @@ const LoginPage = () => {
     dispatch(clearError());
   }, [dispatch]);
 
+  const checkOnboardingDone = () => {
+    try {
+      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      if (u && u.id) {
+        return localStorage.getItem(`onboardingComplete_${u.id}`) === 'true';
+      }
+    } catch {}
+    return localStorage.getItem('onboardingComplete') === 'true';
+  };
+
   useEffect(() => {
     // Redirect if already authenticated
     if (isAuthenticated) {
+      const onboarded = checkOnboardingDone();
+      if (!onboarded) {
+        // send to onboarding based on type
+        if (userType === 'driver') {
+          navigate('/onboarding/driversignup');
+          return;
+        }
+        if (userType === 'company') {
+          navigate('/company/onboarding');
+          return;
+        }
+        // default to general onboarding
+        navigate('/onboarding');
+        return;
+      }
+
+      // if onboarding already complete, go to appropriate dashboard
       if (userType === 'user' || userType === 'customer') {
         navigate('/booking');
-      } else if (userType === 'driver' || userType === 'provider') {
-        navigate('/provider/dashboard');
+      } else if (userType === 'driver') {
+        navigate('/driver/dashboard');
       } else if (userType === 'company') {
+        navigate('/company/dashboard');
+      } else {
         navigate('/provider/dashboard');
       }
     }

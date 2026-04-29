@@ -49,7 +49,7 @@ const ProfilePage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-32">
+    <div className="min-h-screen w-screen bg-gray-50 pb-32">
       {/* Profile Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="px-6 py-8">

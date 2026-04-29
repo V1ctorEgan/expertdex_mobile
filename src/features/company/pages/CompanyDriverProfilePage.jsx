@@ -1,52 +1,47 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Phone, Mail, MapPin, Award, TrendingUp, Calendar } from "lucide-react";
+import api from "../../../core/api/api"; // to load driver data
 
 const CompanyDriverProfilePage = () => {
   const navigate = useNavigate();
   const { driverId } = useParams();
+  const [driver, setDriver] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Mock driver data - in real app, fetch based on driverId
-  const driver = {
-    id: driverId || 1,
-    name: "John Doe",
-    phone: "08012345678",
-    email: "john@example.com",
-    status: "Active",
-    profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
-    from: "Lagos, Nigeria",
-    dateOfBirth: "1990-05-15",
-    joinDate: "2024-06-15",
-    licenseExpiry: "2026-08-20",
-    insuranceExpiry: "2025-12-15",
-    totalJobs: 145,
-    completedJobs: 142,
-    cancelledJobs: 3,
-    rating: 4.8,
-    totalEarnings: 450000.50,
-    currentMonth: 35000.00,
-    certificates: [
-      { id: 1, type: "Driver License", status: "Verified", expiryDate: "2026-08-20" },
-      { id: 2, type: "National ID", status: "Verified", expiryDate: "2028-03-10" },
-      {
-        id: 3,
-        type: "Road Worthiness",
-        status: "Expired",
-        expiryDate: "2024-12-20",
-      },
-      { id: 4, type: "Vehicle Insurance", status: "Verified", expiryDate: "2025-12-15" },
-    ],
-    documents: [
-      { id: 1, type: "Passport", uploadedDate: "2024-06-15" },
-      { id: 2, type: "Bank Account Details", uploadedDate: "2024-06-16" },
-    ],
-    assignedVehicle: {
-      id: 1,
-      name: "Van 001",
-      plate: "ABC-123",
-      type: "Van",
-    },
-  };
+  useEffect(() => {
+    if (!driverId) {
+      setLoading(false);
+      return;
+    }
+    const fetchDriver = async () => {
+      try {
+        const res = await api.getDriverProfile(driverId);
+        setDriver(res.data || res); // adapt based on backend shape
+      } catch (err) {
+        setError(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDriver();
+  }, [driverId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Loading driver profile...</p>
+      </div>
+    );
+  }
+  if (error || !driver) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-red-500">Unable to load driver information.</p>
+      </div>
+    );
+  }
 
   const getCertificateStatusColor = (status) => {
     switch (status) {

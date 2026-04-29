@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setPickupLocation, setDropoffLocation } from '../store/bookingSlice';
-import { mockAllLocations } from '../../../core/api/mockData';
+// suggestions source removed; integrate with actual location search (Google/ backend) instead
 import { useApiIsLoaded } from '@vis.gl/react-google-maps';
 
 const LocationPickerPage = () => {
@@ -20,7 +20,8 @@ const LocationPickerPage = () => {
   useEffect(() => {
     if (!searchQuery.trim() || !isLoaded) {
       setPlacePredictions([]);
-      setSuggestions(mockAllLocations);
+      // TODO: replace with real location suggestions
+      setSuggestions([]);
       return;
     }
 
@@ -46,12 +47,8 @@ const LocationPickerPage = () => {
         setPlacePredictions([]);
       }
 
-      // Filter mock locations
-      const filtered = mockAllLocations.filter(loc =>
-        loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loc.address.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setSuggestions(filtered);
+      // NOTE: removed mock filtering. integrate real suggestion mapping here once available
+      setSuggestions([]);
     }, 500); // 500ms debounce
 
     return () => clearTimeout(timer);
@@ -267,7 +264,7 @@ const handleGooglePlaceSelect = async (placePrediction) => {
           </button>
         ))}
 
-        {/* Mock/Saved Locations */}
+        {/* saved locations (populate from backend/user profile) */}
         {suggestions.length > 0 && (
           <>
             <h3 className="text-xs font-semibold text-gray-500 uppercase mb-3">

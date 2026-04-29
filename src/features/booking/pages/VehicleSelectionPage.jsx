@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSelectedVehicle } from '../store/bookingSlice';
-import { mockVehicleTypes } from '../../../core/api/mockData';
+// vehicle types should be loaded from server or config; mock data removed
 
 const VehicleSelectionPage = () => {
   const navigate = useNavigate();
@@ -40,7 +40,7 @@ const VehicleSelectionPage = () => {
       {/* Vehicle List */}
       <div className="px-6 py-6">
         <div className="space-y-3  w-full">
-          {mockVehicleTypes.map((vehicle) => (
+          {[].map((vehicle) => (
             <div
               key={vehicle.id}
               onClick={() => handleVehicleSelect(vehicle)}

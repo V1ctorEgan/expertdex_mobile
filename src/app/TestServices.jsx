@@ -37,42 +37,7 @@ function TestServices() {
   };
 
   const testPriceEstimate = async () => {
-    try {
-      const result = await dispatch(calculatePrice({ 
-        distance: 10, 
-        vehicleType: 'van' 
-      })).unwrap();
-      addResult('Price Estimate', true, result);
-    } catch (error) {
-      addResult('Price Estimate', false, error);
-    }
-  };
-
-  const testCreateBooking = async () => {
-    try {
-      const result = await dispatch(createBooking({
-        pickupLocation: {
-          address: '15 Marina Road, Lagos Island',
-          coordinates: { lat: 6.4281, lng: 3.4219 },
-        },
-        dropoffLocation: {
-          address: '45 Admiralty Way, Lekki Phase 1',
-          coordinates: { lat: 6.4474, lng: 3.4700 },
-        },
-        vehicleType: 'van',
-        distance: 12.5,
-        estimatedPrice: 3875,
-        itemDescription: 'Test item',
-        recipientName: 'Test Recipient',
-        recipientPhone: '+234 803 456 7890',
-        scheduledDate: new Date().toISOString(),
-        paymentMethod: 'card',
-      })).unwrap();
-      addResult('Create Booking', true, result);
-    } catch (error) {
-      addResult('Create Booking', false, error);
-    }
-  };
+    // Removed test dispatches and hardcoded data. Use real API calls in production code only.
 
   const testFetchVehicles = async () => {
     try {

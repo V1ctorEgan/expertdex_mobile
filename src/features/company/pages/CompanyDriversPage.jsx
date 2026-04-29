@@ -7,7 +7,7 @@ const CompanyDriversPage = () => {
   const navigate = useNavigate();
 
   const drivers = [
-    { id: 1, name: "John Doe", phone: "08012345678", vehicle: "Van 001", status: "Active" },
+    { id: 1, name: "", phone: "08012345678", vehicle: "Van 001", status: "Active" },
     { id: 2, name: "Jane Smith", phone: "08087654321", vehicle: "Truck 002", status: "Active" },
     { id: 3, name: "Michael Johnson", phone: "08034567890", vehicle: "None", status: "Pending" },
     { id: 4, name: "Sarah Williams", phone: "08056789012", vehicle: "Van 002", status: "Active" },

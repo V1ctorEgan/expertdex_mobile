@@ -32,30 +32,11 @@
 **Request Body**:
 ```json
 {
-  "name": "John Doe",
-  "email": "john@example.com",
-  "pwd": "password123",
-  "accountType": "individual|company|provider",
-  "phoneNumber": "+234 803 456 7890"
-}
-```
-
-**Response** (201):
-```json
-{
-  "success": true,
-  "message": "Registration successful",
-  "user": {
-    "id": "user-1",
-    "name": "John Doe",
-    "email": "john@example.com",
-    "accountType": "individual",
-    "phoneNumber": "+234 803 456 7890",
-    "userType": "user",
-    "avatar": "https://...",
-    "createdAt": "2024-01-15T10:00:00Z"
-  },
-  "accessToken": "eyJhbGciOiJIUzI1NiIs..."
+  "name": "",
+  "email": "",
+  "pwd": "",
+  "phoneNumber": "",
+  "accountType": ""
 }
 ```
 
@@ -70,8 +51,8 @@
 **Request Body**:
 ```json
 {
-  "email": "john@example.com",
-  "pwd": "password123"
+  "email": "",
+  "pwd": ""
 }
 ```
 
@@ -83,10 +64,10 @@
   "accessToken": "eyJhbGciOiJIUzI1NiIs...",
   "user": {
     "id": "user-1",
-    "email": "john@example.com",
-    "accountType": "individual",
+    "email": "",
+    "accountType": "",
     "userType": "user",
-    "name": "John Doe"
+    "name": ""
   }
 }
 ```
@@ -115,11 +96,11 @@ Content-Type: application/json
 ```json
 {
   "id": "user-1",
-  "email": "john@example.com",
-  "name": "John Doe",
-  "phoneNumber": "+234 803 456 7890",
+  "email": "",
+  "name": "",
+  "phoneNumber": "",
   "userType": "user",
-  "accountType": "individual",
+  "accountType": "",
   "avatar": "https://...",
   "createdAt": "2024-01-15T10:00:00Z"
 }
@@ -198,32 +179,6 @@ Content-Type: application/json
   "recipientName": "Sarah Johnson",
   "recipientPhone": "+234 803 456 7892",
   "scheduledDate": "2024-12-20T14:30:00Z"
-}
-```
-
-**Response** (201):
-```json
-{
-  "id": "booking-1",
-  "userId": "user-1",
-  "providerId": null,
-  "vehicleId": null,
-  "pickupLocation": {...},
-  "dropoffLocation": {...},
-  "distance": 12.5,
-  "estimatedPrice": 3875,
-  "actualPrice": null,
-  "status": "pending",
-  "paymentStatus": "pending",
-  "paymentMethod": "card",
-  "itemDescription": "Office supplies and documents",
-  "recipientName": "Sarah Johnson",
-  "recipientPhone": "+234 803 456 7892",
-  "scheduledDate": "2024-12-20T14:30:00Z",
-  "completedDate": null,
-  "rating": null,
-  "review": null,
-  "createdAt": "2024-12-20T12:00:00Z"
 }
 ```
 

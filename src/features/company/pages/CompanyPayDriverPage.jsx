@@ -16,7 +16,7 @@ const CompanyPayDriverPage = () => {
   const drivers = [
     {
       id: 1,
-      name: "John Doe",
+      name: "",
       phone: "08012345678",
       accountNumber: "1234567890",
       bankName: "First Bank Nigeria",

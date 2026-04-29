@@ -10,8 +10,8 @@ const CompanyWalletPage = () => {
 
   const balance = 125500.50;
   const transactions = [
-      { id: 2, type: "debit", description: "Driver Salary Payout", amount: -50000, time: "Yesterday, 10:00 AM" },
-      { id: 1, type: "credit", description: "Job Payment - Marina Delivery", amount: 15000, time: "Today, 2:30 PM" },
+    { id: 2, type: "debit", description: "Driver Salary Payout", amount: -50000, time: "Yesterday, 10:00 AM" },
+    { id: 1, type: "credit", description: "Job Payment - Marina Delivery", amount: 15000, time: "Today, 2:30 PM" },
     { id: 3, type: "credit", description: "Bulk Transport Job", amount: 25000, time: "2 days ago" },
     { id: 4, type: "debit", description: "Vehicle Maintenance", amount: -8000, time: "3 days ago" },
     { id: 5, type: "credit", description: "Express Delivery Job", amount: 12000, time: "4 days ago" },
@@ -67,7 +67,7 @@ const CompanyWalletPage = () => {
                 value={topUpAmount}
                 onChange={(e) => setTopUpAmount(e.target.value)}
                 placeholder="Enter amount"
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                className="w-full border text-black border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
               />
             </div>
             <div className="flex gap-2">

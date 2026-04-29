@@ -18,18 +18,33 @@ export const ENDPOINTS = {
     RATE: (id) => `/bookings/${id}/rate`,
   },
 
+  // Payments
+  PAYMENTS: {
+    INITIALIZE: "/payments/initialize",
+    VERIFY: (reference) => `/payments/verify/${reference}`,
+    CASH_PAYMENT: "/payments/cash",
+    HISTORY: "/payments/history",
+    REQUEST_REFUND: "/payments/refund",
+  },
+
   // Provider/Driver
   PROVIDER: {
+    // Vehicles
     VEHICLES: "/provider/vehicles",
     ADD_VEHICLE: "/provider/vehicles",
     UPDATE_VEHICLE: (id) => `/provider/vehicles/${id}`,
     DELETE_VEHICLE: (id) => `/provider/vehicles/${id}`,
+    GET_VEHICLE: (id) => `/provider/vehicles/${id}`,
+
+    // Jobs
     JOBS: "/provider/jobs",
     GET_AVAILABLE_JOBS: "/provider/jobs?status=available",
     ACCEPT_JOB: (id) => `/provider/jobs/${id}/accept`,
     COMPLETE_JOB: (id) => `/provider/jobs/${id}/complete`,
     GET_ACTIVE_JOBS: "/provider/jobs?status=active",
     GET_COMPLETED_JOBS: "/provider/jobs?status=completed",
+
+    // Status & Earnings
     EARNINGS: "/provider/earnings",
     ONLINE_STATUS: "/provider/status",
   },
@@ -56,23 +71,17 @@ export const ENDPOINTS = {
     CALL_DRIVER: (bookingId) => `/tracking/${bookingId}/call`,
   },
 
-  // Payments
-  PAYMENTS: {
-    INITIALIZE: "/payments/initialize",
-    VERIFY: (reference) => `/payments/verify/${reference}`,
-    CASH_PAYMENT: "/payments/cash",
-    HISTORY: "/payments/history",
-    REQUEST_REFUND: "/payments/refund",
-  },
-
   // Company
   COMPANY: {
+    // Company Profile
     REGISTER: "/company/register",
     PROFILE: "/company/profile",
     UPDATE_PROFILE: "/company/profile",
     STATS: "/company/stats",
     SETTINGS: "/company/settings",
     UPDATE_SETTINGS: "/company/settings",
+
+    // Wallet
     WALLET: "/company/wallet",
     WALLET_TOPUP: "/company/wallet/topup",
     WALLET_WITHDRAW: "/company/wallet/withdraw",
@@ -84,6 +93,7 @@ export const ENDPOINTS = {
     INVITE_DRIVER: "/company/drivers/invite",
     ASSIGN_VEHICLE: (id) => `/company/drivers/${id}/assign-vehicle`,
     REMOVE_DRIVER: (id) => `/company/drivers/${id}`,
+    GET_DRIVER_AVAILABILITY: (id) => `/company/drivers/${id}/availability`,
 
     // Vehicles
     VEHICLES: "/company/vehicles",
@@ -95,6 +105,52 @@ export const ENDPOINTS = {
     // Jobs & Payroll
     JOBS: "/company/jobs",
     GET_JOB: (id) => `/company/jobs/${id}`,
+    ASSIGN_JOB: "/company/jobs/assign",
     PAY_DRIVER: "/company/pay-driver",
   },
+
+  // Driver
+  DRIVER: {
+    // Profile
+    PROFILE: "/driver/profile",
+    UPDATE_PROFILE: "/driver/profile",
+
+    // Vehicles
+    VEHICLES: "/driver/vehicles",
+    ADD_VEHICLE: "/driver/vehicles",
+    UPDATE_VEHICLE: (id) => `/driver/vehicles/${id}`,
+    DELETE_VEHICLE: (id) => `/driver/vehicles/${id}`,
+    GET_VEHICLE: (id) => `/driver/vehicles/${id}`,
+
+    // Availability
+    AVAILABILITY: "/driver/availability",
+    UPDATE_AVAILABILITY: "/driver/availability",
+
+    // Jobs
+    JOBS: "/driver/jobs",
+    AVAILABLE_JOBS: "/driver/jobs/available",
+    ACCEPT_JOB: (id) => `/driver/jobs/${id}/accept`,
+
+    // Documents
+    DOCUMENTS: "/driver/documents",
+    UPLOAD_LICENSE: "/driver/documents/license",
+
+    // Onboarding
+    ONBOARDING_COMPLETE: "/driver/onboarding/complete",
+  },
+
+  // Vehicle Types
+  VEHICLE_TYPES: {
+    GET_ALL: "/vehicle-types",
+    GET_BY_ID: (id) => `/vehicle-types/${id}`,
+    GET_SUBTYPES: (id) => `/vehicle-types/${id}/subtypes`,
+  },
+
+  // Onboarding
+  ONBOARDING: {
+    STATUS: "/onboarding/status",
+    COMPLETE_DRIVER: "/driver/onboarding/complete",
+    COMPLETE_COMPANY: "/company/onboarding/complete",
+  },
 };
+
