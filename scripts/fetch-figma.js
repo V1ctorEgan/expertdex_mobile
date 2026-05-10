@@ -23,6 +23,16 @@ async function fetchFlow(flow) {
 
   const data = await res.json();
 
+  if (data.status === 429) {
+    console.error("❌ Rate limited — wait 1 minute and try again");
+    return;
+  }
+
+  if (!data.nodes) {
+    console.error(`❌ No nodes returned for ${flow.name}:`, JSON.stringify(data));
+    return;
+  }
+
   if (!fs.existsSync("figma")) fs.mkdirSync("figma");
 
   fs.writeFileSync(
