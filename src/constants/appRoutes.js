@@ -4,8 +4,10 @@
 export const USER_ROUTE_PATHS = {
   SPLASH: "/",
   AUTH: "/user/auth",
+  AUTH_ROLE: (role) => `/auth/${role}`,
   ONBOARDING: "/user/onboarding",
   OTP_VERIFICATION: "/user/otp-verification",
+  OTP_SUCCESS: "/user/otp-success",
   DASHBOARD: "/user/dashboard",
   VEHICLE_SELECTION: "/user/vehicle-selection",
   REQUEST_TRUCK: "/user/request-truck",

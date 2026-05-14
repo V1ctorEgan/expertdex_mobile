@@ -5,6 +5,7 @@ import { SplashPage } from "../../roles/user/pages/SplashPage.jsx";
 import { UserAuth } from "../../roles/user/pages/UserAuth.jsx";
 import { OnboardingPage } from "../../roles/user/pages/OnboardingPage.jsx";
 import { OTPVerificationPage } from "../../roles/user/pages/OTPVerificationPage.jsx";
+import { OTPVerificationSuccessPage } from "../../roles/user/pages/OTPVerificationSuccessPage.jsx";
 import { DashboardPage } from "../../roles/user/pages/DashboardPage.jsx";
 import { VehicleSelectionPage } from "../../roles/user/pages/VehicleSelectionPage.jsx";
 import { RequestTruckPage } from "../../roles/user/pages/RequestTruckPage.jsx";
@@ -22,6 +23,10 @@ import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
  */
 export const router = createBrowserRouter([
   {
+    path: "/auth/:role",
+    element: <UserAuth />,
+  },
+  {
     path: USER_ROUTE_PATHS.SPLASH,
     element: <SplashPage />,
   },
@@ -32,6 +37,7 @@ export const router = createBrowserRouter([
       { path: "auth", element: <UserAuth /> },
       { path: "onboarding", element: <OnboardingPage /> },
       { path: "otp-verification", element: <OTPVerificationPage /> },
+      { path: "otp-success", element: <OTPVerificationSuccessPage /> },
       { path: "dashboard", element: <DashboardPage /> },
       { path: "vehicle-selection", element: <VehicleSelectionPage /> },
       { path: "request-truck", element: <RequestTruckPage /> },

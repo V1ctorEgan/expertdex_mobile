@@ -3,7 +3,7 @@
 :root {
   --color-primary: #0d47a1;
   --color-secondary: #ff8f00;
-  --color-background: #f5f7fb;
+  --color-background: #f9fafb;
   --color-surface: #ffffff;
   --color-text-primary: #111827;
   --color-text-secondary: #6b7280;
@@ -45,8 +45,8 @@ body {
     transform: scale(1);
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.02);
+    opacity: 0.95;
+    transform: scale(1.03);
   }
 }
 
@@ -88,6 +88,7 @@ textarea:-webkit-autofill:focus {
 input[type="text"],
 input[type="email"],
 input[type="tel"],
-input[type="password"] {
+input[type="password"],
+input[type="date"] {
   font-size: 16px !important;
 }

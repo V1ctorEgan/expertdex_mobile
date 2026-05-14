@@ -1,10 +1,11 @@
 import { branding } from "../../constants/branding.js";
-import logoSrc from "../../assets/images/findhaul-logo.png";
+import logoSrc from "../../assets/images/findhaul-logo-transparent.png";
 
 const sizeMap = {
   sm: { img: "h-9 w-auto max-w-[160px]", text: "text-lg", gap: "gap-2.5" },
   md: { img: "h-12 w-auto max-w-[200px]", text: "text-xl", gap: "gap-3" },
-  lg: { img: "h-[4.5rem] w-auto max-w-[280px]", text: "text-2xl", gap: "gap-3" },
+  lg: { img: "size-38 w-auto ", text: "text-2xl", gap: "gap-3" },
+  // lg: { img: "h-[4.5rem] w-auto max-w-[280px]", text: "text-2xl", gap: "gap-3" },
 };
 
 /**
@@ -22,26 +23,17 @@ export function AppLogo({
   className = "",
 }) {
   const s = sizeMap[size] ?? sizeMap.md;
-  const isDark = surface === "dark";
+  const textTone =
+    surface === "dark"
+      ? "text-white [&_.fh-accent]:text-amber-300"
+      : "text-[var(--color-primary)] [&_.fh-accent]:text-[var(--color-secondary)]";
 
   const wordmark = (
     <span
-      className={`inline font-bold italic tracking-tight ${s.text} leading-none`}
+      className={`inline font-bold italic tracking-tight ${s.text} leading-none ${textTone}`}
     >
-      <span
-        style={{
-          color: isDark ? "#ffffff" : branding.colors.primary,
-        }}
-      >
-        Find
-      </span>
-      <span
-        style={{
-          color: isDark ? "#ffb74d" : branding.colors.secondary,
-        }}
-      >
-        haul
-      </span>
+      <span>Find</span>
+      <span className="fh-accent">haul</span>
     </span>
   );
 
@@ -72,7 +64,7 @@ export function AppLogo({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center ${s.gap} ${className}`}
+      className={`flex  flex-col items-center justify-center ${s.gap} ${className}`}
     >
       {img}
       {wordmark}
