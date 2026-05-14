@@ -9,12 +9,12 @@ export function OTPVerificationSuccessPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#02070f] via-[#071a3a] to-[#0b2f66] px-4 py-8">
-      <section className="mx-auto w-full max-w-sm rounded-[28px] border border-white/10 bg-black/20 p-6 shadow-2xl backdrop-blur">
-        <div className="mb-8 flex items-center justify-between">
-          <AuthBackButton fallbackTo={USER_ROUTE_PATHS.AUTH} />
-          <AppLogo size="sm" showText={false} />
-          <span className="h-10 w-10" aria-hidden />
+    <div className="min-h-screen  px-4 py-8">
+      <section className="mx-auto w-full max-w-sm rounded-[28px]   ">
+        <div className="mb-8 flex justify-center items-center ">
+      
+          <AppLogo size="lg" showText={false} />
+   
         </div>
 
         <div className="rounded-3xl bg-white p-6 text-center shadow-xl">

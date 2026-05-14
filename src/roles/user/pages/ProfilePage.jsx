@@ -8,9 +8,11 @@ import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 import { brandingSupport } from "../../../constants/branding.js";
 import { fetchUserProfile } from "../../../services/user/userProfileService.js";
 
+
 export function ProfilePage() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
+
 
   useEffect(() => {
     let active = true;
@@ -37,6 +39,8 @@ export function ProfilePage() {
       title="Profile"
       subtitle="Operational contacts and billing preferences travel with every shipment you book."
     >
+   
+      
       <SurfaceCard className="space-y-1">
         <KeyValueRow label="Name" value={profile.fullName} />
         <KeyValueRow label="Title" value={profile.title} />

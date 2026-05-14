@@ -178,7 +178,7 @@ export function UserAuth() {
             <div className="space-y-6 ">
               <div className="space-y-2">
                 <h1 className="text-2xl text-center font-black text-[var(--color-text-primary)]">
-                  {tab === "login" ? "Welcome Back" : "Create Account"}
+                  {tab === "login" ? "Welcome Back" : "Create an Account"}
                 </h1>
                 <p className="text-sm text-center text-[var(--color-text-secondary)]">
                   {tab === "login"

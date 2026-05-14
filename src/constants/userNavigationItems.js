@@ -1,4 +1,4 @@
-import { LayoutDashboard, History, CreditCard, UserRound } from "lucide-react";
+import { LayoutDashboard, Truck, CreditCard, UserRound } from "lucide-react";
 import { USER_ROUTE_PATHS } from "./appRoutes.js";
 
 export const userPrimaryNavigationItems = [
@@ -10,9 +10,9 @@ export const userPrimaryNavigationItems = [
   },
   {
     key: "history",
-    label: "History",
+    label: "Delivery",
     to: USER_ROUTE_PATHS.HISTORY,
-    icon: History,
+    icon: Truck,
   },
   {
     key: "payments",

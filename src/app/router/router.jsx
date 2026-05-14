@@ -16,10 +16,9 @@ import { HistoryDetailsPage } from "../../roles/user/pages/HistoryDetailsPage.js
 import { PaymentsPage } from "../../roles/user/pages/PaymentsPage.jsx";
 import { ProfilePage } from "../../roles/user/pages/ProfilePage.jsx";
 import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
-import { LocationAccess } from "../../pages/LocationAccess/index.jsx";
-import { Home } from "../../pages/Home/index.jsx";
-import { RouteSelection } from "../../pages/RouteSelection/index.jsx";
-import { VehicleSelection } from "../../pages/VehicleSelection/index.jsx";
+import { Home } from "../../pages/Home.jsx";
+import { RouteSelection } from "../../pages/RouteSelection.jsx";
+import { VehicleSelection } from "../../pages/VehicleSelection.jsx";
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
@@ -34,10 +33,10 @@ export const router = createBrowserRouter([
     path: USER_ROUTE_PATHS.SPLASH,
     element: <SplashPage />,
   },
-  {
-    path: "/location-access",
-    element: <LocationAccess />,
-  },
+  // {
+  //   path: "/location-access",
+  //   element: <LocationAccess />,
+  // },
   {
     path: "/home",
     element: <Home />,
@@ -58,7 +57,7 @@ export const router = createBrowserRouter([
       { path: "onboarding", element: <OnboardingPage /> },
       { path: "otp-verification", element: <OTPVerificationPage /> },
       { path: "otp-success", element: <OTPVerificationSuccessPage /> },
-      { path: "dashboard", element: <DashboardPage /> },
+      { path: "dashboard", element: <Home /> },
       { path: "vehicle-selection", element: <VehicleSelectionPage /> },
       { path: "request-truck", element: <RequestTruckPage /> },
       { path: "requests/:requestId", element: <RequestDetailsPage /> },

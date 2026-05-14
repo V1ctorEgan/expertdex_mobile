@@ -32,52 +32,62 @@ export function OTPVerificationPage() {
   }
 
   return (
-    <div className="min-h-screen  px-4 py-8">
-      <section className="mx-auto w-full max-w-sm rounded-[28px] border border-white/10 bg-black/20 p-6 shadow-2xl backdrop-blur">
-        <div className="mb-6 flex items-center justify-between">
-          <AuthBackButton fallbackTo={USER_ROUTE_PATHS.AUTH} />
-          <AppLogo size="sm" showText={false} />
-          <span className="h-10 w-10" aria-hidden />
+    <div className="min-h-screen bg-white px-5 py-6">
+      <div className="mx-auto w-full max-w-md">
+        {/* Header */}
+        <div className="mb-6 flex items-center  justify-center">
+      
+          <AppLogo size="lg" showText={false} />
+    
         </div>
 
-        <div className="rounded-3xl bg-white p-5 shadow-xl">
-          <h1 className="text-2xl font-black ">OTP Verification</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Enter the six-digit code sent to +234 803 555 0142.
-          </p>
-
-          <div className="mt-5 flex justify-between gap-2">
-            {digits.map((digit, index) => (
-              <input
-                key={OTP_SLOT_IDS[index]}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={1}
-                value={digit}
-                aria-label={`Digit ${index + 1}`}
-                onChange={(event) => updateDigit(index, event.target.value)}
-                className="h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-center text-lg font-bold text-[var(--color-text-primary)] shadow-inner outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/25"
-              />
-            ))}
+        {/* Content */}
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-center text-gray-900">OTP Verification</h1>
+            <p className="mt-2 text-center text-sm text-gray-600">
+              Enter the six-digit code sent to +234 803 555 0142.
+            </p>
           </div>
 
-          <PrimaryButton
-            type="button"
-            className="mt-5 rounded-2xl"
-            disabled={!codeComplete}
-            onClick={() => navigate(USER_ROUTE_PATHS.OTP_SUCCESS)}
-          >
-            Verify
-          </PrimaryButton>
-          <GhostButton
-            type="button"
-            className="mt-3 rounded-2xl"
-            onClick={() => navigate(-1)}
-          >
-            Resend code
-          </GhostButton>
+          {/* OTP Input Fields */}
+          <div className="space-y-4">
+            <div className="flex justify-between gap-2">
+              {digits.map((digit, index) => (
+                <input
+                  key={OTP_SLOT_IDS[index]}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={1}
+                  value={digit}
+                  aria-label={`Digit ${index + 1}`}
+                  onChange={(event) => updateDigit(index, event.target.value)}
+                  className="h-12 w-full rounded-2xl border border-gray-200 bg-white text-center text-lg font-bold text-gray-900 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/25"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Buttons */}
+          <div className="space-y-3">
+            <PrimaryButton
+              type="button"
+              className="w-full rounded-2xl"
+              disabled={!codeComplete}
+              onClick={() => navigate(USER_ROUTE_PATHS.OTP_SUCCESS)}
+            >
+              Verify
+            </PrimaryButton>
+            <GhostButton
+              type="button"
+              className="w-full rounded-2xl"
+              onClick={() => navigate(-1)}
+            >
+              Resend code
+            </GhostButton>
+          </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
