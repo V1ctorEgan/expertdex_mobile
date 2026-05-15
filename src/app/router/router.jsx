@@ -6,7 +6,7 @@ import { UserAuth } from "../../roles/user/pages/UserAuth.jsx";
 import { OnboardingPage } from "../../roles/user/pages/OnboardingPage.jsx";
 import { OTPVerificationPage } from "../../roles/user/pages/OTPVerificationPage.jsx";
 import { OTPVerificationSuccessPage } from "../../roles/user/pages/OTPVerificationSuccessPage.jsx";
-import { DashboardPage } from "../../roles/user/pages/DashboardPage.jsx";
+import { DashboardPage } from "../../pages/DashboardPage.jsx";
 import { VehicleSelectionPage } from "../../roles/user/pages/VehicleSelectionPage.jsx";
 import { RequestTruckPage } from "../../roles/user/pages/RequestTruckPage.jsx";
 import { RequestDetailsPage } from "../../roles/user/pages/RequestDetailsPage.jsx";
@@ -16,9 +16,9 @@ import { HistoryDetailsPage } from "../../roles/user/pages/HistoryDetailsPage.js
 import { PaymentsPage } from "../../roles/user/pages/PaymentsPage.jsx";
 import { ProfilePage } from "../../roles/user/pages/ProfilePage.jsx";
 import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
-import { Home } from "../../pages/Home.jsx";
-import { RouteSelection } from "../../pages/RouteSelection.jsx";
-import { VehicleSelection } from "../../pages/VehicleSelection.jsx";
+import { DashboardHome } from "../../roles/user/pages/DashboardHome.jsx";
+import { RouteSelection } from "../../roles/user/pages/RouteSelection.jsx";
+import { VehicleSelection } from "../../roles/user/pages/VehicleSelection.jsx";
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
@@ -37,10 +37,10 @@ export const router = createBrowserRouter([
   //   path: "/location-access",
   //   element: <LocationAccess />,
   // },
-  {
-    path: "/home",
-    element: <Home />,
-  },
+  // {
+  //   path: "/home",
+  //   element: <Home />,
+  // },
   {
     path: "/route-selection",
     element: <RouteSelection />,
@@ -57,7 +57,7 @@ export const router = createBrowserRouter([
       { path: "onboarding", element: <OnboardingPage /> },
       { path: "otp-verification", element: <OTPVerificationPage /> },
       { path: "otp-success", element: <OTPVerificationSuccessPage /> },
-      { path: "dashboard", element: <Home /> },
+      { path: "dashboard", element: <DashboardHome /> },
       { path: "vehicle-selection", element: <VehicleSelectionPage /> },
       { path: "request-truck", element: <RequestTruckPage /> },
       { path: "requests/:requestId", element: <RequestDetailsPage /> },

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
-import { PageScaffold } from "../../../components/ui/PageScaffold.jsx";
-import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
-import { GhostButton } from "../../../components/ui/GhostButton.jsx";
-import { StatusPill } from "../../../components/ui/StatusPill.jsx";
-import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
-import { fetchUserDashboardSummary } from "../../../services/user/userDashboardService.js";
+import { SurfaceCard } from "../components/ui/SurfaceCard.jsx";
+import { PageScaffold } from "../components/ui/PageScaffold.jsx";
+import { PrimaryButton } from "../components/ui/PrimaryButton.jsx";
+import { GhostButton } from "../components/ui/GhostButton.jsx";
+import { StatusPill } from "../components/ui/StatusPill.jsx";
+import { USER_ROUTE_PATHS } from "../constants/appRoutes.js";
+import { fetchUserDashboardSummary } from "../services/user/userDashboardService.js";
 import { ArrowRight, Clock3 } from "lucide-react";
 
 export function DashboardPage() {

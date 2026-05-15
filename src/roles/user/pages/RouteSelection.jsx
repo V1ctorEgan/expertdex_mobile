@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { MainDashboardLayout } from "../dashboard/layouts/MainDashboardLayout.jsx";
-import { RouteSelectionSection } from "../dashboard/route/RouteSelectionSection.jsx";
+import { MainDashboardLayout } from "../../../dashboard/layouts/MainDashboardLayout.jsx";
+import { RouteSelectionSection } from "../../../dashboard/route/RouteSelectionSection.jsx";
 
 export function RouteSelection() {
   const navigate = useNavigate();

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { MainDashboardLayout } from "../dashboard/layouts/MainDashboardLayout.jsx";
-import { VehicleSelectionSection } from "../dashboard/vehicles/VehicleSelectionSection.jsx";
+import { MainDashboardLayout } from "../../../dashboard/layouts/MainDashboardLayout.jsx";
+import { VehicleSelectionSection } from "../../../dashboard/vehicles/VehicleSelectionSection.jsx";
 
 export function VehicleSelection() {
   const navigate = useNavigate();
@@ -16,6 +16,7 @@ export function VehicleSelection() {
         <VehicleSelectionSection
           onBack={() => navigate(-1)}
           onSelectVehicle={handleSelectVehicle}
+    
         />
       </div>
     </MainDashboardLayout>

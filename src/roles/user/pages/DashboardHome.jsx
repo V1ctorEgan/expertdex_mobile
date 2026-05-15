@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { AppLogo } from "../components/common/AppLogo.jsx";
-import { MainDashboardLayout } from "../dashboard/layouts/MainDashboardLayout.jsx";
-import { HomeHero } from "../dashboard/home/HomeHero.jsx";
-import { HomeSearchSection } from "../dashboard/home/HomeSearchSection.jsx";
-import { LocationAccessOverlay } from "../dashboard/home/LocationAccessOverlay.jsx";
-import { WhereToOverlay } from "../dashboard/home/WhereToOverlay.jsx";
+import { AppLogo } from "../../../components/common/AppLogo.jsx";
+import { MainDashboardLayout } from "../../../dashboard/layouts/MainDashboardLayout.jsx";
+import { HomeHero } from "../../../dashboard/home/HomeHero.jsx";
+import { HomeSearchSection } from "../../../dashboard/home/HomeSearchSection.jsx";
+import { LocationAccessOverlay } from "../../../dashboard/home/LocationAccessOverlay.jsx";
+import { WhereToOverlay } from "../../../dashboard/home/WhereToOverlay.jsx";
 
-export function Home() {
+export function DashboardHome() {
   const navigate = useNavigate();
   const [showLocationOverlay, setShowLocationOverlay] = useState(false);
   const [showWhereToOverlay, setShowWhereToOverlay] = useState(false);
