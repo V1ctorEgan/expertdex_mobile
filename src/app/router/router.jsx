@@ -20,6 +20,10 @@ import { PersonalInfo } from "../../roles/user/pages/profile/PersonalInfo.jsx";
 import { LoginSecurity } from "../../roles/user/pages/profile/LoginSecurity.jsx";
 import { DeleteAccount } from "../../roles/user/pages/profile/DeleteAccount.jsx";
 import { AccountDeleted } from "../../roles/user/pages/profile/AccountDeleted.jsx";
+import { PaymentHistory } from "../../roles/user/pages/PaymentHistory.jsx";
+import { TransactionDetails } from "../../roles/user/pages/payments/TransactionDetails.jsx";
+import { ProfilePage } from "../../roles/user/pages/ProfilePage.jsx";
+import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
 import { DashboardHome } from "../../roles/user/pages/DashboardHome.jsx";
 import { RouteSelection } from "../../roles/user/pages/RouteSelection.jsx";
 import { VehicleSelection } from "../../roles/user/pages/VehicleSelection.jsx";
@@ -79,6 +83,10 @@ export const router = createBrowserRouter([
       { path: "profile/login-security", element: <LoginSecurity /> },
       { path: "profile/delete-account", element: <DeleteAccount /> },
       { path: "profile/account-deleted", element: <AccountDeleted /> },
+      { path: "payments", element: <PaymentHistory /> },
+      { path: "payments/:transactionId", element: <TransactionDetails /> },
+      { path: "profile", element: <ProfilePage /> },
+      { path: "profile/edit", element: <EditProfilePage /> },
     ],
   },
 ]);
