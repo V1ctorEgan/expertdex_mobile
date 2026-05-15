@@ -13,7 +13,8 @@ import { RequestDetailsPage } from "../../roles/user/pages/RequestDetailsPage.js
 import { TrackingPage } from "../../roles/user/pages/TrackingPage.jsx";
 import { HistoryPage } from "../../roles/user/pages/HistoryPage.jsx";
 import { HistoryDetailsPage } from "../../roles/user/pages/HistoryDetailsPage.jsx";
-import { PaymentsPage } from "../../roles/user/pages/PaymentsPage.jsx";
+import { PaymentHistory } from "../../roles/user/pages/PaymentHistory.jsx";
+import { TransactionDetails } from "../../roles/user/pages/payments/TransactionDetails.jsx";
 import { ProfilePage } from "../../roles/user/pages/ProfilePage.jsx";
 import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
 import { DashboardHome } from "../../roles/user/pages/DashboardHome.jsx";
@@ -64,7 +65,8 @@ export const router = createBrowserRouter([
       { path: "tracking/:shipmentId", element: <TrackingPage /> },
       { path: "history", element: <HistoryPage /> },
       { path: "history/:shipmentId", element: <HistoryDetailsPage /> },
-      { path: "payments", element: <PaymentsPage /> },
+      { path: "payments", element: <PaymentHistory /> },
+      { path: "payments/:transactionId", element: <TransactionDetails /> },
       { path: "profile", element: <ProfilePage /> },
       { path: "profile/edit", element: <EditProfilePage /> },
     ],

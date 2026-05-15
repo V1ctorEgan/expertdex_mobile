@@ -16,6 +16,7 @@ export const USER_ROUTE_PATHS = {
   HISTORY: "/user/history",
   historyDetails: (shipmentId) => `/user/history/${shipmentId}`,
   PAYMENTS: "/user/payments",
+  PAYMENT_DETAILS: (transactionId) => `/user/payments/${transactionId}`,
   PROFILE: "/user/profile",
   PROFILE_EDIT: "/user/profile/edit",
 };
