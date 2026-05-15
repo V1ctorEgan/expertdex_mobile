@@ -45,7 +45,9 @@ export function DashboardHome() {
         </div>
 
         {/* Hero Section */}
-        <HomeHero />
+        {/* <HomeHero /> */}
+
+        
 
         {/* Search Section */}
         <HomeSearchSection onSearchClick={handleSearchClick} />
