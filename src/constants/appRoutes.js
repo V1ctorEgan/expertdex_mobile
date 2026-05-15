@@ -18,6 +18,11 @@ export const USER_ROUTE_PATHS = {
   PAYMENTS: "/user/payments",
   PROFILE: "/user/profile",
   PROFILE_EDIT: "/user/profile/edit",
+  PROFILE_PERSONAL: "/user/profile/personal-info",
+  PROFILE_SECURITY: "/user/profile/login-security",
+  PROFILE_DELETE: "/user/profile/delete-account",
+  PROFILE_ACCOUNT_DELETED: "/user/profile/account-deleted",
+  LOGIN: "/login",
 };
 
 /**

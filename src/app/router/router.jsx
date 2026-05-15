@@ -14,8 +14,12 @@ import { TrackingPage } from "../../roles/user/pages/TrackingPage.jsx";
 import { HistoryPage } from "../../roles/user/pages/HistoryPage.jsx";
 import { HistoryDetailsPage } from "../../roles/user/pages/HistoryDetailsPage.jsx";
 import { PaymentsPage } from "../../roles/user/pages/PaymentsPage.jsx";
-import { ProfilePage } from "../../roles/user/pages/ProfilePage.jsx";
-import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
+import { Profile } from "../../roles/user/pages/Profile.jsx";
+import { EditProfile } from "../../roles/user/pages/profile/EditProfile.jsx";
+import { PersonalInfo } from "../../roles/user/pages/profile/PersonalInfo.jsx";
+import { LoginSecurity } from "../../roles/user/pages/profile/LoginSecurity.jsx";
+import { DeleteAccount } from "../../roles/user/pages/profile/DeleteAccount.jsx";
+import { AccountDeleted } from "../../roles/user/pages/profile/AccountDeleted.jsx";
 import { DashboardHome } from "../../roles/user/pages/DashboardHome.jsx";
 import { RouteSelection } from "../../roles/user/pages/RouteSelection.jsx";
 import { VehicleSelection } from "../../roles/user/pages/VehicleSelection.jsx";
@@ -32,6 +36,10 @@ export const router = createBrowserRouter([
   {
     path: USER_ROUTE_PATHS.SPLASH,
     element: <SplashPage />,
+  },
+  {
+    path: USER_ROUTE_PATHS.LOGIN,
+    element: <UserAuth />,
   },
   // {
   //   path: "/location-access",
@@ -65,8 +73,12 @@ export const router = createBrowserRouter([
       { path: "history", element: <HistoryPage /> },
       { path: "history/:shipmentId", element: <HistoryDetailsPage /> },
       { path: "payments", element: <PaymentsPage /> },
-      { path: "profile", element: <ProfilePage /> },
-      { path: "profile/edit", element: <EditProfilePage /> },
+      { path: "profile", element: <Profile /> },
+      { path: "profile/edit", element: <EditProfile /> },
+      { path: "profile/personal-info", element: <PersonalInfo /> },
+      { path: "profile/login-security", element: <LoginSecurity /> },
+      { path: "profile/delete-account", element: <DeleteAccount /> },
+      { path: "profile/account-deleted", element: <AccountDeleted /> },
     ],
   },
 ]);

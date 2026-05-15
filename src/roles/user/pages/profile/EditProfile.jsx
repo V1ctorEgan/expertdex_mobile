@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PageScaffold } from "../../../components/ui/PageScaffold.jsx";
-import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
-import { AppTextField } from "../../../components/ui/AppTextField.jsx";
-import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
-import { GhostButton } from "../../../components/ui/GhostButton.jsx";
-import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
-import {
-  fetchUserProfile,
-  updateUserProfileDraft,
-} from "../../../services/user/userProfileService.js";
+import { PageScaffold } from "../../../../components/ui/PageScaffold.jsx";
+import { SurfaceCard } from "../../../../components/ui/SurfaceCard.jsx";
+import { AppTextField } from "../../../../components/ui/AppTextField.jsx";
+import { PrimaryButton } from "../../../../components/ui/PrimaryButton.jsx";
+import { GhostButton } from "../../../../components/ui/GhostButton.jsx";
+import { USER_ROUTE_PATHS } from "../../../../constants/appRoutes.js";
+import { fetchUserProfile, updateUserProfileDraft } from "../../../../services/user/userProfileService.js";
 
-export function EditProfilePage() {
+export function EditProfile() {
   const navigate = useNavigate();
   const [form, setForm] = useState(null);
 
@@ -28,9 +25,7 @@ export function EditProfilePage() {
   if (!form) {
     return (
       <PageScaffold title="Edit profile">
-        <p className="text-sm font-medium text-[var(--color-text-secondary)]">
-          Loading editable fields…
-        </p>
+        <p className="text-sm font-medium text-slate-500">Loading editable fields…</p>
       </PageScaffold>
     );
   }
@@ -40,10 +35,7 @@ export function EditProfilePage() {
   }
 
   return (
-    <PageScaffold
-      title="Edit profile"
-      subtitle="Changes stay on-device until backend profiles ship—this flow mirrors the future PATCH contract."
-    >
+    <PageScaffold title="Edit profile" subtitle="Make profile updates in one place.">
       <SurfaceCard className="space-y-4">
         <AppTextField
           id="fullName"
