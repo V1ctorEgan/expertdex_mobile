@@ -13,7 +13,9 @@ import { RequestDetailsPage } from "../../roles/user/pages/RequestDetailsPage.js
 import { TrackingPage } from "../../roles/user/pages/TrackingPage.jsx";
 import { HistoryPage } from "../../roles/user/pages/HistoryPage.jsx";
 import { HistoryDetailsPage } from "../../roles/user/pages/HistoryDetailsPage.jsx";
-// import { PaymentsPage } from "../../roles/user/pages/PaymentsPage.jsx";
+import { Delivery } from "../../roles/user/pages/delivery/Delivery.jsx";
+import { UpcomingDeliveryDetails } from "../../roles/user/pages/delivery/upcoming/UpcomingDeliveryDetails.jsx";
+import { PastDeliveryDetails } from "../../roles/user/pages/delivery/past/PastDeliveryDetails.jsx";
 import { Profile } from "../../roles/user/pages/Profile.jsx";
 import { EditProfile } from "../../roles/user/pages/profile/EditProfile.jsx";
 import { PersonalInfo } from "../../roles/user/pages/profile/PersonalInfo.jsx";
@@ -76,7 +78,9 @@ export const router = createBrowserRouter([
       { path: "tracking/:shipmentId", element: <TrackingPage /> },
       { path: "history", element: <HistoryPage /> },
       { path: "history/:shipmentId", element: <HistoryDetailsPage /> },
-      // { path: "payments", element: <PaymentsPage /> },
+      { path: "delivery", element: <Delivery /> },
+      { path: "delivery/upcoming/:id", element: <UpcomingDeliveryDetails /> },
+      { path: "delivery/past/:id", element: <PastDeliveryDetails /> },
       { path: "profile", element: <Profile /> },
       { path: "profile/edit", element: <EditProfile /> },
       { path: "profile/personal-info", element: <PersonalInfo /> },
