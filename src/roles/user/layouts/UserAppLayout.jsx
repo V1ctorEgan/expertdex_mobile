@@ -20,7 +20,11 @@ export function UserAppLayout() {
           <main className="flex-1 pb-2">
             <Outlet />
           </main>
+       
+           {/* <UserPrimaryNavigation /> */}
           {showNav && <UserPrimaryNavigation />}
+
+  
         </div>
       </MobileContainer>
     </div>

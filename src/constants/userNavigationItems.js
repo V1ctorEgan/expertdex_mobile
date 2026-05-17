@@ -11,7 +11,7 @@ export const userPrimaryNavigationItems = [
   {
     key: "history",
     label: "Delivery",
-    to: USER_ROUTE_PATHS.HISTORY,
+    to: USER_ROUTE_PATHS.DELIVERY,
     icon: Truck,
   },
   {

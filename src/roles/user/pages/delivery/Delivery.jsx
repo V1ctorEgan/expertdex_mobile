@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageScaffold } from "../../../../components/ui/PageScaffold.jsx";
 import { UpcomingDeliveryCard } from "../../components/delivery/UpcomingDeliveryCard.jsx";
-// import { PastDeliveryCard } from "../../components/delivery/PastDeliveryCard.jsx";
+import { PastDeliveryCard } from "../../components/delivery/PastDeliveryCard.jsx";
 import { EmptyDeliveryState } from "../../components/delivery/EmptyDeliveryState.jsx";
 import { USER_ROUTE_PATHS } from "../../../../constants/appRoutes.js";
 

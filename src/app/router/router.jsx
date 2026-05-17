@@ -29,6 +29,9 @@ import { TransactionDetails } from "../../roles/user/pages/payments/TransactionD
 import { DashboardHome } from "../../roles/user/pages/DashboardHome.jsx";
 import { RouteSelection } from "../../roles/user/pages/RouteSelection.jsx";
 import { VehicleSelection } from "../../roles/user/pages/VehicleSelection.jsx";
+import { AuthenticationLoading } from "../../roles/user/pages/AuthenticationLoading.jsx";
+import { ConfirmOrder } from "../../roles/user/pages/ConfirmOrder.jsx";
+import { PaymentSuccess } from "../../roles/user/pages/PaymentSuccess.jsx";
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
@@ -62,6 +65,18 @@ export const router = createBrowserRouter([
   {
     path: "/vehicle-selection",
     element: <VehicleSelection />,
+  },
+  {
+    path: "/authentication-loading",
+    element: <AuthenticationLoading />,
+  },
+  {
+    path: "/confirm-order",
+    element: <ConfirmOrder />,
+  },
+  {
+    path: "/payment-success",
+    element: <PaymentSuccess />,
   },
   {
     path: "/user",

@@ -9,12 +9,19 @@ const recentLocations = Array.from({ length: 5 }, (_, index) => ({
   subtitle: "Choba, Rivers State",
 }));
 
-export function WhereToOverlay({ isOpen, onClose, onRequestTransport }) {
+export function WhereToOverlay({
+  isOpen,
+  onClose,
+  onRequestTransport,
+  pickup,
+  dropoff,
+  onPickupChange,
+  onDropoffChange,
+}) {
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -23,7 +30,6 @@ export function WhereToOverlay({ isOpen, onClose, onRequestTransport }) {
             onClick={onClose}
           />
 
-          {/* Bottom Sheet */}
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
@@ -32,44 +38,44 @@ export function WhereToOverlay({ isOpen, onClose, onRequestTransport }) {
             className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
           >
             <div className="p-6">
-              {/* Header */}
-              <h1 className="mb-6 text-2xl font-bold text-gray-900">
-                Where to?
-              </h1>
+              <h1 className="mb-6 text-2xl font-bold text-slate-900">Where to?</h1>
 
-              {/* Search Input */}
-              <div className="mb-6">
+              <div className="space-y-4">
+                <Input
+                  label="Pickup location"
+                  value={pickup}
+                  onChange={(event) => onPickupChange(event.target.value)}
+                  placeholder="Current Location"
+                />
                 <Input
                   label="Dropoff location"
+                  value={dropoff}
+                  onChange={(event) => onDropoffChange(event.target.value)}
                   placeholder="Enter destination"
                   leftIcon={Search}
-                  className="mb-0"
                 />
               </div>
 
-              {/* Recent Locations */}
-              <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-500">
-                  Recent destinations
-                </p>
-
-                {recentLocations.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="w-full rounded-3xl border border-gray-200 bg-white p-4 text-left shadow-sm transition hover:bg-gray-50"
-                  >
-                    <p className="text-sm font-semibold text-gray-900">{item.title}</p>
-                    <p className="mt-1 text-xs text-gray-600">{item.subtitle}</p>
-                  </button>
-                ))}
-              </div>
-
-              {/* Request Transport Button */}
               <div className="mt-8">
                 <Button onClick={onRequestTransport} className="w-full">
                   Request Transport
                 </Button>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">
+                  Recent destinations
+                </p>
+                {recentLocations.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="w-full rounded-3xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:bg-slate-50"
+                  >
+                    <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                    <p className="mt-1 text-xs text-slate-600">{item.subtitle}</p>
+                  </button>
+                ))}
               </div>
             </div>
           </motion.div>
