@@ -32,6 +32,7 @@ import { VehicleSelection } from "../../roles/user/pages/VehicleSelection.jsx";
 import { AuthenticationLoading } from "../../roles/user/pages/AuthenticationLoading.jsx";
 import { ConfirmOrder } from "../../roles/user/pages/ConfirmOrder.jsx";
 import { PaymentSuccess } from "../../roles/user/pages/PaymentSuccess.jsx";
+import { TestMap } from "../../roles/user/pages/TestMap.jsx";
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
     path: "/auth/:role",
     element: <UserAuth />,
   },
+
+{ path: "/test-map", element: <TestMap /> },
+
+// Then visit: http://localhost:5173/test-map
   {
     path: USER_ROUTE_PATHS.SPLASH,
     element: <SplashPage />,
