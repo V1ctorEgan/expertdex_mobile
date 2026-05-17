@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Truck, Box,TrainFrontTunnel, Layers } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Truck, Box, Globe, Layers, ShieldCheck, X } from "lucide-react";
 import { Button } from "../../../components/common/Button.jsx";
 import { PageScaffold } from "../../../components/ui/PageScaffold.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 
 const CATEGORIES = [
   { key: "vans", label: "Vans", icon: Truck },
-  { key: "pickup", label: "Pickup Truck", icon: TrainFrontTunnel },
-  { key: "dyna", label: "Dyna Truck", icon: Truck },
+  { key: "pickup", label: "Pickup Truck", icon: Globe },
+  { key: "dyna", label: "Dyna Truck", icon: ShieldCheck },
   { key: "flatbed", label: "Flatbed Truck", icon: Layers },
   { key: "box", label: "Box Truck", icon: Box },
   { key: "safe-loader", label: "Safe-loader Truck", icon: Truck },
@@ -48,6 +49,7 @@ const OPTIONS = {
 };
 
 export function VehicleSelection() {
+  const navigate = useNavigate();
   const [active, setActive] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
   const [showFare, setShowFare] = useState(false);
@@ -60,28 +62,36 @@ export function VehicleSelection() {
     setShowFare(true);
   };
 
+  const activeCategory = active ? CATEGORIES.find((item) => item.key === active) : null;
+  const ActiveIcon = activeCategory?.icon;
+
   const confirmOrder = () => {
     console.log("Selected option", selectedOption);
     localStorage.setItem("findhaul:selected-vehicle", JSON.stringify(selectedOption));
-    // proceed to authentication loading
-    window.location.href = "/authentication-loading";
+    navigate("/authentication-loading");
   };
 
   return (
     <PageScaffold>
-      <div className="p-6">
+      <div className="">
+        <button onClick={() => navigate(-1)} className="mb-4 text-slate-600">Back</button>
         <h1 className="text-2xl font-bold mb-4">Select vehicle</h1>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-4 ">
           {CATEGORIES.map((c) => (
             <button
               key={c.key}
               type="button"
               onClick={() => openCategory(c.key)}
-              className="flex items-center space-x-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="flex items-center w-full space-x-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
             >
-              <c.icon className="h-6 w-6 text-slate-700" />
-              <div className="text-sm font-semibold">{c.label}</div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-[#002A98]/10 text-[#002A98]">
+                <c.icon className="h-6 w-6" />
+              </div>
+              <div className="text-left">
+                <div className="text-base font-semibold text-slate-900">{c.label}</div>
+                <div className="text-sm text-slate-600">Tap to see options</div>
+              </div>
             </button>
           ))}
         </div>
@@ -104,27 +114,37 @@ export function VehicleSelection() {
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
                 className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-6 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
               >
-                <h2 className="mb-4 text-xl font-bold">{active}</h2>
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-[#002A98]/10 text-[#002A98]">
+                      {ActiveIcon && <ActiveIcon className="h-6 w-6" />}
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold capitalize">{active}</h2>
+                      <p className="text-sm text-slate-500">Choose one option</p>
+                    </div>
+                  </div>
+                  <button onClick={closeCategory} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
                 <div className="space-y-3">
                   {(OPTIONS[active] || []).map((opt, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => handleOptionClick(opt)}
-                      className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm"
+                      className="w-full rounded-3xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:bg-slate-50"
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-4">
                         <div>
-                          <div className="text-sm font-semibold text-slate-900">{opt.name}</div>
-                          <div className="mt-1 text-xs text-slate-600">{opt.desc}</div>
+                          <div className="text-base font-semibold text-slate-900">{opt.name}</div>
+                          <div className="mt-1 text-sm text-slate-600">{opt.desc}</div>
                         </div>
                         <div className="text-sm font-semibold text-slate-900">{opt.fare}</div>
                       </div>
                     </button>
                   ))}
-                </div>
-                <div className="mt-4">
-                  <Button onClick={closeCategory} className="w-full">Close</Button>
                 </div>
               </motion.div>
             </>

@@ -45,8 +45,9 @@ export function DashboardHome() {
 
   useEffect(() => {
     const hasSeenLocation = localStorage.getItem("hasSeenLocationOverlay");
-    const storedCoords = localStorage.getItem("findhaul:user-coords");
-    const storedPickup = localStorage.getItem("findhaul:pickup-location");
+    const storedCoords = localStorage.getItem("pickupLocation") || localStorage.getItem("findhaul:user-coords");
+    const storedPickup = localStorage.getItem("pickupLocation") || localStorage.getItem("findhaul:pickup-location");
+    const storedDropoff = localStorage.getItem("dropoffLocation") || localStorage.getItem("findhaul:dropoff-location");
 
     if (storedCoords) {
       try {
@@ -60,7 +61,13 @@ export function DashboardHome() {
       setPickup(storedPickup);
     }
 
-    if (!hasSeenLocation) {
+    if (storedDropoff) {
+      setDropoff(storedDropoff);
+    }
+
+    if (hasSeenLocation) {
+      setShowWhereToOverlay(true);
+    } else {
       setShowLocationOverlay(true);
     }
   }, []);
@@ -114,7 +121,11 @@ export function DashboardHome() {
   };
 
   const handleRequestTransport = () => {
-    console.log({ pickup, dropoff, coords });
+    localStorage.setItem("pickupLocation", pickup);
+    localStorage.setItem("dropoffLocation", dropoff);
+    localStorage.setItem("findhaul:pickup-location", pickup);
+    localStorage.setItem("findhaul:dropoff-location", dropoff);
+    console.log("Saved route", { pickup, dropoff, coords });
     setShowWhereToOverlay(false);
     navigate("/route-selection");
   };
@@ -129,11 +140,17 @@ export function DashboardHome() {
 
   return (
     <MainDashboardLayout>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen ">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sticky">
-          <AppLogo size="sm" showText={false} />
+        {/* <div className="flex items-center justify-between p-4 border-4 border-black sticky">
+          <AppLogo size="sm" showText={false} className='border ' />
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 border border-slate-200 shadow-sm" />
+        </div> */}
+
+        <div className="relative">
+          <AppLogo size="sm" showText={false} className=' size-12 absolute z-10 m-3 rounded-full bg-white ' />
+
+
         </div>
 
         <div className="h-screen w-full overflow-hidden rounded-none">

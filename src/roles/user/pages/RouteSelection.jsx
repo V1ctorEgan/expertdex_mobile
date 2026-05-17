@@ -17,6 +17,8 @@ export function RouteSelection() {
   }, []);
 
   const handleContinue = () => {
+    localStorage.setItem("pickupLocation", pickup);
+    localStorage.setItem("dropoffLocation", dropoff);
     localStorage.setItem("findhaul:pickup-location", pickup);
     localStorage.setItem("findhaul:dropoff-location", dropoff);
     console.log("Route saved", { pickup, dropoff });
@@ -26,7 +28,7 @@ export function RouteSelection() {
   return (
     <PageScaffold>
       <div className="p-6">
-        <button onClick={() => history.back()} className="mb-4 text-slate-600">Back</button>
+        <button onClick={() => navigate(-1)} className="mb-4 text-slate-600">Back</button>
         <h1 className="text-2xl font-bold mb-4">Your Route</h1>
 
         <div className="space-y-4">

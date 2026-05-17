@@ -9,9 +9,12 @@ import { useState, useEffect } from "react";
 const dummySuggestions = [
   "Market Square Shop, Choba",
   "Eneka Flyover",
-  "GRA Phase 2",
   "Oil Mill Junction",
   "Rumuokoro",
+  "GRA Phase 2",
+  "Trans Amadi",
+  "Ada George",
+  "Port Harcourt Mall",
 ];
 
 const recentDefaults = ["Choba", "Eneka", "Market Square", "GRA"];
@@ -27,9 +30,10 @@ export function WhereToOverlay({
 }) {
   const [suggestions, setSuggestions] = useState([]);
   const [recent, setRecent] = useState([]);
+  const [activeInput, setActiveInput] = useState("dropoff");
 
   useEffect(() => {
-    const stored = localStorage.getItem("findhaul:recent-places");
+    const stored = localStorage.getItem("recentLocations") || localStorage.getItem("findhaul:recent-places");
     if (stored) {
       try {
         setRecent(JSON.parse(stored));
@@ -41,19 +45,32 @@ export function WhereToOverlay({
     }
   }, []);
 
-  const handleInput = (value) => {
-    if (!value) return setSuggestions([]);
+  const handleInput = (field, value) => {
+    setActiveInput(field);
+    if (!value) {
+      setSuggestions([]);
+      return;
+    }
+
     const matches = dummySuggestions.filter((d) => d.toLowerCase().includes(value.toLowerCase()));
     setSuggestions(matches);
   };
 
   const handleSelectSuggestion = (val) => {
-    onDropoffChange(val);
+    if (activeInput === "pickup") {
+      onPickupChange(val);
+    } else {
+      onDropoffChange(val);
+    }
     setSuggestions([]);
   };
 
   const handleRecentClick = (place) => {
-    onDropoffChange(place);
+    if (activeInput === "pickup") {
+      onPickupChange(place);
+    } else {
+      onDropoffChange(place);
+    }
   };
 
   return (
@@ -73,7 +90,7 @@ export function WhereToOverlay({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[60vh] overflow-y-auto rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
           >
             <div className="p-6">
               <h1 className="mb-6 text-2xl font-bold text-slate-900">Where to?</h1>
@@ -82,19 +99,15 @@ export function WhereToOverlay({
                 <Input
                   label="Pickup location"
                   value={pickup}
-                  onChange={(e) => {
-                    onPickupChange(e.target.value);
-                    handleInput(e.target.value);
-                  }}
+                  onChange={(e) => handleInput("pickup", e.target.value)}
+                  onFocus={() => setActiveInput("pickup")}
                   placeholder="Current Location"
                 />
                 <Input
                   label="Dropoff location"
                   value={dropoff}
-                  onChange={(e) => {
-                    onDropoffChange(e.target.value);
-                    handleInput(e.target.value);
-                  }}
+                  onChange={(e) => handleInput("dropoff", e.target.value)}
+                  onFocus={() => setActiveInput("dropoff")}
                   placeholder="Enter destination"
                   leftIcon={Search}
                 />
@@ -103,9 +116,12 @@ export function WhereToOverlay({
               <div className="mt-8">
                 <Button
                   onClick={() => {
-                    // persist recent
-                    const arr = [dropoff, ...(recent || [])].filter(Boolean).slice(0, 5);
-                    localStorage.setItem("findhaul:recent-places", JSON.stringify(arr));
+                    const placeOrder = [pickup, dropoff].filter(Boolean);
+                    const storeRecent = [dropoff, ...recent].filter((value, index, self) => value && self.indexOf(value) === index).slice(0, 5);
+                    localStorage.setItem("recentLocations", JSON.stringify(storeRecent));
+                    localStorage.setItem("pickupLocation", pickup);
+                    localStorage.setItem("dropoffLocation", dropoff);
+                    localStorage.setItem("hasSeenLocationOverlay", "true");
                     onRequestTransport();
                   }}
                   className="w-full"
