@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ChevronUp } from "lucide-react";
 import { Button } from "../../../../components/common/Button.jsx";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { filterPlaces } from "../../services/location/mockPlaces.js";
 import {
   getRecent,
@@ -13,11 +13,7 @@ import {
   setHasSeenLocationOverlay,
 } from "../../services/location/locationStorage.js";
 
-const sheetStates = {
-  collapsed: 110,
-  half: 260,
-  expanded: 0,
-};
+const NAV_HEIGHT = 86; // keep bottom nav visible
 
 export function WhereToOverlay({
   isOpen,
@@ -28,30 +24,48 @@ export function WhereToOverlay({
   onDropoffChange,
   onPickupSelect,
   onDropoffSelect,
+  onClose,
 }) {
   const [recent, setRecent] = useState([]);
   const [activeInput, setActiveInput] = useState("pickup");
   const [pickupQuery, setPickupQuery] = useState(pickup);
   const [dropoffQuery, setDropoffQuery] = useState(dropoff);
+
+  const collapsedH = 110; // only handle + small preview
+  const halfH = 340;
+  const expandedMaxRef = useRef(0);
+
   const [sheetState, setSheetState] = useState("half");
+  const [sheetHeight, setSheetHeight] = useState(halfH);
+  const startHeightRef = useRef(halfH);
+
+  useLayoutEffect(() => {
+    const compute = () => {
+      const max = Math.max(window.innerHeight - NAV_HEIGHT - 40, 520);
+      expandedMaxRef.current = max;
+      if (sheetState === "expanded") setSheetHeight(max);
+      if (sheetState === "half") setSheetHeight(halfH);
+      if (sheetState === "collapsed") setSheetHeight(collapsedH);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, [sheetState]);
 
   useEffect(() => {
     const stored = getRecent();
     setRecent(stored.length ? stored : ["Choba", "Eneka", "Market Square", "GRA"]);
   }, []);
 
-  useEffect(() => {
-    setPickupQuery(pickup);
-  }, [pickup]);
-
-  useEffect(() => {
-    setDropoffQuery(dropoff);
-  }, [dropoff]);
+  useEffect(() => setPickupQuery(pickup), [pickup]);
+  useEffect(() => setDropoffQuery(dropoff), [dropoff]);
 
   const activeQuery = activeInput === "pickup" ? pickupQuery : dropoffQuery;
   const suggestions = activeQuery.trim()
     ? filterPlaces(activeQuery)
     : recent.map((place, index) => ({ id: `recent-${index}`, name: place, address: "Recent location" }));
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const handleSelect = (item) => {
     if (activeInput === "pickup") {
@@ -92,49 +106,71 @@ export function WhereToOverlay({
     }
   };
 
-  const handleDragEnd = (_event, info) => {
-    const nextY = sheetStates[sheetState] + info.offset.y;
-    if (nextY <= sheetStates.half / 2) {
-      setSheetState("expanded");
-    } else if (nextY <= (sheetStates.half + sheetStates.collapsed) / 2) {
-      setSheetState("half");
-    } else {
-      setSheetState("collapsed");
-    }
+  // Drag handlers on the header only. Adjust height, keep bottom anchored.
+  const onHandleDragStart = () => {
+    startHeightRef.current = sheetHeight;
+  };
+
+  const onHandleDrag = (_event, info) => {
+    const deltaY = info.offset.y; // positive when dragging down
+    const next = clamp(startHeightRef.current - deltaY, collapsedH, expandedMaxRef.current || 700);
+    setSheetHeight(next);
+  };
+
+  const onHandleDragEnd = (_event, info) => {
+    const deltaY = info.offset.y;
+    const next = clamp(startHeightRef.current - deltaY, collapsedH, expandedMaxRef.current || 700);
+    // snap to nearest state
+    const dist = (v) => Math.abs(v - next);
+    const candidates = [
+      { key: "collapsed", val: collapsedH },
+      { key: "half", val: halfH },
+      { key: "expanded", val: expandedMaxRef.current || 700 },
+    ];
+    candidates.sort((a, b) => dist(a.val) - dist(b.val));
+    setSheetState(candidates[0].key);
+    setSheetHeight(candidates[0].val);
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ y: sheetStates.half }}
-          animate={{ y: sheetStates[sheetState] }}
-          exit={{ y: sheetStates.collapsed }}
+          initial={{ height: halfH }}
+          animate={{ height: sheetHeight }}
+          exit={{ height: collapsedH }}
           transition={{ type: "spring", damping: 26, stiffness: 240 }}
-          drag="y"
-          dragConstraints={{ top: 0, bottom: sheetStates.collapsed }}
-          dragElastic={0.06}
-          dragMomentum={false}
-          onDragEnd={handleDragEnd}
-          className="fixed inset-x-0 z-50 mx-auto max-w-md rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
-          style={{ bottom: "86px", height: "calc(100vh - 86px)", touchAction: "pan-y" }}
+          className="fixed inset-x-0 z-50 mx-auto max-w-md overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
+          style={{ bottom: `${NAV_HEIGHT}px` }}
         >
-          <div className="flex h-full flex-col overflow-hidden px-5 pt-4">
-            <div className="mb-4 flex items-center justify-center">
-              <div className="h-1.5 w-14 rounded-full bg-slate-300" />
-            </div>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.32em] text-slate-500">Where to</p>
-                <h2 className="text-2xl font-bold text-slate-900">Get moving</h2>
+          <div className="flex h-full flex-col">
+            <motion.div
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={0}
+              dragMomentum={false}
+              onDragStart={onHandleDragStart}
+              onDrag={onHandleDrag}
+              onDragEnd={onHandleDragEnd}
+              className="relative z-10 cursor-grab px-5 pt-4"
+              style={{ y: 0 }}
+            >
+              <div className="mb-3 flex items-center justify-center">
+                <div className="h-1.5 w-14 rounded-full bg-slate-300" />
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">
-                <ChevronUp className="h-4 w-4 text-slate-500" />
-                Drag
+              <div className="mb-3 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.32em] text-slate-500">Where to</p>
+                  <h2 className="text-2xl font-bold text-slate-900">Get moving</h2>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">
+                  <ChevronUp className="h-4 w-4 text-slate-500" />
+                  Drag
+                </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="flex-1 overflow-y-auto pb-6">
+            <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-6">
               <div className="space-y-4">
                 <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
                   <label className="mb-2 block text-sm font-semibold text-slate-800">Pickup location</label>
@@ -190,7 +226,7 @@ export function WhereToOverlay({
               </div>
             </div>
 
-            <div className="pb-6">
+            <div className="pb-6 px-5">
               <Button onClick={handleRequestTransport} className="w-full rounded-3xl py-4 text-base font-semibold">
                 Request Transport
               </Button>
