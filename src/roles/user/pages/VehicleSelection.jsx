@@ -154,10 +154,20 @@ export function VehicleSelection() {
         <AnimatePresence>
           {showFare && selectedOption && (
             <>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/20 z-50" />
-              <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="fixed inset-x-0 bottom-0 z-60 rounded-t-3xl bg-white p-6">
-                <h3 className="text-lg font-bold">{selectedOption.name}</h3>
-                <p className="mt-2 text-sm text-slate-600">{selectedOption.desc}</p>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/20 z-50" onClick={() => setShowFare(false)} />
+              <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 25, stiffness: 300 }} className="fixed inset-x-0 bottom-0 z-60 rounded-t-3xl bg-white p-6 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)] relative">
+                <button
+                  type="button"
+                  onClick={() => setShowFare(false)}
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm text-slate-700 hover:bg-slate-50"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+                <div className="mt-2">
+                  <h3 className="text-lg font-bold">{selectedOption.name}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{selectedOption.desc}</p>
+                </div>
                 <div className="mt-4 flex items-center justify-between">
                   <div className="text-sm text-slate-700">Estimate</div>
                   <div className="text-lg font-bold">{selectedOption.fare}</div>
