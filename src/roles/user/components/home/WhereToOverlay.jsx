@@ -153,13 +153,11 @@ export function WhereToOverlay({
               onDrag={onHandleDrag}
               onDragEnd={onHandleDragEnd}
               className="relative z-10 cursor-grab px-5 pt-4"
-              style={{ y: 0 }}
             >
               <div className="mb-3 flex items-center justify-center">
                 <div className="h-1.5 w-14 rounded-full bg-slate-300" />
               </div>
             </motion.div>
-           </div>
             <div className="flex-1 min-h-0 overflow-hidden transition-all duration-200">
               <div className={`h-full ${contentVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"} transition-opacity duration-200`}>
                 <div className="px-5 pb-3">
@@ -176,54 +174,55 @@ export function WhereToOverlay({
                 </div>
                 <div className="space-y-4 px-5 pb-6">
                   <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-                  <label className="mb-2 block text-sm font-semibold text-slate-800">Pickup location</label>
-                  <div className="flex items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3">
-                    <Search className="h-5 w-5 text-[#002A98]" />
-                    <input
-                      type="text"
-                      value={pickupQuery}
-                      onChange={(e) => handleInputChange("pickup", e.target.value)}
-                      onFocus={() => setActiveInput("pickup")}
-                      placeholder="Current location"
-                      className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-                    />
+                    <label className="mb-2 block text-sm font-semibold text-slate-800">Pickup location</label>
+                    <div className="flex items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3">
+                      <Search className="h-5 w-5 text-[#002A98]" />
+                      <input
+                        type="text"
+                        value={pickupQuery}
+                        onChange={(e) => handleInputChange("pickup", e.target.value)}
+                        onFocus={() => setActiveInput("pickup")}
+                        placeholder="Current location"
+                        className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-                  <label className="mb-2 block text-sm font-semibold text-slate-800">Dropoff location</label>
-                  <div className="flex items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3">
-                    <Search className="h-5 w-5 text-[#002A98]" />
-                    <input
-                      type="text"
-                      value={dropoffQuery}
-                      onChange={(e) => handleInputChange("dropoff", e.target.value)}
-                      onFocus={() => setActiveInput("dropoff")}
-                      placeholder="Where are you heading?"
-                      className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-                    />
+                  <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+                    <label className="mb-2 block text-sm font-semibold text-slate-800">Dropoff location</label>
+                    <div className="flex items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3">
+                      <Search className="h-5 w-5 text-[#002A98]" />
+                      <input
+                        type="text"
+                        value={dropoffQuery}
+                        onChange={(e) => handleInputChange("dropoff", e.target.value)}
+                        onFocus={() => setActiveInput("dropoff")}
+                        placeholder="Where are you heading?"
+                        className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="rounded-3xl border border-slate-200 bg-white p-2 shadow-sm">
-                  <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
-                    {activeQuery.trim() ? "Suggestions" : "Recent locations"}
-                  </p>
-                  <div className="space-y-2">
-                    {suggestions.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleSelect(item)}
-                        className="flex w-full items-center justify-between rounded-3xl px-4 py-3 text-left transition hover:bg-slate-50"
-                      >
-                        <div>
-                          <div className="text-sm font-semibold text-slate-900">{item.name}</div>
-                          <div className="mt-1 text-xs text-slate-500">{item.address}</div>
-                        </div>
-                        <span className="text-xs font-semibold text-[#002A98]">Select</span>
-                      </button>
-                    ))}
+                  <div className="rounded-3xl border border-slate-200 bg-white p-2 shadow-sm">
+                    <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
+                      {activeQuery.trim() ? "Suggestions" : "Recent locations"}
+                    </p>
+                    <div className="space-y-2">
+                      {suggestions.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleSelect(item)}
+                          className="flex w-full items-center justify-between rounded-3xl px-4 py-3 text-left transition hover:bg-slate-50"
+                        >
+                          <div>
+                            <div className="text-sm font-semibold text-slate-900">{item.name}</div>
+                            <div className="mt-1 text-xs text-slate-500">{item.address}</div>
+                          </div>
+                          <span className="text-xs font-semibold text-[#002A98]">Select</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
