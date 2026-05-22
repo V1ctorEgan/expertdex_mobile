@@ -20,17 +20,10 @@ export function OTPVerificationPage() {
   const [submitting, setSubmitting] = useState(false);
   const inputRefs = useRef([]);
 
-  const firstEmptyIndex = digits.findIndex((digit) => digit === "");
   const codeComplete = useMemo(
     () => digits.every((d) => d.length === 1),
     [digits],
   );
-
-  const handleInputFocus = (index) => {
-    if (firstEmptyIndex !== -1 && index !== firstEmptyIndex) {
-      inputRefs.current[firstEmptyIndex]?.focus();
-    }
-  };
 
   const submitOTP = useCallback(() => {
     if (!codeComplete) return;
@@ -55,10 +48,6 @@ export function OTPVerificationPage() {
     if (nextValue && index < OTP_SLOT_IDS.length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
-  };
-
-  const handleInputWrapperClick = () => {
-    inputRefs.current[firstEmptyIndex !== -1 ? firstEmptyIndex : 0]?.focus();
   };
 
   const handleKeyDown = (index, event) => {
@@ -109,7 +98,7 @@ export function OTPVerificationPage() {
           </div>
 
           <div className="mt-8 space-y-5">
-            <div className="border border-slate-200 bg-slate-50 p-5 shadow-sm" style={{ borderRadius: "28px" }} onClick={handleInputWrapperClick}>
+            <div className="border border-slate-200 bg-slate-50 p-5 shadow-sm" style={{ borderRadius: "28px" }}>
               <div className="flex justify-between gap-3">
                 {digits.map((digit, index) => (
                   <input
@@ -117,12 +106,10 @@ export function OTPVerificationPage() {
                     ref={(el) => (inputRefs.current[index] = el)}
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    pattern="[0-9]*"
                     maxLength={1}
                     value={digit}
                     aria-label={`Digit ${index + 1}`}
                     onChange={(event) => updateDigit(index, event.target.value)}
-                    onFocus={() => handleInputFocus(index)}
                     onKeyDown={(event) => handleKeyDown(index, event)}
                     onPaste={handlePaste}
                     className="h-14 w-full rounded-3xl border border-slate-200 bg-white text-center text-2xl font-semibold text-slate-900 shadow-sm outline-none transition focus:border-[#002A98] focus:ring-2 focus:ring-[#002A98]/20"
