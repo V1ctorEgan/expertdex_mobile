@@ -42,6 +42,11 @@ export const DRIVER_ROUTE_PATHS = {
   REGISTER_VEHICLE: "/driver/register/vehicle",
   REGISTER_DOCUMENTS: "/driver/register/documents",
   AUTH_PROCESSING: "/driver/auth-processing",
+  DASHBOARD: "/driver/dashboard",
+  ACTIVITY: "/driver/activity",
+  EARNINGS: "/driver/earnings",
+  WALLET: "/driver/wallet",
+  PROFILE: "/driver/profile",
 };
 
 /**

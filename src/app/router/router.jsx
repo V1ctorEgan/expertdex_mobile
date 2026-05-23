@@ -40,6 +40,12 @@ import { DriverRegisterPersonal } from "../../roles/driver/pages/DriverRegisterP
 import { DriverRegisterVehicle } from "../../roles/driver/pages/DriverRegisterVehicle.jsx";
 import { DriverRegisterDocuments } from "../../roles/driver/pages/DriverRegisterDocuments.jsx";
 import { DriverAuthProcessing } from "../../roles/driver/pages/DriverAuthProcessing.jsx";
+import { DriverAppLayout } from "../../roles/driver/layouts/DriverAppLayout.jsx";
+import { DriverDashboardHome } from "../../roles/driver/pages/DriverDashboardHome.jsx";
+import { DriverActivityPage } from "../../roles/driver/pages/DriverActivityPage.jsx";
+import { DriverEarningsPage } from "../../roles/driver/pages/DriverEarningsPage.jsx";
+import { DriverWalletPage } from "../../roles/driver/pages/DriverWalletPage.jsx";
+import { DriverProfilePage } from "../../roles/driver/pages/DriverProfilePage.jsx";
 import { DRIVER_ROUTE_PATHS } from "../../constants/appRoutes.js";
 
 /**
@@ -147,6 +153,17 @@ export const router = createBrowserRouter([
       { path: "payments/:transactionId", element: <TransactionDetails /> },
       // { path: "profile", element: <ProfilePage /> },
       // { path: "profile/edit", element: <EditProfilePage /> },
+    ],
+  },
+  {
+    path: "/driver",
+    element: <DriverAppLayout />,
+    children: [
+      { path: "dashboard", element: <DriverDashboardHome /> },
+      { path: "activity", element: <DriverActivityPage /> },
+      { path: "earnings", element: <DriverEarningsPage /> },
+      { path: "wallet", element: <DriverWalletPage /> },
+      { path: "profile", element: <DriverProfilePage /> },
     ],
   },
 ]);
