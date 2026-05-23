@@ -34,6 +34,16 @@ export const USER_ROUTE_PATHS = {
  */
 export const DRIVER_ROUTE_PREFIX = "/driver";
 
+export const DRIVER_ROUTE_PATHS = {
+  LOGIN: "/driver/login",
+  SIGNUP: "/driver/signup",
+  OTP_VERIFICATION: "/driver/otp",
+  REGISTER_PERSONAL: "/driver/register/personal",
+  REGISTER_VEHICLE: "/driver/register/vehicle",
+  REGISTER_DOCUMENTS: "/driver/register/documents",
+  AUTH_PROCESSING: "/driver/auth-processing",
+};
+
 /**
  * Reserved for upcoming company experience (routes not wired yet).
  */

@@ -1,0 +1,153 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Input } from "../../../components/common/Input.jsx";
+import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
+import { DriverUploadField } from "../auth/components/DriverUploadField.jsx";
+import { DRIVER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
+
+const VEHICLE_CATEGORIES = [
+  { key: "vans", label: "Vans" },
+  { key: "pickup", label: "Pickup Trucks" },
+  { key: "box", label: "Box Trucks" },
+  { key: "dyna", label: "Dyna Trucks" },
+  { key: "flatbed", label: "Flatbed Trucks" },
+  { key: "safeloader", label: "Safe-loader Trucks" },
+];
+
+const VEHICLE_TYPES = {
+  vans: ["Mini Van", "Standard Van", "Cargo Van", "Long Cargo Van"],
+  pickup: ["Small Pickup", "Medium Pickup", "Large Pickup"],
+  box: ["Box Small", "Box Medium", "Box Large"],
+  dyna: ["Dyna Mini", "Dyna Standard", "Dyna Heavy"],
+  flatbed: ["Flatbed Short", "Flatbed Standard", "Flatbed Long"],
+  safeloader: ["Safe-loader Standard", "Safe-loader Medium", "Safe-loader Large"],
+};
+
+const VEHICLE_COLORS = ["Black", "White", "Silver", "Gray", "Blue", "Red"];
+
+export function DriverRegisterVehicle() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    category: "",
+    type: "",
+    color: "Black",
+    plateNumber: "",
+    licenseFile: null,
+  });
+
+  const typeOptions = useMemo(
+    () => (form.category ? VEHICLE_TYPES[form.category] : []),
+    [form.category],
+  );
+
+  const canSubmit =
+    form.category &&
+    form.type &&
+    form.plateNumber.trim() &&
+    form.licenseFile;
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    console.log("Driver registration vehicle submit", form);
+    navigate(DRIVER_ROUTE_PATHS.REGISTER_DOCUMENTS);
+  };
+
+  return (
+    <div className="min-h-screen bg-(--color-background) px-4 py-6">
+      <div className="mx-auto max-w-md">
+        <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
+          <div className="space-y-3 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
+              Step 2 of 3
+            </p>
+            <h1 className="text-2xl font-bold text-(--color-text-primary)">Vehicle details</h1>
+            <p className="text-sm leading-6 text-(--color-text-secondary)">
+              Tell us about your vehicle so we can match you with hauling requests.
+            </p>
+          </div>
+
+          <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
+            <div className="space-y-3">
+              <label className="block text-sm font-semibold text-(--color-text-primary)">Vehicle Category</label>
+              <div className="grid grid-cols-2 gap-3">
+                {VEHICLE_CATEGORIES.map((category) => (
+                  <button
+                    type="button"
+                    key={category.key}
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        category: category.key,
+                        type: VEHICLE_TYPES[category.key][0],
+                      }))
+                    }
+                    className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                      form.category === category.key
+                        ? "border-(--color-primary) bg-blue-50 text-(--color-primary)"
+                        : "border-(--color-border) bg-white text-(--color-text-secondary) hover:border-(--color-text-secondary)"
+                    }`}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold text-(--color-text-primary)">Vehicle Type</label>
+              <select
+                value={form.type}
+                onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value }))}
+                className="w-full rounded-2xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-sm text-(--color-text-primary) outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+              >
+                <option value="" disabled>
+                  Choose vehicle type
+                </option>
+                {typeOptions.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <DriverUploadField
+              label="Upload Driving License"
+              accept="image/*,application/pdf"
+              hint="Upload a clear photo or PDF of your license."
+              file={form.licenseFile}
+              onFileChange={(file) => setForm((prev) => ({ ...prev, licenseFile: file }))}
+            />
+
+            <div className="space-y-3">
+              <label className="block text-sm font-semibold text-(--color-text-primary)">Vehicle Color</label>
+              <select
+                value={form.color}
+                onChange={(event) => setForm((prev) => ({ ...prev, color: event.target.value }))}
+                className="w-full rounded-2xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-sm text-(--color-text-primary) outline-none transition focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+              >
+                {VEHICLE_COLORS.map((color) => (
+                  <option key={color} value={color}>
+                    {color}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Input
+              label="Plate Number"
+              required
+              value={form.plateNumber}
+              onChange={(event) => setForm((prev) => ({ ...prev, plateNumber: event.target.value }))}
+              placeholder="ABC-1234"
+            />
+
+            <PrimaryButton type="submit" disabled={!canSubmit} className="w-full rounded-3xl">
+              Continue to documents
+            </PrimaryButton>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -33,6 +33,14 @@ import { AuthenticationLoading } from "../../roles/user/pages/AuthenticationLoad
 import { ConfirmOrder } from "../../roles/user/pages/ConfirmOrder.jsx";
 import { PaymentSuccess } from "../../roles/user/pages/PaymentSuccess.jsx";
 import { TestMap } from "../../roles/user/pages/TestMap.jsx";
+import { DriverLogin } from "../../roles/driver/pages/DriverLogin.jsx";
+import { DriverSignup } from "../../roles/driver/pages/DriverSignup.jsx";
+import { DriverOTPVerification } from "../../roles/driver/pages/DriverOTPVerification.jsx";
+import { DriverRegisterPersonal } from "../../roles/driver/pages/DriverRegisterPersonal.jsx";
+import { DriverRegisterVehicle } from "../../roles/driver/pages/DriverRegisterVehicle.jsx";
+import { DriverRegisterDocuments } from "../../roles/driver/pages/DriverRegisterDocuments.jsx";
+import { DriverAuthProcessing } from "../../roles/driver/pages/DriverAuthProcessing.jsx";
+import { DRIVER_ROUTE_PATHS } from "../../constants/appRoutes.js";
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
@@ -54,6 +62,34 @@ export const router = createBrowserRouter([
   {
     path: USER_ROUTE_PATHS.LOGIN,
     element: <UserAuth />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.LOGIN,
+    element: <DriverLogin />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.SIGNUP,
+    element: <DriverSignup />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.OTP_VERIFICATION,
+    element: <DriverOTPVerification />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.REGISTER_PERSONAL,
+    element: <DriverRegisterPersonal />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.REGISTER_VEHICLE,
+    element: <DriverRegisterVehicle />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.REGISTER_DOCUMENTS,
+    element: <DriverRegisterDocuments />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.AUTH_PROCESSING,
+    element: <DriverAuthProcessing />,
   },
   // {
   //   path: "/location-access",

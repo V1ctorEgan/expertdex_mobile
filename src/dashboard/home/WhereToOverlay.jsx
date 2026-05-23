@@ -26,7 +26,7 @@ export function WhereToOverlay({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/20 z-40"
+            className="fixed inset-0 bg-black/20 z-40 "
             onClick={onClose}
           />
 
@@ -38,7 +38,7 @@ export function WhereToOverlay({
             className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
           >
             <div className="p-6">
-              <h1 className="mb-6 text-2xl font-bold text-slate-900">Where to?</h1>
+              <h1 className="mb-6  text-2xl font-bold text-slate-900">Where to?</h1>
 
               <div className="space-y-4">
                 <Input
