@@ -41,13 +41,13 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="sticky top-0 z-20 border-b border-(--color-border) bg-white px-4 py-6"
+        className=" top-0 z-20  bg-white px-4 py-6"
       >
         <div className="mx-auto max-w-md space-y-3 text-center">
           <AppLogo size="sm" showText={false} />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
-              Step 1 of 5
+              Step 1 of 3
             </p>
             <h1 className="mt-2 text-2xl font-bold text-(--color-text-primary)">Your Details</h1>
           </div>
@@ -134,7 +134,7 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.15 }}
-        className="sticky bottom-0 border-t border-(--color-border) bg-white px-4 py-4"
+        className="   bg-white px-4 py-4"
       >
         <div className="mx-auto max-w-md">
           <PrimaryButton

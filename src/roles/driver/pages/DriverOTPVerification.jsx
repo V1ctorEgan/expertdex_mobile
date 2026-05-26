@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { GhostButton } from "../../../components/ui/GhostButton.jsx";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
@@ -16,13 +16,13 @@ const OTP_SLOT_IDS = [
 
 export function DriverOTPVerification() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [submitting, setSubmitting] = useState(false);
   const inputRefs = useRef([]);
 
-  const flow = searchParams.get("flow");
-  const nextRoute = flow === "login" ? DRIVER_ROUTE_PATHS.AUTH_PROCESSING : DRIVER_ROUTE_PATHS.REGISTER_PERSONAL;
+  
+  const nextRoute = DRIVER_ROUTE_PATHS.AUTH_PROCESSING;
 
   const codeComplete = useMemo(() => digits.every((d) => d.length === 1), [digits]);
 
@@ -34,9 +34,9 @@ export function DriverOTPVerification() {
     if (!codeComplete) return;
     const otpCode = digits.join("");
     setSubmitting(true);
-    console.log("Driver OTP submit", { otp: otpCode, flow });
+    console.log("Driver OTP submit", { otp: otpCode});
     navigate(nextRoute);
-  }, [codeComplete, digits, flow, navigate, nextRoute]);
+  }, [codeComplete, digits, navigate, nextRoute]);
 
   const updateDigit = (index, value) => {
     const nextValue = value.replace(/\D/g, "").slice(-1);
