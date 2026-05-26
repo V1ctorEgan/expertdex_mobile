@@ -7,7 +7,7 @@ export function DriverAuthProcessing() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigate(DRIVER_ROUTE_PATHS.LOGIN);
+      navigate(DRIVER_ROUTE_PATHS.DASHBOARD);
     }, 2800);
     return () => clearTimeout(timer);
   }, [navigate]);

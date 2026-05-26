@@ -197,24 +197,21 @@ export function DashboardHome() {
 
   return (
     <MainDashboardLayout>
-      <div className="min-h-screen relative">
-        {/* Header */}
-     <div className="relative z-10 h-full">
-  <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-3">
-    
-    <AppLogo 
-      size="sm" 
-      showText={false} 
-      className="size-11 bg-white rounded-full shadow-sm" 
-    />
-{/* BellDot, BellPlus,Bell,BellElectric */}
-    <Bell
-      className="size-10 p-2 rounded-full bg-slate-100 border border-slate-200 shadow-sm" 
-    />
+      <div className="flex h-screen w-full flex-col bg-white">
+        {/* Fixed Header Navbar - Top */}
+        <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shadow-sm">
+          <AppLogo 
+            size="sm" 
+            showText={false} 
+            className="h-10 w-10 bg-slate-100 rounded-lg shadow-xs" 
+          />
+          <Bell
+            className="h-6 w-6 p-1 rounded-lg bg-slate-100 border border-slate-200 hover:bg-slate-200 cursor-pointer" 
+          />
+        </div>
 
-  </div>
-</div>
-        <div className="h-screen w-full overflow-hidden">
+        {/* Fullscreen Map Container */}
+        <div className="flex-1 mt-14 w-full overflow-hidden relative">
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: "100%" }}
             center={coords ?? defaultCenter}
@@ -253,30 +250,31 @@ export function DashboardHome() {
             )}
           </GoogleMap>
         </div>
+
+        {/* Location & WhereTo Overlays */}
+        <LocationAccessOverlay
+          isOpen={showLocationOverlay}
+          onClose={() => {
+            setShowLocationOverlay(false);
+            setShowWhereToOverlay(true);
+          }}
+          onAllow={handleLocationAllow}
+          isLoading={isGettingLocation}
+          error={locationError}
+        />
+
+        <WhereToOverlay
+          isOpen={showWhereToOverlay}
+          onClose={() => setShowWhereToOverlay(false)}
+          onRequestTransport={handleRequestTransport}
+          pickup={pickup}
+          dropoff={dropoff}
+          onPickupChange={setPickup}
+          onDropoffChange={setDropoff}
+          onPickupPlaceSelected={handlePickupPlaceSelected}
+          onDropoffPlaceSelected={handleDropoffPlaceSelected}
+        />
       </div>
-
-      <LocationAccessOverlay
-        isOpen={showLocationOverlay}
-        onClose={() => {
-          setShowLocationOverlay(false);
-          setShowWhereToOverlay(true);
-        }}
-        onAllow={handleLocationAllow}
-        isLoading={isGettingLocation}
-        error={locationError}
-      />
-
-      <WhereToOverlay
-        isOpen={showWhereToOverlay}
-        onClose={() => setShowWhereToOverlay(false)}
-        onRequestTransport={handleRequestTransport}
-        pickup={pickup}
-        dropoff={dropoff}
-        onPickupChange={setPickup}
-        onDropoffChange={setDropoff}
-        onPickupPlaceSelected={handlePickupPlaceSelected}
-        onDropoffPlaceSelected={handleDropoffPlaceSelected}
-      />
     </MainDashboardLayout>
   );
 }

@@ -8,18 +8,16 @@ export function DriverEarningsPage() {
   const [period, setPeriod] = useState("daily");
   const [earnings] = useState({
     daily: {
-      total: 2450.5,
+      total: 2200.5,
       breakdown: [
         { label: "Deliveries", amount: 2100 },
-        { label: "Tips", amount: 250 },
         { label: "Bonuses", amount: 100.5 },
       ],
     },
     weekly: {
-      total: 15340.25,
+      total: 13940.25,
       breakdown: [
         { label: "Deliveries", amount: 13500 },
-        { label: "Tips", amount: 1400 },
         { label: "Bonuses", amount: 440.25 },
       ],
     },

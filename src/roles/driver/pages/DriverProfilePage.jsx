@@ -139,7 +139,6 @@ export function DriverProfilePage() {
               {[
                 { name: "Driver License", status: "verified" },
                 { name: "Vehicle Registration", status: "verified" },
-                { name: "Insurance", status: "pending" },
               ].map((doc) => (
                 <div
                   key={doc.name}
