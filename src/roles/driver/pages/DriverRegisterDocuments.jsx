@@ -22,20 +22,18 @@ export function DriverRegisterDocuments() {
     driverImage: null,
     nin: "",
     registrationFile: null,
-    insuranceFile: null,
   });
 
   const canSubmit = form.driverImage && form.nin.length === 14 && form.registrationFile;
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log("Driver registration documents submit", {
+    console.log("Driver documents submitted:", {
       driverImage: form.driverImage,
       nin: form.nin,
       registrationFile: form.registrationFile,
-      insuranceFile: form.insuranceFile,
     });
-    navigate(DRIVER_ROUTE_PATHS.AUTH_PROCESSING);
+    navigate(DRIVER_ROUTE_PATHS.OTP_VERIFICATION);
   };
 
   return (
@@ -44,11 +42,11 @@ export function DriverRegisterDocuments() {
         <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
           <div className="space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
-              Step 3 of 3
+              Step 3 of 5
             </p>
-            <h1 className="text-2xl font-bold text-(--color-text-primary)">Verification documents</h1>
+            <h1 className="text-2xl font-bold text-(--color-text-primary)">Documents</h1>
             <p className="text-sm leading-6 text-(--color-text-secondary)">
-              Upload the required documents to complete your driver registration.
+              Upload your driver license, NIN, and vehicle registration to proceed.
             </p>
           </div>
 
@@ -80,16 +78,8 @@ export function DriverRegisterDocuments() {
               required
             />
 
-            <DriverUploadField
-              label="Insurance Upload"
-              accept="image/*,application/pdf"
-              hint="Optional but recommended."
-              file={form.insuranceFile}
-              onFileChange={(file) => setForm((prev) => ({ ...prev, insuranceFile: file }))}
-            />
-
             <PrimaryButton type="submit" disabled={!canSubmit} className="w-full rounded-3xl">
-              Finish registration
+              Next: Verify Phone
             </PrimaryButton>
           </form>
         </div>

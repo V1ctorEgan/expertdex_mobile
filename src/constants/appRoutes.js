@@ -35,17 +35,19 @@ export const USER_ROUTE_PATHS = {
 export const DRIVER_ROUTE_PREFIX = "/driver";
 
 export const DRIVER_ROUTE_PATHS = {
-  LOGIN: "/driver/login",
-  SIGNUP: "/driver/signup",
-  OTP_VERIFICATION: "/driver/otp",
   REGISTER_PERSONAL: "/driver/register/personal",
   REGISTER_VEHICLE: "/driver/register/vehicle",
   REGISTER_DOCUMENTS: "/driver/register/documents",
+  OTP_VERIFICATION: "/driver/otp",
   AUTH_PROCESSING: "/driver/auth-processing",
   DASHBOARD: "/driver/dashboard",
   ACTIVITY: "/driver/activity",
+  ACTIVITY_ACTIVE: "/driver/activity/active",
+  ACTIVITY_COMPLETED: "/driver/activity/completed",
+  ACTIVITY_DETAILS: (id) => `/driver/activity/${id}`,
   EARNINGS: "/driver/earnings",
   WALLET: "/driver/wallet",
+  VEHICLE_MANAGEMENT: "/driver/vehicle",
   PROFILE: "/driver/profile",
 };
 

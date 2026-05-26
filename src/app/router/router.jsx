@@ -33,18 +33,20 @@ import { AuthenticationLoading } from "../../roles/user/pages/AuthenticationLoad
 import { ConfirmOrder } from "../../roles/user/pages/ConfirmOrder.jsx";
 import { PaymentSuccess } from "../../roles/user/pages/PaymentSuccess.jsx";
 import { TestMap } from "../../roles/user/pages/TestMap.jsx";
-import { DriverLogin } from "../../roles/driver/pages/DriverLogin.jsx";
-import { DriverSignup } from "../../roles/driver/pages/DriverSignup.jsx";
-import { DriverOTPVerification } from "../../roles/driver/pages/DriverOTPVerification.jsx";
 import { DriverRegisterPersonal } from "../../roles/driver/pages/DriverRegisterPersonal.jsx";
 import { DriverRegisterVehicle } from "../../roles/driver/pages/DriverRegisterVehicle.jsx";
 import { DriverRegisterDocuments } from "../../roles/driver/pages/DriverRegisterDocuments.jsx";
+import { DriverOTPVerification } from "../../roles/driver/pages/DriverOTPVerification.jsx";
 import { DriverAuthProcessing } from "../../roles/driver/pages/DriverAuthProcessing.jsx";
 import { DriverAppLayout } from "../../roles/driver/layouts/DriverAppLayout.jsx";
 import { DriverDashboardHome } from "../../roles/driver/pages/DriverDashboardHome.jsx";
 import { DriverActivityPage } from "../../roles/driver/pages/DriverActivityPage.jsx";
+import { DriverActivityActivePage } from "../../roles/driver/pages/DriverActivityActivePage.jsx";
+import { DriverActivityCompletedPage } from "../../roles/driver/pages/DriverActivityCompletedPage.jsx";
+import { DriverDeliveryDetailsPage } from "../../roles/driver/pages/DriverDeliveryDetailsPage.jsx";
 import { DriverEarningsPage } from "../../roles/driver/pages/DriverEarningsPage.jsx";
 import { DriverWalletPage } from "../../roles/driver/pages/DriverWalletPage.jsx";
+import { DriverVehicleManagementPage } from "../../roles/driver/pages/DriverVehicleManagementPage.jsx";
 import { DriverProfilePage } from "../../roles/driver/pages/DriverProfilePage.jsx";
 import { DRIVER_ROUTE_PATHS } from "../../constants/appRoutes.js";
 
@@ -70,18 +72,6 @@ export const router = createBrowserRouter([
     element: <UserAuth />,
   },
   {
-    path: DRIVER_ROUTE_PATHS.LOGIN,
-    element: <DriverLogin />,
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.SIGNUP,
-    element: <DriverSignup />,
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.OTP_VERIFICATION,
-    element: <DriverOTPVerification />,
-  },
-  {
     path: DRIVER_ROUTE_PATHS.REGISTER_PERSONAL,
     element: <DriverRegisterPersonal />,
   },
@@ -92,6 +82,10 @@ export const router = createBrowserRouter([
   {
     path: DRIVER_ROUTE_PATHS.REGISTER_DOCUMENTS,
     element: <DriverRegisterDocuments />,
+  },
+  {
+    path: DRIVER_ROUTE_PATHS.OTP_VERIFICATION,
+    element: <DriverOTPVerification />,
   },
   {
     path: DRIVER_ROUTE_PATHS.AUTH_PROCESSING,
@@ -161,8 +155,12 @@ export const router = createBrowserRouter([
     children: [
       { path: "dashboard", element: <DriverDashboardHome /> },
       { path: "activity", element: <DriverActivityPage /> },
+      { path: "activity/active", element: <DriverActivityActivePage /> },
+      { path: "activity/completed", element: <DriverActivityCompletedPage /> },
+      { path: "activity/:id", element: <DriverDeliveryDetailsPage /> },
       { path: "earnings", element: <DriverEarningsPage /> },
       { path: "wallet", element: <DriverWalletPage /> },
+      { path: "vehicle", element: <DriverVehicleManagementPage /> },
       { path: "profile", element: <DriverProfilePage /> },
     ],
   },

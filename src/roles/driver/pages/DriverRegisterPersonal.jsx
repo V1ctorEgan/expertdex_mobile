@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { AppLogo } from "../../../components/common/AppLogo.jsx";
 import { Input } from "../../../components/common/Input.jsx";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { DRIVER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
-const genderOptions = ["Male", "Female"];
-
+/**
+ * DriverRegisterPersonal — First auth step with fixed header + scrollable form.
+ */
 export function DriverRegisterPersonal() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -15,7 +18,6 @@ export function DriverRegisterPersonal() {
     emergencyNumber: "",
     dateOfBirth: "",
     gender: "",
-    ownsCar: "yes",
   });
 
   const canSubmit =
@@ -23,78 +25,99 @@ export function DriverRegisterPersonal() {
     form.email.trim() &&
     form.phone.trim() &&
     form.emergencyNumber.trim() &&
-    form.dateOfBirth;
+    form.dateOfBirth &&
+    form.gender;
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log("Driver registration personal submit", form);
+    console.log("Driver personal details submitted:", form);
     navigate(DRIVER_ROUTE_PATHS.REGISTER_VEHICLE);
   };
 
   return (
-    <div className="min-h-screen bg-(--color-background) ">
-      <div className="mx-auto max-w-md">
-        <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
-          <div className="space-y-3 text-center">
+    <div className="flex min-h-screen flex-col bg-white">
+      {/* Fixed Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="sticky top-0 z-20 border-b border-(--color-border) bg-white px-4 py-6"
+      >
+        <div className="mx-auto max-w-md space-y-3 text-center">
+          <AppLogo size="sm" showText={false} />
+          <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
-              Step 1 of 3
+              Step 1 of 5
             </p>
-            <h1 className="text-2xl font-bold text-(--color-text-primary)">Driver information</h1>
-            <p className="text-sm leading-6 text-(--color-text-secondary)">
-              Add your personal details to complete the driver profile.
-            </p>
+            <h1 className="mt-2 text-2xl font-bold text-(--color-text-primary)">Your Details</h1>
           </div>
+        </div>
+      </motion.div>
 
-          <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
+      {/* Scrollable Form Content */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="flex-1 overflow-y-auto px-4 py-6"
+      >
+        <div className="mx-auto max-w-md">
+          <form onSubmit={handleSubmit} className="space-y-4 pb-8">
+            <p className="text-xs text-(--color-text-secondary)">
+              Tell us about yourself so we can get you set up as a FINDHAUL driver.
+            </p>
+
             <Input
               label="Full Name"
-              required
               value={form.fullName}
-              onChange={(event) => setForm((prev) => ({ ...prev, fullName: event.target.value }))}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
               placeholder="Adebayo Okafor"
             />
+
             <Input
               label="Email Address"
               type="email"
-              required
               value={form.email}
-              onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="adebayo@findhaul.ng"
             />
+
             <Input
               label="Phone Number"
-              required
               value={form.phone}
-              onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="+234 803 000 0000"
             />
+
             <Input
-              label="Emergency Number"
-              required
+              label="Emergency Contact Number"
               value={form.emergencyNumber}
-              onChange={(event) => setForm((prev) => ({ ...prev, emergencyNumber: event.target.value }))}
+              onChange={(e) => setForm({ ...form, emergencyNumber: e.target.value })}
               placeholder="+234 803 000 0000"
             />
+
             <Input
               label="Date of Birth"
               type="date"
-              required
               value={form.dateOfBirth}
-              onChange={(event) => setForm((prev) => ({ ...prev, dateOfBirth: event.target.value }))}
+              onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
             />
 
-            <div className="space-y-4">
-              <div className="text-sm font-semibold text-(--color-text-primary)">Gender</div>
+            {/* Gender Selection */}
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold text-(--color-text-primary)">
+                Gender
+              </label>
               <div className="grid grid-cols-2 gap-3">
-                {genderOptions.map((gender) => (
+                {["Male", "Female"].map((gender) => (
                   <button
                     key={gender}
                     type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, gender }))}
-                    className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                    onClick={() => setForm({ ...form, gender })}
+                    className={`rounded-2xl border py-3 text-sm font-semibold transition ${
                       form.gender === gender
                         ? "border-(--color-primary) bg-blue-50 text-(--color-primary)"
-                        : "border-(--color-border) bg-white text-(--color-text-secondary) hover:border-(--color-text-secondary)"
+                        : "border-(--color-border) text-(--color-text-secondary) hover:border-(--color-primary)"
                     }`}
                   >
                     {gender}
@@ -102,36 +125,28 @@ export function DriverRegisterPersonal() {
                 ))}
               </div>
             </div>
-
-            <div className="space-y-4">
-              <div className="text-sm font-semibold text-(--color-text-primary)">Do you own a car?</div>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { label: "Yes", value: "yes" },
-                  { label: "No", value: "no" },
-                ].map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, ownsCar: option.value }))}
-                    className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-                      form.ownsCar === option.value
-                        ? "border-(--color-primary) bg-blue-50 text-(--color-primary)"
-                        : "border-(--color-border) bg-white text-(--color-text-secondary) hover:border-(--color-text-secondary)"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <PrimaryButton type="submit" disabled={!canSubmit} className="w-full rounded-3xl">
-              Continue to vehicle details
-            </PrimaryButton>
           </form>
         </div>
-      </div>
+      </motion.div>
+
+      {/* Fixed CTA Button */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.15 }}
+        className="sticky bottom-0 border-t border-(--color-border) bg-white px-4 py-4"
+      >
+        <div className="mx-auto max-w-md">
+          <PrimaryButton
+            type="submit"
+            disabled={!canSubmit}
+            onClick={handleSubmit}
+            className="w-full rounded-3xl"
+          >
+            Next: Vehicle Details
+          </PrimaryButton>
+        </div>
+      </motion.div>
     </div>
   );
 }

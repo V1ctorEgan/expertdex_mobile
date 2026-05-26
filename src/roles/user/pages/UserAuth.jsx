@@ -72,40 +72,33 @@ export function UserAuth() {
     }
   }
 
+  function handleSelectRole(roleName) {
+    if (roleName === "driver") {
+      // Route directly to driver auth flow
+      navigate("/driver/register/personal");
+    } else if (roleName === "company") {
+      // Company portal not yet implemented - stay on this screen for now
+      setSelectedRole(roleName);
+    } else {
+      setSelectedRole(roleName);
+    }
+  }
+
   return (
-    <div className=" w-full bg-[var(--color-background)]">
-      {/* Header */}
-      {/* <div className="border-b border-[var(--color-border)] bg-white">
-        <div className="flex items-center justify-between px-4 py-4 sm:px-5">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--color-text-primary)] transition hover:bg-[var(--color-background)]"
-            aria-label="Go back"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <AppLogo size="sm" showText={false} />
-          <div className="h-10 w-10" aria-hidden />
-        </div>
-      </div> */}
-
+    <div className="w-full bg-[var(--color-background)]">
       {/* Main Content */}
-      <div className="flex w-full flex-col items-center px-4   sm:px-5">
+      <div className="flex w-full flex-col items-center px-4 sm:px-5">
         <div className="w-full max-w-md">
-
-          <AppLogo size='lg'  showText={false} />
-
-
+          <AppLogo size="lg" showText={false} />
 
           {onRoleSelectionScreen ? (
             // Role Selection Screen
             <div className="space-y-6">
               <div className="space-y-2">
-                <h1 className="text-2xl text-center font-black text-[var(--color-text-primary)]">
+                <h1 className="text-center text-2xl font-black text-[var(--color-text-primary)]">
                   Welcome to Findhaul
                 </h1>
-                <p className="text-sm text-center text-[var(--color-text-secondary)]">
+                <p className="text-center text-sm text-[var(--color-text-secondary)]">
                   Choose a niche where you belong. This will help us to generate
                   feed that suit your field
                 </p>
@@ -123,7 +116,7 @@ export function UserAuth() {
                       <button
                         key={key}
                         type="button"
-                        onClick={() => setSelectedRole(key)}
+                        onClick={() => handleSelectRole(key)}
                         className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition ${
                           active
                             ? "border-[var(--color-primary)] bg-blue-50 shadow-md"
@@ -164,23 +157,15 @@ export function UserAuth() {
                   })}
                 </div>
               </div>
-
-              {/* <Button
-                type="button"
-                disabled={!selectedRole}
-                onClick={() => navigate(USER_ROUTE_PATHS.AUTH_ROLE(selectedRole))}
-              >
-                Next
-              </Button> */}
             </div>
           ) : (
             // Authentication Screen
-            <div className="space-y-6 ">
+            <div className="space-y-6">
               <div className="space-y-2">
-                <h1 className="text-2xl text-center font-black text-[var(--color-text-primary)]">
+                <h1 className="text-center text-2xl font-black text-[var(--color-text-primary)]">
                   {tab === "login" ? "Welcome Back" : "Create an Account"}
                 </h1>
-                <p className="text-sm text-center text-[var(--color-text-secondary)]">
+                <p className="text-center text-sm text-[var(--color-text-secondary)]">
                   {tab === "login"
                     ? "Sign in to continue to Findhaul"
                     : "Join thousands of users using Findhaul"}
@@ -191,13 +176,10 @@ export function UserAuth() {
                 <>
                   {/* Tab Switcher */}
                   <div
-                    className="flex  justify-center gap-1 rounded-xl bg-[var(--color-background)] p-1"
+                    className="flex justify-center gap-1 rounded-xl bg-[var(--color-background)] p-1"
                     role="tablist"
                     aria-label="Authentication mode"
                   >
-                    <div className="bg-black/10 rounded-lg">
-
-
                     {["login", "signup"].map((label) => {
                       const active = tab === label;
                       return (
@@ -207,7 +189,7 @@ export function UserAuth() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setTab(label)}
-                          className={`px-4 py-2   text-sm font-semibold rounded-lg transition ${
+                          className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition ${
                             active
                               ? "bg-white text-[var(--color-primary)] shadow-sm"
                               : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
@@ -217,8 +199,6 @@ export function UserAuth() {
                         </button>
                       );
                     })}
-
-                    </div>
                   </div>
 
                   {/* Login Form */}
@@ -251,7 +231,7 @@ export function UserAuth() {
                       <Button type="submit">Login</Button>
                     </form>
                   ) : (
-                    /* Signup Form - ONE PAGE */
+                    /* Signup Form */
                     <form className="space-y-5" onSubmit={submitSignup}>
                       <Input
                         label="Full Name"
@@ -346,15 +326,15 @@ export function UserAuth() {
                     {selectedRole?.toUpperCase()} portal coming soon
                   </p>
                   <p className="text-xs text-[var(--color-text-secondary)]">
-                    For now, please use the User flow to continue.
+                    We're working hard on bringing the {selectedRole} experience to FINDHAUL.
                   </p>
-                  <Button
+                  <button
                     type="button"
-                    variant="primary"
-                    onClick={() => navigate(USER_ROUTE_PATHS.AUTH_ROLE("user"))}
+                    onClick={() => setSelectedRole("")}
+                    className="w-full rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
                   >
-                    Continue as User
-                  </Button>
+                    Go Back
+                  </button>
                 </div>
               )}
             </div>
