@@ -37,6 +37,7 @@ import { DriverRegisterPersonal } from "../../roles/driver/pages/DriverRegisterP
 import { DriverRegisterVehicle } from "../../roles/driver/pages/DriverRegisterVehicle.jsx";
 import { DriverRegisterDocuments } from "../../roles/driver/pages/DriverRegisterDocuments.jsx";
 import { DriverOTPVerification } from "../../roles/driver/pages/DriverOTPVerification.jsx";
+import { DriverAuthUnified } from "../../roles/driver/pages/DriverAuthUnified.jsx";
 import { DriverAuthProcessing } from "../../roles/driver/pages/DriverAuthProcessing.jsx";
 import { DriverAppLayout } from "../../roles/driver/layouts/DriverAppLayout.jsx";
 import { DriverDashboardHome } from "../../roles/driver/pages/DriverDashboardHome.jsx";
@@ -70,6 +71,10 @@ export const router = createBrowserRouter([
   {
     path: USER_ROUTE_PATHS.LOGIN,
     element: <UserAuth />,
+  },
+  {
+    path: "/driver/auth",
+    element: <DriverAuthUnified />,
   },
   {
     path: DRIVER_ROUTE_PATHS.REGISTER_PERSONAL,
