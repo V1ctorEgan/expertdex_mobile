@@ -26,7 +26,7 @@ export const USER_ROUTE_PATHS = {
   PROFILE_SECURITY: "/user/profile/login-security",
   PROFILE_DELETE: "/user/profile/delete-account",
   PROFILE_ACCOUNT_DELETED: "/user/profile/account-deleted",
-  LOGIN: "/login",
+    LOGIN: "/login",
 };
 
 /**

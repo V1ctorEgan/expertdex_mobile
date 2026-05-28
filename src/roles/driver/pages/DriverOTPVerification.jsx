@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { GhostButton } from "../../../components/ui/GhostButton.jsx";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
@@ -84,6 +85,14 @@ export function DriverOTPVerification() {
   return (
     <div className="min-h-screen bg-(--color-background) px-4 py-6">
       <div className="mx-auto max-w-md space-y-6">
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
+        >
+          <ArrowLeft className="h-5 w-5 text-(--color-text-primary)" />
+        </button>
+
         <div className="flex items-center justify-center">
           <AppLogo size="lg" showText={false} />
         </div>
