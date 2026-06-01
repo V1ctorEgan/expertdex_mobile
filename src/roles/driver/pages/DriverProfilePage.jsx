@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { GhostButton } from "../../../components/ui/GhostButton.jsx";
+import { Input } from "../../../components/common/Input.jsx";
 
 /**
  * DriverProfilePage — Account settings, documents, vehicle management, referrals.
  */
 export function DriverProfilePage() {
   const [activeTab, setActiveTab] = useState("account");
-  const [profile] = useState({
+  const [profile, setProfile] = useState({
     name: "Adebayo Okafor",
     email: "adebayo@findhaul.ng",
     phone: "+234 803 000 0000",
@@ -15,6 +16,14 @@ export function DriverProfilePage() {
     trips: 234,
     joinDate: "2024-01-15",
   });
+  const [profileDraft, setProfileDraft] = useState(profile);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleSaveProfile = () => {
+    setProfile(profileDraft);
+    setIsEditing(false);
+    console.log("Profile saved:", profileDraft);
+  };
 
   return (
     <div className="min-h-screen bg-white px-4 py-6">
@@ -84,32 +93,80 @@ export function DriverProfilePage() {
           transition={{ duration: 0.3, delay: 0.1 }}
         >
           {activeTab === "account" && (
-            <div className="space-y-2">
-              {[
-                { label: "Full Name", value: profile.name },
-                { label: "Email", value: profile.email },
-                { label: "Phone", value: profile.phone },
-                { label: "Member Since", value: new Date(profile.joinDate).toLocaleDateString() },
-              ].map((field) => (
-                <div
-                  key={field.label}
-                  className="rounded-2xl border border-(--color-border) bg-white p-4"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
-                    {field.label}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-(--color-text-primary)">
-                    {field.value}
-                  </p>
-                </div>
-              ))}
-              <GhostButton
-                type="button"
-                className="w-full rounded-3xl"
-                onClick={() => console.log("Driver viewed account settings")}
-              >
-                Edit Profile
-              </GhostButton>
+            <div className="space-y-4">
+              {!isEditing ? (
+                <>
+                  {[
+                    { label: "Full Name", value: profile.name },
+                    { label: "Email", value: profile.email },
+                    { label: "Phone", value: profile.phone },
+                    { label: "Member Since", value: new Date(profile.joinDate).toLocaleDateString() },
+                  ].map((field) => (
+                    <div
+                      key={field.label}
+                      className="rounded-2xl border border-(--color-border) bg-white p-4"
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
+                        {field.label}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-(--color-text-primary)">
+                        {field.value}
+                      </p>
+                    </div>
+                  ))}
+                  <GhostButton
+                    type="button"
+                    className="w-full rounded-3xl"
+                    onClick={() => {
+                      setProfileDraft(profile);
+                      setIsEditing(true);
+                    }}
+                  >
+                    Edit Profile
+                  </GhostButton>
+                </>
+              ) : (
+                <form className="space-y-4" onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveProfile();
+                }}>
+                  <Input
+                    label="Full Name"
+                    value={profileDraft.name}
+                    onChange={(e) => setProfileDraft((prev) => ({ ...prev, name: e.target.value }))}
+                    required
+                  />
+                  <Input
+                    label="Email"
+                    type="email"
+                    value={profileDraft.email}
+                    onChange={(e) => setProfileDraft((prev) => ({ ...prev, email: e.target.value }))}
+                    required
+                  />
+                  <Input
+                    label="Phone"
+                    type="tel"
+                    value={profileDraft.phone}
+                    onChange={(e) => setProfileDraft((prev) => ({ ...prev, phone: e.target.value }))}
+                    required
+                  />
+                  <div className="flex gap-3">
+                    <GhostButton
+                      type="button"
+                      className="flex-1 rounded-3xl"
+                      onClick={() => setIsEditing(false)}
+                    >
+                      Cancel
+                    </GhostButton>
+                    <GhostButton
+                      type="submit"
+                      className="flex-1 rounded-3xl bg-[color:var(--color-primary)] text-white"
+                    >
+                      Save
+                    </GhostButton>
+                  </div>
+                </form>
+              )}
             </div>
           )}
 

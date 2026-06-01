@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
 import { Input } from "../../../components/common/Input.jsx";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
@@ -41,9 +42,18 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className=" top-0 z-20  bg-white px-4 py-6"
+        className=" top-0 z-20  bg-white px-4 py-4"
       >
-        <div className="mx-auto max-w-md space-y-3 text-center">
+        <div className="mx-auto max-w-md">
+          <button
+            type="button"
+            onClick={() => navigate("/driver/auth")}
+            className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="mx-auto max-w-md space-y-3 text-center mt-3">
           <AppLogo size="sm" showText={false} />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
@@ -134,9 +144,9 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.15 }}
-        className="   bg-white px-4 py-4"
+        className="bg-white px-4 py-4"
       >
-        <div className="mx-auto max-w-md">
+        <div className="mx-auto max-w-md space-y-4">
           <PrimaryButton
             type="submit"
             disabled={!canSubmit}
@@ -145,6 +155,27 @@ export function DriverRegisterPersonal() {
           >
             Next: Vehicle Details
           </PrimaryButton>
+
+          <div className="rounded-4xl border border-(--color-border) bg-white p-4 text-center text-sm text-(--color-text-secondary)">
+            <p>or continue with</p>
+            <button
+              type="button"
+              className="mt-3 inline-flex items-center justify-center rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
+              onClick={() => console.log("Continue with Google")}
+            >
+              Continue with Google
+            </button>
+            <div className="mt-4">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => navigate("/driver/auth")}
+                className="font-semibold text-(--color-primary) hover:underline"
+              >
+                Login
+              </button>
+            </div>
+          </div>
         </div>
       </motion.div>
     </div>

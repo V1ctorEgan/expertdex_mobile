@@ -1,19 +1,17 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { GoogleMap, Marker } from "@react-google-maps/api";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { GhostButton } from "../../../components/ui/GhostButton.jsx";
 import { Phone, X } from "lucide-react";
 import { watchPosition, clearWatch } from "../../../services/driver/index.js";
+import { buildRoute } from "../../../services/driver/routeService.js";
 
 /**
  * DriverDashboardHome — Main driver operational dashboard.
  * - Full-screen map with geolocation tracking
- * - Location permission modal on first load
- * - Floating navbar (fixed top, z-50)
- * - Bottom sheet overlay for job requests (z-10)
- * - Request detail modal (z-30)
+ * - Draggable bottom sheet for job requests (WhereToOverlay style)
  * - Map always visible behind overlays
- * - Accept/Reject/Call actions with console.log
  */
 export function DriverDashboardHome() {
   const [isOnline, setIsOnline] = useState(false);
@@ -22,10 +20,6 @@ export function DriverDashboardHome() {
   const [watchId, setWatchId] = useState(null);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [locationGranted, setLocationGranted] = useState(false);
-  const [sheetY, setSheetY] = useState(0); // Track sheet Y position (0 = expanded, positive = collapsed)
-  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
-  const [sheetStartY, setSheetStartY] = useState(0);
-  const sheetMaxCollapse = 400; // How far down user can drag before sheet collapses
   const [acceptedJob, setAcceptedJob] = useState(null);
   const [nearbyRequests, setNearbyRequests] = useState([
     {
@@ -40,6 +34,8 @@ export function DriverDashboardHome() {
       parcelType: "Fragile Goods",
       customerName: "Ifeanyi",
       customerPhone: "+234 803 000 0000",
+      pickupCoords: { latitude: 4.7969, longitude: 7.0498 },
+      dropoffCoords: { latitude: 4.8270, longitude: 7.1020 },
     },
     {
       id: 2,
@@ -53,9 +49,27 @@ export function DriverDashboardHome() {
       parcelType: "General Cargo",
       customerName: "Amaka",
       customerPhone: "+234 805 000 0000",
+      pickupCoords: { latitude: 4.8156, longitude: 7.0498 },
+      dropoffCoords: { latitude: 4.8410, longitude: 7.0630 },
     },
   ]);
   const [selectedRequest, setSelectedRequest] = useState(null);
+
+  // Sheet drag state
+  const collapsedH = 38; // only handle visible when collapsed
+  const expandedMaxRef = { current: 500 };
+  const [sheetState, setSheetState] = useState("collapsed");
+  const [sheetHeight, setSheetHeight] = useState(collapsedH);
+  const startHeightRef = { current: collapsedH };
+
+  const defaultCenter = { lat: 4.8156, lng: 7.0498 };
+  const mapOptions = {
+    disableDefaultUI: true,
+    clickableIcons: false,
+    zoomControl: true,
+    streetViewControl: false,
+    mapTypeControl: false,
+  };
 
   // Check if location was previously granted
   useEffect(() => {
@@ -67,7 +81,7 @@ export function DriverDashboardHome() {
     }
   }, []);
 
-  // Initialize geolocation watching (only after permission granted)
+  // Initialize geolocation watching
   useEffect(() => {
     if (!locationGranted) return;
 
@@ -117,73 +131,113 @@ export function DriverDashboardHome() {
     setShowLocationModal(false);
   };
 
-  // Sheet drag handlers
-  const handleSheetPointerMove = (e) => {
-    if (!isDraggingSheet) return;
-    const diff = e.clientY - sheetStartY;
-    if (diff > 0) {
-      setSheetY(Math.min(diff, sheetMaxCollapse));
-    } else {
-      setSheetY(0);
-    }
-  };
-
-  const handleSheetPointerUp = () => {
-    if (!isDraggingSheet) return;
-    setIsDraggingSheet(false);
-    if (sheetY > sheetMaxCollapse / 2) {
-      setSheetY(sheetMaxCollapse);
-    } else {
-      setSheetY(0);
-    }
-  };
-
-  useEffect(() => {
-    if (!isDraggingSheet) return;
-
-    window.addEventListener("pointermove", handleSheetPointerMove);
-    window.addEventListener("pointerup", handleSheetPointerUp);
-    return () => {
-      window.removeEventListener("pointermove", handleSheetPointerMove);
-      window.removeEventListener("pointerup", handleSheetPointerUp);
-    };
-  }, [isDraggingSheet, sheetStartY, sheetY]);
-
   const handleAccept = (request) => {
     console.log("Job accepted", request);
-    if (driverPosition) {
-      console.log("Current position:", driverPosition);
+    const driverCoords = driverPosition || {
+      latitude: parseFloat(localStorage.getItem("driverLat")) || null,
+      longitude: parseFloat(localStorage.getItem("driverLng")) || null,
+    };
+    if (driverCoords && driverCoords.latitude && driverCoords.longitude) {
+      console.log("Current position:", driverCoords);
     }
+
+    if (request.pickupCoords && request.dropoffCoords) {
+      const route = buildRoute(request.pickupCoords, request.dropoffCoords, request.pickup, request.dropoff);
+      console.log("Route built:", route);
+    }
+
     setAcceptedJob(request);
     setNearbyRequests(nearbyRequests.filter((r) => r.id !== request.id));
-    setSelectedRequest(request);
+    setSelectedRequest(null);
+    setSheetState("expanded");
   };
 
   const handleReject = (request) => {
     console.log("Job rejected", request);
     setNearbyRequests(nearbyRequests.filter((r) => r.id !== request.id));
-    setSelectedRequest(null);
+    if (selectedRequest?.id === request.id) {
+      setSelectedRequest(null);
+    }
   };
 
   const handleCall = (phone) => {
     console.log("Call customer", phone);
   };
 
+  // Sheet drag handlers
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const handleToggleExpand = () => {
+    if (sheetState === "collapsed") {
+      setSheetState("expanded");
+      setSheetHeight(expandedMaxRef.current || 500);
+    }
+  };
+
+  const onHandleDragStart = () => {
+    startHeightRef.current = sheetHeight;
+  };
+
+  const onHandleDrag = (_event, info) => {
+    const deltaY = info.offset.y;
+    const next = clamp(startHeightRef.current - deltaY, collapsedH, expandedMaxRef.current || 700);
+    setSheetHeight(next);
+  };
+
+  const onHandleDragEnd = (_event, info) => {
+    const next = clamp(startHeightRef.current - info.offset.y, collapsedH, expandedMaxRef.current || 700);
+    const middle = collapsedH + (expandedMaxRef.current - collapsedH) * 0.45;
+    const nextState = info.velocity.y > 200 || next < middle ? "collapsed" : "expanded";
+    setSheetState(nextState);
+    setSheetHeight(nextState === "collapsed" ? collapsedH : expandedMaxRef.current || 700);
+  };
+
+  const contentVisible = sheetHeight > collapsedH + 20;
+
   return (
     <div className="relative w-full h-screen overflow-hidden bg-slate-100">
       {/* Fullscreen Map Background - Layer 0 */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-200 to-slate-100 flex items-center justify-center">
-        <div className="text-center text-(--color-text-secondary)">
-          <p className="text-sm">Maps Integration Ready</p>
-          <p className="text-xs mt-1">
-            {driverPosition
-              ? `Position: ${driverPosition.latitude.toFixed(4)}, ${driverPosition.longitude.toFixed(4)}`
-              : "Acquiring location..."}
-          </p>
-        </div>
+      <div className="absolute inset-0">
+        <GoogleMap
+          mapContainerStyle={{ width: "100%", height: "100%" }}
+          center={
+            acceptedJob && driverPosition
+              ? { lat: driverPosition.latitude, lng: driverPosition.longitude }
+              : driverPosition
+              ? { lat: driverPosition.latitude, lng: driverPosition.longitude }
+              : defaultCenter
+          }
+          zoom={acceptedJob ? 13 : 12}
+          options={mapOptions}
+        >
+          {driverPosition && !acceptedJob && (
+            <Marker
+              position={{ lat: driverPosition.latitude, lng: driverPosition.longitude }}
+              title="Your Location"
+            />
+          )}
+          {acceptedJob && (
+            <>
+              <Marker
+                position={{
+                  lat: acceptedJob.pickupCoords.latitude,
+                  lng: acceptedJob.pickupCoords.longitude,
+                }}
+                title="Pickup Location"
+              />
+              <Marker
+                position={{
+                  lat: acceptedJob.dropoffCoords.latitude,
+                  lng: acceptedJob.dropoffCoords.longitude,
+                }}
+                title="Dropoff Location"
+              />
+            </>
+          )}
+        </GoogleMap>
       </div>
 
-      {/* Location Permission Modal - Layer 40 (above everything) */}
+      {/* Location Permission Modal */}
       <AnimatePresence>
         {showLocationModal && (
           <motion.div
@@ -199,7 +253,6 @@ export function DriverDashboardHome() {
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
               className="w-full max-w-md rounded-3xl bg-white p-6 shadow-lg space-y-6"
             >
-              {/* Icon */}
               <div className="flex justify-center">
                 <div className="h-16 w-16 rounded-full bg-blue-50 flex items-center justify-center">
                   <svg
@@ -224,7 +277,6 @@ export function DriverDashboardHome() {
                 </div>
               </div>
 
-              {/* Content */}
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-bold text-(--color-text-primary)">
                   Enable Location Access
@@ -234,7 +286,6 @@ export function DriverDashboardHome() {
                 </p>
               </div>
 
-              {/* Buttons */}
               <div className="space-y-3">
                 <PrimaryButton
                   type="button"
@@ -256,7 +307,7 @@ export function DriverDashboardHome() {
         )}
       </AnimatePresence>
 
-      {/* Fixed Top Navbar - Layer 50 */}
+      {/* Fixed Top Navbar */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -265,10 +316,10 @@ export function DriverDashboardHome() {
       >
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-secondary)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-(--color-text-secondary)">
               Today's Earnings
             </p>
-            <h1 className="text-2xl font-bold text-[color:var(--color-primary)]">
+            <h1 className="text-2xl font-bold text-(--color-primary)">
               ₦{earningsToday.toLocaleString()}
             </h1>
           </div>
@@ -281,13 +332,13 @@ export function DriverDashboardHome() {
             }}
             className={`flex items-center gap-2 rounded-full px-4 py-2 font-semibold transition ${
               isOnline
-                ? "bg-[color:var(--color-primary)] text-white shadow-lg"
-                : "border border-[color:var(--color-border)] bg-white text-[color:var(--color-text-secondary)]"
+                ? "bg-(--color-primary) text-white shadow-lg"
+                : "border border-(--color-border) bg-white text-(--color-text-secondary)"
             }`}
           >
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                isOnline ? "bg-white animate-pulse" : "bg-[color:var(--color-border)]"
+                isOnline ? "bg-white animate-pulse" : "bg-(--color-border)"
               }`}
             />
             {isOnline ? "Online" : "Offline"}
@@ -295,100 +346,159 @@ export function DriverDashboardHome() {
         </div>
       </motion.div>
 
-      {/* Job Requests Bottom Sheet - Layer 10 */}
-      {nearbyRequests.length > 0 && !selectedRequest && (
-        <motion.div
-          initial={{ opacity: 0, y: 100 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          className="absolute bottom-0 left-0 right-0 z-10 max-h-[60vh] rounded-t-4xl border border-[color:var(--color-border)] bg-white shadow-lg overflow-hidden"
-          style={{ transform: `translateY(${sheetY}px)` }}
-        >
-          {/* Draggable Handle */}
-          <div
-            className="sheet-handle flex justify-center py-3 border-b border-[color:var(--color-border)] touch-none"
-            onPointerDown={(event) => {
-              setIsDraggingSheet(true);
-              setSheetStartY(event.clientY);
-            }}
-          >
-            <div className="h-1.5 w-12 rounded-full bg-[color:var(--color-border)]" />
-          </div>
-
-          {/* Scrollable Content */}
+      {/* Draggable Bottom Sheet - WhereToOverlay Style */}
+      <AnimatePresence>
+        {(nearbyRequests.length > 0 || acceptedJob) && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-            className="overflow-y-auto px-4 py-4 space-y-3 max-h-[calc(60vh-60px)]"
+            initial={{ height: collapsedH }}
+            animate={{ height: sheetHeight }}
+            exit={{ height: collapsedH }}
+            transition={{ type: "spring", damping: 26, stiffness: 240 }}
+            className="fixed inset-x-0 z-50 mx-auto max-w-md overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
+            style={{ bottom: 0 }}
           >
-            {nearbyRequests.map((request, idx) => (
-              <motion.button
-                key={request.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
-                onClick={() => setSelectedRequest(request)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full rounded-3xl border-2 border-transparent bg-slate-50 p-4 text-left transition hover:border-[color:var(--color-primary)]"
+            <div className="flex h-full flex-col">
+              <motion.div
+                drag="y"
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={0}
+                dragMomentum={false}
+                onTap={handleToggleExpand}
+                onDragStart={onHandleDragStart}
+                onDrag={onHandleDrag}
+                onDragEnd={onHandleDragEnd}
+                className="relative z-10 cursor-grab px-5 pt-4"
               >
-                {/* Pulsing indicator for new requests */}
-                <div className="absolute top-4 right-4 h-3 w-3 rounded-full bg-[color:var(--color-primary)] animate-pulse" />
-
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
-                        {request.vehicleType} • TAP TO ACCEPT
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-[color:var(--color-text-primary)]">
-                        {request.pickup} → {request.dropoff}
-                      </p>
-                      <p className="text-xs text-[color:var(--color-text-secondary)] mt-2">
-                        Customer: {request.customerName}
-                      </p>
-                    </div>
-                    <p className="text-lg font-bold text-[color:var(--color-primary)]">₦{request.amount.toLocaleString()}</p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-blue-50 p-2">
-                      <p className="text-[color:var(--color-text-secondary)]">Distance</p>
-                      <p className="font-bold text-[color:var(--color-primary)]">{request.distance} km</p>
-                    </div>
-                    <div className="rounded-lg bg-blue-50 p-2">
-                      <p className="text-[color:var(--color-text-secondary)]">Pickup ETA</p>
-                      <p className="font-bold text-[color:var(--color-primary)]">{request.pickupETA}</p>
-                    </div>
-                  </div>
+                <div className="mb-3 flex items-center justify-center">
+                  <div className="h-1.5 w-14 rounded-full bg-slate-300" />
                 </div>
-              </motion.button>
-            ))}
+              </motion.div>
+
+              <div className="flex-1 min-h-0 overflow-hidden transition-all duration-200">
+                <div
+                  className={`h-full ${
+                    contentVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+                  } transition-opacity duration-200 overflow-y-auto`}
+                >
+                  {!acceptedJob && nearbyRequests.length === 0 ? (
+                    <div className="px-5 pb-6 flex items-center justify-center h-full">
+                      <div className="text-center">
+                        <p className="text-lg font-semibold text-(--color-text-primary)">No active jobs</p>
+                        <p className="text-sm text-(--color-text-secondary) mt-1">Check back soon for new deliveries</p>
+                      </div>
+                    </div>
+                  ) : acceptedJob ? (
+                    <div className="px-5 pb-6 space-y-4">
+                      <div>
+                        <p className="text-sm font-semibold uppercase tracking-[0.32em] text-(--color-text-secondary)">
+                          Active Job
+                        </p>
+                        <h2 className="text-2xl font-bold text-(--color-text-primary) mt-2">
+                          {acceptedJob.pickup} → {acceptedJob.dropoff}
+                        </h2>
+                      </div>
+
+                      <div className="rounded-3xl border border-(--color-border) bg-slate-50 p-4">
+                        <p className="text-sm font-semibold text-(--color-text-primary)">
+                          Customer: {acceptedJob.customerName}
+                        </p>
+                        <p className="text-xs text-(--color-text-secondary) mt-1">{acceptedJob.customerPhone}</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-2xl border border-(--color-border) bg-white p-3">
+                          <p className="text-xs text-(--color-text-secondary)">Distance</p>
+                          <p className="text-lg font-bold text-(--color-primary) mt-1">{acceptedJob.distance} km</p>
+                        </div>
+                        <div className="rounded-2xl border border-(--color-border) bg-white p-3">
+                          <p className="text-xs text-(--color-text-secondary)">ETA</p>
+                          <p className="text-lg font-bold text-(--color-primary) mt-1">{acceptedJob.pickupETA}</p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-(--color-border) bg-gradient-to-br from-blue-50 to-white p-4">
+                        <p className="text-xs uppercase tracking-[0.12em] text-(--color-text-secondary)">Fare</p>
+                        <p className="text-2xl font-bold text-(--color-primary) mt-2">
+                          ₦{acceptedJob.amount.toLocaleString()}
+                        </p>
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
+                        <GhostButton
+                          className="flex-1 rounded-3xl"
+                          onClick={() => handleCall(acceptedJob.customerPhone)}
+                        >
+                          Call
+                        </GhostButton>
+                        <PrimaryButton
+                          className="flex-1 rounded-3xl"
+                          onClick={() => {
+                            console.log("Complete trip", acceptedJob);
+                            setAcceptedJob(null);
+                            setSheetState("collapsed");
+                          }}
+                        >
+                          Complete
+                        </PrimaryButton>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="px-5 pb-6 space-y-3">
+                      <div>
+                        <p className="text-sm font-semibold uppercase tracking-[0.32em] text-(--color-text-secondary)">
+                          Available Jobs
+                        </p>
+                        <h2 className="text-2xl font-bold text-(--color-text-primary) mt-2">
+                          {nearbyRequests.length} request{nearbyRequests.length !== 1 ? "s" : ""}
+                        </h2>
+                      </div>
+
+                      {nearbyRequests.map((request) => (
+                        <motion.button
+                          key={request.id}
+                          type="button"
+                          onClick={() => setSelectedRequest(request)}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full text-left rounded-3xl border-2 border-(--color-border) bg-white p-4 transition"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <p className="text-xs font-bold uppercase text-(--color-primary)">
+                                  {request.vehicleType} • TAP FOR DETAILS
+                                </p>
+                                <p className="text-sm font-semibold text-(--color-text-primary) mt-1">
+                                  {request.pickup} → {request.dropoff}
+                                </p>
+                              </div>
+                              <p className="text-lg font-bold text-(--color-primary)">
+                                ₦{request.amount.toLocaleString()}
+                              </p>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-(--color-text-secondary)">
+                              <span>{request.distance} km • {request.pickupETA}</span>
+                              <span className="font-semibold text-green-600">● Available</span>
+                            </div>
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </motion.div>
-        </motion.div>
-      )}
+        )}
+      </AnimatePresence>
 
-      {/* "No Jobs" Message - Layer 10 */}
-      {nearbyRequests.length === 0 && !selectedRequest && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          className="absolute bottom-0 left-0 right-0 z-10 rounded-t-4xl border border-[color:var(--color-border)] bg-white p-6 shadow-lg text-center"
-        >
-          <p className="text-lg font-semibold text-[color:var(--color-text-primary)]">No active jobs</p>
-          <p className="text-sm text-[color:var(--color-text-secondary)] mt-1">Check back soon for new deliveries</p>
-        </motion.div>
-      )}
-
-      {/* Request Detail Bottom Sheet - Layer 30 */}
+      {/* Request Detail Modal */}
       {selectedRequest && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-30 bg-black/50 flex items-end"
+          className="fixed inset-0 z-40 bg-black/50 flex items-end"
           onClick={() => setSelectedRequest(null)}
         >
           <motion.div
@@ -397,81 +507,86 @@ export function DriverDashboardHome() {
             exit={{ y: 400 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-4xl border border-[color:var(--color-border)] bg-white p-6 max-h-[85vh] overflow-y-auto"
+            className="w-full rounded-t-4xl border border-(--color-border) bg-white p-6 max-h-[85vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-[color:var(--color-text-primary)]">
+              <h2 className="text-xl font-bold text-(--color-text-primary)">
                 {selectedRequest.vehicleType} Requested
               </h2>
               <button
                 onClick={() => setSelectedRequest(null)}
-                className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-[color:var(--color-background)]"
+                className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="space-y-4 max-w-md mx-auto">
-              {/* Route Summary */}
-              <div className="rounded-2xl border border-[color:var(--color-border)] bg-slate-50 p-4 space-y-3">
+              <div className="rounded-2xl border border-(--color-border) bg-slate-50 p-4 space-y-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-secondary)]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
                     Pickup Location
                   </p>
-                  <p className="text-sm font-semibold text-[color:var(--color-text-primary)] mt-1">
+                  <p className="text-sm font-semibold text-(--color-text-primary) mt-1">
                     {selectedRequest.pickup}
                   </p>
                 </div>
-                <div className="border-l-2 border-dashed border-[color:var(--color-border)] pl-3 ml-0">
-                  <p className="text-xs text-[color:var(--color-text-secondary)]">ETA: {selectedRequest.pickupETA}</p>
+                <div className="border-l-2 border-dashed border-(--color-border) pl-3 ml-0">
+                  <p className="text-xs text-(--color-text-secondary)">ETA: {selectedRequest.pickupETA}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-secondary)]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
                     Dropoff Location
                   </p>
-                  <p className="text-sm font-semibold text-[color:var(--color-text-primary)] mt-1">
+                  <p className="text-sm font-semibold text-(--color-text-primary) mt-1">
                     {selectedRequest.dropoff}
                   </p>
                 </div>
               </div>
 
-              {/* Details Grid */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-[color:var(--color-border)] bg-white p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-secondary)]">
+                <div className="rounded-2xl border border-(--color-border) bg-white p-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
                     Distance
                   </p>
-                  <p className="text-xl font-bold text-[color:var(--color-primary)] mt-1">{selectedRequest.distance} km</p>
+                  <p className="text-xl font-bold text-(--color-primary) mt-1">{selectedRequest.distance} km</p>
                 </div>
-                <div className="rounded-2xl border border-[color:var(--color-border)] bg-white p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-secondary)]">
+                <div className="rounded-2xl border border-(--color-border) bg-white p-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
                     Duration
                   </p>
-                  <p className="text-xl font-bold text-[color:var(--color-primary)] mt-1">{selectedRequest.tripDuration}</p>
+                  <p className="text-xl font-bold text-(--color-primary) mt-1">{selectedRequest.tripDuration}</p>
                 </div>
               </div>
 
-              {/* Fare */}
-              <div className="rounded-2xl border border-[color:var(--color-border)] bg-gradient-to-br from-blue-50 to-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-secondary)]">
+              <div className="rounded-2xl border border-(--color-border) bg-gradient-to-br from-blue-50 to-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-(--color-text-secondary)">
                   Trip Fare
                 </p>
-                <p className="text-3xl font-bold text-[color:var(--color-primary)] mt-2">
+                <p className="text-3xl font-bold text-(--color-primary) mt-2">
                   ₦{selectedRequest.amount.toLocaleString()}
                 </p>
               </div>
 
-              {/* Parcel Info */}
-              <div className="rounded-2xl border border-[color:var(--color-border)] bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-text-secondary)] mb-2">
+              <div className="rounded-2xl border border-(--color-border) bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary) mb-2">
                   Parcel Type
                 </p>
-                <p className="text-sm font-semibold text-[color:var(--color-text-primary)]">
+                <p className="text-sm font-semibold text-(--color-text-primary)">
                   {selectedRequest.parcelType}
                 </p>
               </div>
 
-              {/* Actions */}
+              <div className="rounded-2xl border border-(--color-border) bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary) mb-2">
+                  Customer
+                </p>
+                <p className="text-sm font-semibold text-(--color-text-primary)">
+                  {selectedRequest.customerName}
+                </p>
+                <p className="text-xs text-(--color-text-secondary) mt-1">{selectedRequest.customerPhone}</p>
+              </div>
+
               <div className="flex gap-3 pt-2">
                 <GhostButton
                   type="button"
@@ -481,36 +596,23 @@ export function DriverDashboardHome() {
                   <Phone className="h-4 w-4" />
                   Call Customer
                 </GhostButton>
-                {acceptedJob && acceptedJob.id === selectedRequest.id ? (
-                  <PrimaryButton
-                    type="button"
-                    className="flex-1 rounded-3xl"
-                    onClick={() => {
-                      console.log("Cancel trip", selectedRequest);
-                      setAcceptedJob(null);
-                      setSelectedRequest(null);
-                    }}
-                  >
-                    Cancel Trip
-                  </PrimaryButton>
-                ) : (
-                  <>
-                    <GhostButton
-                      type="button"
-                      className="flex-1 rounded-3xl"
-                      onClick={() => handleReject(selectedRequest)}
-                    >
-                      Reject
-                    </GhostButton>
-                    <PrimaryButton
-                      type="button"
-                      className="flex-1 rounded-3xl"
-                      onClick={() => handleAccept(selectedRequest)}
-                    >
-                      Accept
-                    </PrimaryButton>
-                  </>
-                )}
+                <GhostButton
+                  type="button"
+                  className="flex-1 rounded-3xl"
+                  onClick={() => handleReject(selectedRequest)}
+                >
+                  Reject
+                </GhostButton>
+                <PrimaryButton
+                  type="button"
+                  className="flex-1 rounded-3xl"
+                  onClick={() => {
+                    handleAccept(selectedRequest);
+                    setSelectedRequest(null);
+                  }}
+                >
+                  Accept
+                </PrimaryButton>
               </div>
             </div>
           </motion.div>

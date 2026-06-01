@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { Input } from "../../../components/common/Input.jsx";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { DriverUploadField } from "../auth/components/DriverUploadField.jsx";
@@ -55,6 +56,13 @@ export function DriverRegisterVehicle() {
   return (
     <div className="min-h-screen bg-(--color-background) px-4 py-6">
       <div className="mx-auto max-w-md">
+        <button
+          type="button"
+          onClick={() => navigate(DRIVER_ROUTE_PATHS.REGISTER_PERSONAL)}
+          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background) mb-4"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
         <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
           <div className="space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
@@ -145,6 +153,27 @@ export function DriverRegisterVehicle() {
             <PrimaryButton type="submit" disabled={!canSubmit} className="w-full rounded-3xl">
               Continue to documents
             </PrimaryButton>
+
+            <div className="mt-6 rounded-4xl border border-(--color-border) bg-white p-4 text-center text-sm text-(--color-text-secondary)">
+              <p>or continue with</p>
+              <button
+                type="button"
+                className="mt-3 inline-flex items-center justify-center rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
+                onClick={() => console.log("Continue with Google")}
+              >
+                Continue with Google
+              </button>
+              <div className="mt-4">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate("/driver/auth")}
+                  className="font-semibold text-(--color-primary) hover:underline"
+                >
+                  Login
+                </button>
+              </div>
+            </div>
           </form>
         </div>
       </div>

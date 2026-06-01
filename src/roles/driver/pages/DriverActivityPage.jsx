@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 /**
  * DriverActivityPage — Trip history and active trips management.
  */
 export function DriverActivityPage() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("active");
   const [trips] = useState([
     {
@@ -27,6 +29,10 @@ export function DriverActivityPage() {
     },
   ]);
 
+  const filteredTrips = trips.filter((trip) =>
+    activeTab === "active" ? trip.status !== "completed" : trip.status === "completed"
+  );
+
   return (
     <div className="min-h-screen bg-white px-4 py-6">
       <div className="mx-auto max-w-md space-y-4">
@@ -38,6 +44,36 @@ export function DriverActivityPage() {
           <h1 className="text-2xl font-bold text-(--color-text-primary)">Activity</h1>
           <p className="text-sm text-(--color-text-secondary)">Manage your trips and deliveries</p>
         </motion.div>
+
+        {/* Summary Quick Links */}
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("active");
+              navigate("/driver/activity/active");
+            }}
+            className="rounded-3xl bg-blue-50 p-4 text-left"
+          >
+            <p className="text-xs uppercase tracking-[0.12em] text-(--color-text-secondary)">Active trips</p>
+            <p className="mt-2 text-2xl font-bold text-(--color-primary)">
+              {trips.filter((trip) => trip.status !== "completed").length}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("completed");
+              navigate("/driver/activity/completed");
+            }}
+            className="rounded-3xl bg-slate-50 p-4 text-left"
+          >
+            <p className="text-xs uppercase tracking-[0.12em] text-(--color-text-secondary)">Completed trips</p>
+            <p className="mt-2 text-2xl font-bold text-(--color-primary)">
+              {trips.filter((trip) => trip.status === "completed").length}
+            </p>
+          </button>
+        </div>
 
         {/* Tab Selection */}
         <div className="flex gap-2 rounded-2xl bg-slate-100 p-1">
@@ -63,16 +99,18 @@ export function DriverActivityPage() {
           transition={{ duration: 0.3, delay: 0.1 }}
           className="space-y-2"
         >
-          {trips.length === 0 ? (
+          {filteredTrips.length === 0 ? (
             <p className="text-sm text-(--color-text-secondary) text-center py-8">
               No {activeTab} trips
             </p>
           ) : (
-            trips.map((trip) => (
-              <motion.div
+            filteredTrips.map((trip) => (
+              <motion.button
                 key={trip.id}
+                type="button"
                 whileHover={{ scale: 1.02 }}
-                className="rounded-2xl border border-(--color-border) bg-white p-4"
+                onClick={() => navigate(`/driver/activity/${trip.id}`)}
+                className="w-full rounded-2xl border border-(--color-border) bg-white p-4 text-left"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -92,7 +130,7 @@ export function DriverActivityPage() {
                     </p>
                   </div>
                 </div>
-              </motion.div>
+              </motion.button>
             ))
           )}
         </motion.div>
