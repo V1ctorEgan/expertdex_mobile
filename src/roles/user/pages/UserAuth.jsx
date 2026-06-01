@@ -75,7 +75,8 @@ export function UserAuth() {
   function handleSelectRole(roleName) {
     if (roleName === "driver") {
       // Route directly to driver auth flow
-      navigate("/driver/register/personal");
+      navigate("/driver/auth");
+      // navigate("/driver/register/personal");
     } else if (roleName === "company") {
       // Company portal not yet implemented - stay on this screen for now
       setSelectedRole(roleName);

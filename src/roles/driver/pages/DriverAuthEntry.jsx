@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
 import { Input } from "../../../components/common/Input.jsx";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
-import { GhostButton } from "../../../components/ui/GhostButton.jsx";
-import { DRIVER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
+import { DRIVER_ROUTE_PATHS, USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
 export function DriverAuthEntry() {
   const navigate = useNavigate();
@@ -38,8 +38,18 @@ export function DriverAuthEntry() {
         className="bg-white px-4 py-6 border-b border-(--color-border)"
       >
         <div className="mx-auto max-w-md space-y-4">
-          <div className="flex items-center justify-center">
-            <AppLogo size="lg" showText={false} />
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => navigate(USER_ROUTE_PATHS.LOGIN)}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-(--color-border) text-(--color-text-primary) transition hover:bg-(--color-background)"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <div className="flex-1 flex items-center justify-center">
+              <AppLogo size="lg" showText={false} />
+            </div>
+            <div className="w-10" />
           </div>
           <div className="text-center space-y-1">
             <h1 className="text-2xl font-bold text-(--color-text-primary)">Findhaul Driver</h1>

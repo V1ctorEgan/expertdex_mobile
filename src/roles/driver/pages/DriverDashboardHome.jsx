@@ -355,7 +355,7 @@ export function DriverDashboardHome() {
             exit={{ height: collapsedH }}
             transition={{ type: "spring", damping: 26, stiffness: 240 }}
             className="fixed inset-x-0 z-50 mx-auto max-w-md overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
-            style={{ bottom: 0 }}
+            style={{ bottom:70 }}
           >
             <div className="flex h-full flex-col">
               <motion.div
@@ -498,7 +498,7 @@ export function DriverDashboardHome() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-40 bg-black/50 flex items-end"
+          className="fixed inset-0 z-60 bg-black/50 flex items-end"
           onClick={() => setSelectedRequest(null)}
         >
           <motion.div
