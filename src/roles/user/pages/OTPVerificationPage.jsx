@@ -83,9 +83,9 @@ export function OTPVerificationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white px-5 py-6">
+    <div className="min-h-screen bg-white">
       <div className="mx-auto w-full max-w-md">
-        <div className="border border-slate-200 bg-white px-6 py-8 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]" style={{ borderRadius: "32px" }}>
+        <div className=" bg-white px-6 py-8 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]" >
           <div className="mb-6 flex items-center justify-center">
             <AppLogo size="lg" showText={false} />
           </div>
@@ -98,7 +98,7 @@ export function OTPVerificationPage() {
           </div>
 
           <div className="mt-8 space-y-5">
-            <div className="border border-slate-200 bg-slate-50 p-5 shadow-sm" style={{ borderRadius: "28px" }}>
+            <div className="  p-5 shadow-sm  " style={{ borderRadius: "28px" }}>
               <div className="flex justify-between gap-3">
                 {digits.map((digit, index) => (
                   <input

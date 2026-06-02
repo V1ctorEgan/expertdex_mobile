@@ -9,7 +9,7 @@ export function OTPVerificationSuccessPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen  px-4 py-8">
+    <div className="min-h-screen  py-8">
       <section className="mx-auto w-full max-w-sm rounded-[28px]   ">
         <div className="mb-8 flex justify-center items-center ">
       

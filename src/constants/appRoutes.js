@@ -55,3 +55,14 @@ export const DRIVER_ROUTE_PATHS = {
  * Reserved for upcoming company experience (routes not wired yet).
  */
 export const COMPANY_ROUTE_PREFIX = "/company";
+
+export const COMPANY_ROUTE_PATHS = {
+  AUTH: "/company/auth",
+  REGISTER: "/company/register",
+  OTP: "/company/otp",
+  DASHBOARD: "/company/dashboard",
+  FLEET: "/company/fleet",
+  REQUESTS: "/company/requests",
+  DRIVERS: "/company/drivers",
+  PROFILE: "/company/profile",
+};

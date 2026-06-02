@@ -199,7 +199,7 @@ export function DashboardHome() {
     <MainDashboardLayout>
       <div className="flex h-screen w-full flex-col bg-white">
         {/* Fixed Header Navbar - Top */}
-        <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shadow-sm">
+        {/* <div className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shadow-sm">
           <AppLogo 
             size="sm" 
             showText={false} 
@@ -208,10 +208,10 @@ export function DashboardHome() {
           <Bell
             className="h-6 w-6 p-1 rounded-lg bg-slate-100 border border-slate-200 hover:bg-slate-200 cursor-pointer" 
           />
-        </div>
+        </div> */}
 
         {/* Fullscreen Map Container */}
-        <div className="flex-1 mt-14 w-full overflow-hidden relative">
+        <div className="relative h-full w-full overflow-hidden">
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: "100%" }}
             center={coords ?? defaultCenter}
@@ -252,7 +252,7 @@ export function DashboardHome() {
         </div>
 
         {/* Location & WhereTo Overlays */}
-        <LocationAccessOverlay
+        {/* <LocationAccessOverlay
           isOpen={showLocationOverlay}
           onClose={() => {
             setShowLocationOverlay(false);
@@ -261,9 +261,9 @@ export function DashboardHome() {
           onAllow={handleLocationAllow}
           isLoading={isGettingLocation}
           error={locationError}
-        />
+        /> */}
 
-        <WhereToOverlay
+        {/* <WhereToOverlay
           isOpen={showWhereToOverlay}
           onClose={() => setShowWhereToOverlay(false)}
           onRequestTransport={handleRequestTransport}
@@ -273,7 +273,7 @@ export function DashboardHome() {
           onDropoffChange={setDropoff}
           onPickupPlaceSelected={handlePickupPlaceSelected}
           onDropoffPlaceSelected={handleDropoffPlaceSelected}
-        />
+        /> */}
       </div>
     </MainDashboardLayout>
   );

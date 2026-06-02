@@ -42,6 +42,15 @@ import { DriverAuthProcessing } from "../../roles/driver/pages/DriverAuthProcess
 import { DriverAppLayout } from "../../roles/driver/layouts/DriverAppLayout.jsx";
 import { DriverDashboardHome } from "../../roles/driver/pages/DriverDashboardHome.jsx";
 import { DriverActivityPage } from "../../roles/driver/pages/DriverActivityPage.jsx";
+import { CompanyAuthEntry } from "../../roles/company/pages/CompanyAuthEntry.jsx";
+import { CompanyRegisterEnterprise } from "../../roles/company/pages/CompanyRegisterEnterprise.jsx";
+import { CompanyOTPVerification } from "../../roles/company/pages/CompanyOTPVerification.jsx";
+import { CompanyAppLayout } from "../../roles/company/layouts/CompanyAppLayout.jsx";
+import { CompanyDashboardHome } from "../../roles/company/pages/CompanyDashboardHome.jsx";
+import { CompanyFleet } from "../../roles/company/pages/CompanyFleet.jsx";
+import { CompanyRequests } from "../../roles/company/pages/CompanyRequests.jsx";
+import { CompanyDrivers } from "../../roles/company/pages/CompanyDrivers.jsx";
+import { CompanyProfile } from "../../roles/company/pages/CompanyProfile.jsx";
 import { DriverActivityActivePage } from "../../roles/driver/pages/DriverActivityActivePage.jsx";
 import { DriverActivityCompletedPage } from "../../roles/driver/pages/DriverActivityCompletedPage.jsx";
 import { DriverDeliveryDetailsPage } from "../../roles/driver/pages/DriverDeliveryDetailsPage.jsx";
@@ -49,7 +58,7 @@ import { DriverEarningsPage } from "../../roles/driver/pages/DriverEarningsPage.
 import { DriverWalletPage } from "../../roles/driver/pages/DriverWalletPage.jsx";
 import { DriverVehicleManagementPage } from "../../roles/driver/pages/DriverVehicleManagementPage.jsx";
 import { DriverProfilePage } from "../../roles/driver/pages/DriverProfilePage.jsx";
-import { DRIVER_ROUTE_PATHS } from "../../constants/appRoutes.js";
+import { DRIVER_ROUTE_PATHS, COMPANY_ROUTE_PATHS } from "../../constants/appRoutes.js";
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
@@ -75,6 +84,30 @@ export const router = createBrowserRouter([
   {
     path: "/driver/auth",
     element: <DriverAuthEntry />,
+  },
+  {
+    path: COMPANY_ROUTE_PATHS.AUTH,
+    element: <CompanyAuthEntry />,
+  },
+  {
+    path: COMPANY_ROUTE_PATHS.REGISTER,
+    element: <CompanyRegisterEnterprise />,
+  },
+  {
+    path: COMPANY_ROUTE_PATHS.OTP,
+    element: <CompanyOTPVerification />,
+  },
+  {
+    path: "/company",
+    element: <CompanyAppLayout />,
+    children: [
+      { index: true, element: <CompanyDashboardHome /> },
+      { path: "dashboard", element: <CompanyDashboardHome /> },
+      { path: "fleet", element: <CompanyFleet /> },
+      { path: "requests", element: <CompanyRequests /> },
+      { path: "drivers", element: <CompanyDrivers /> },
+      { path: "profile", element: <CompanyProfile /> },
+    ],
   },
   {
     path: DRIVER_ROUTE_PATHS.REGISTER_PERSONAL,

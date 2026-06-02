@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Building2, Truck, UserRound, ChevronLeft } from "lucide-react";
-import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
+import { COMPANY_ROUTE_PATHS, USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
 import { Button } from "../../../components/common/Button.jsx";
 import { Input } from "../../../components/common/Input.jsx";
@@ -76,10 +76,8 @@ export function UserAuth() {
     if (roleName === "driver") {
       // Route directly to driver auth flow
       navigate("/driver/auth");
-      // navigate("/driver/register/personal");
     } else if (roleName === "company") {
-      // Company portal not yet implemented - stay on this screen for now
-      setSelectedRole(roleName);
+      navigate(COMPANY_ROUTE_PATHS.AUTH);
     } else {
       setSelectedRole(roleName);
     }
