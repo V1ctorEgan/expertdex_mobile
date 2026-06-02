@@ -34,7 +34,7 @@ export function WhereToOverlay({
   // Half of available screen height by default
   const getHalfHeight = () => {
     const available = window.innerHeight - NAV_HEIGHT - 40;
-    return Math.round(available * 0.60); // ~52% so inputs are comfortably visible
+    return Math.round(available * 0.65); // ~52% so inputs are comfortably visible
   };
 
   const getMaxHeight = () => Math.max(window.innerHeight - NAV_HEIGHT - 40, 520);

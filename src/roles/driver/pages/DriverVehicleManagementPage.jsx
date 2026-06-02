@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { Input } from "../../../components/common/Input.jsx";
+import { getVehicleImageByType } from "../../../constants/vehicleData.js";
 
 /**
  * DriverVehicleManagementPage — Manage vehicle details.
@@ -56,8 +57,12 @@ export function DriverVehicleManagementPage() {
             className="space-y-3"
           >
             {/* Vehicle Image Placeholder */}
-            <div className="rounded-2xl border border-(--color-border) bg-slate-100 h-48 flex items-center justify-center">
-              <p className="text-sm text-(--color-text-secondary)">Vehicle Image</p>
+            <div className="rounded-2xl border border-(--color-border) bg-slate-100 h-48 flex items-center justify-center overflow-hidden">
+              <img 
+                src={getVehicleImageByType(vehicle.category)} 
+                alt={vehicle.category} 
+                className="w-full h-full object-cover" 
+              />
             </div>
 
             {/* Vehicle Details */}

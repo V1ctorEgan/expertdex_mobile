@@ -1,18 +1,12 @@
-import { ChevronLeft, Truck, Car, Package, Wrench, Box, Loader } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { VehicleCategoryCard } from "./VehicleCategoryCard.jsx";
+import { VEHICLE_CATEGORIES } from "../../../constants/vehicleData.js";
 
-const categories = [
-  { name: "Vans", icon: Car, subtitle: "Small parcels & business delivery" },
-  { name: "Pickup Truck", icon: Truck, subtitle: "Medium goods & furniture" },
-  { name: "Dyna Truck", icon: Package, subtitle: "Heavy loads & construction" },
-  { name: "Flatbed Truck", icon: Wrench, subtitle: "Oversized cargo & equipment" },
-  { name: "Box Truck", icon: Box, subtitle: "Secure enclosed transport" },
-  {
-    name: "Safe-loader Truck",
-    icon: Loader,
-    subtitle: "Specialized loading equipment",
-  },
-];
+const categories = VEHICLE_CATEGORIES.map((v) => ({
+  name: v.label,
+  image: v.image,
+  subtitle: v.desc,
+}));
 
 export function VehicleSelectionSection({ onBack, onSelectVehicle }) {
   return (
@@ -35,7 +29,7 @@ export function VehicleSelectionSection({ onBack, onSelectVehicle }) {
         {categories.map((category) => (
           <VehicleCategoryCard
             key={category.name}
-            icon={category.icon}
+            image={category.image}
             name={category.name}
             subtitle={category.subtitle}
             onClick={() => onSelectVehicle(category.name)}
