@@ -25,6 +25,7 @@ import { useEffect, useState } from "react";
 export function LocationAccessOverlay({ isOpen, onClose, onLocationResolved }) {
   const [status,   setStatus]   = useState("idle"); // "idle" | "loading" | "error"
   const [errorMsg, setErrorMsg] = useState("");
+  
 
   useEffect(() => {
     if (isOpen) { setStatus("idle"); setErrorMsg(""); }
@@ -65,11 +66,13 @@ export function LocationAccessOverlay({ isOpen, onClose, onLocationResolved }) {
     setErrorMsg("");
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+     async (position) => {
         const coords = {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
         };
+
+
 
         // ✅ Always log the raw numbers
         console.log("📍 GPS coords:", { lat: coords.lat, lng: coords.lng });
