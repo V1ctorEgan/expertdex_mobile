@@ -26,7 +26,7 @@ export function SplashPage() {
 
                      <div style={{ width: '300px', height: '300px' }}>
       <DotLottieReact 
-        src="/lottie/loadingtruck.json" 
+        src="/lottie/splashloading.json" 
         loop 
         autoplay 
       />
