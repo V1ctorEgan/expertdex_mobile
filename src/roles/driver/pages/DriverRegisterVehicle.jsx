@@ -95,6 +95,7 @@ export function DriverRegisterVehicle() {
                         : "border-(--color-border) bg-white text-(--color-text-secondary) hover:border-(--color-text-secondary)"
                     }`}
                   >
+                    {/* let the image be on the left side of the text and the text should be aligned to the left as well, you can achieve this by using flexbox. wrap the image and text in a div with display: flex, then set the image to have a fixed width and height, and add some margin to the right of the image to create space between the image and text. this way, the image will be on the left side of the button, and the text will be aligned to the left, creating a visually appealing layout for each vehicle category option. */}
                     {category.label}
                   </button>
                 ))}

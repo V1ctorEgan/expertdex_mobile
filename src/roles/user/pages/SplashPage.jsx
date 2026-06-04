@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 export function SplashPage() {
   const navigate = useNavigate();
@@ -9,7 +10,7 @@ export function SplashPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       navigate(USER_ROUTE_PATHS.AUTH);
-    }, 2000);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
   }, [navigate]);
@@ -19,8 +20,17 @@ export function SplashPage() {
       <div className="flex flex-col items-center justify-center space-y-8">
         <div className="animate-findhaul-logo">
           <AppLogo size="lg" showText={false} />
+ 
         </div>
         <div className="space-y-3 text-center">
+
+                     <div style={{ width: '300px', height: '300px' }}>
+      <DotLottieReact 
+        src="/lottie/splash.json" 
+        loop 
+        autoplay 
+      />
+    </div>
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--color-text-secondary)]">
             FINDHAUL
           </p>
