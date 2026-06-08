@@ -58,13 +58,13 @@ export function Delivery() {
   return (
     <PageScaffold title="Deliveries">
       <div className="space-y-4 pb-24">
-        <button
+        {/* <button
           type="button"
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#002A98]"
         >
           ‹ Back
-        </button>
+        </button> */}
 
         <div className="flex gap-3">
           <button

@@ -166,7 +166,11 @@ export const router = createBrowserRouter([
       { path: "otp-verification", element: <OTPVerificationPage /> },
       { path: "otp-success", element: <OTPVerificationSuccessPage /> },
       { path: "dashboard", element: <DashboardHome /> },
-      { path: "vehicle-selection", element: <VehicleSelectionPage /> },
+      { path: "vehicle-selection", element: <VehicleSelection /> },
+
+      // i should check out and delete the vehicle selection page and component if not needed anymore, since we have a new one now
+      { path: "vehicle", element: <VehicleSelectionPage/> },
+     
       { path: "request-truck", element: <RequestTruckPage /> },
       { path: "requests/:requestId", element: <RequestDetailsPage /> },
       { path: "tracking/:shipmentId", element: <TrackingPage /> },

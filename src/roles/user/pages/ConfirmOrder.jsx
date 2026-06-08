@@ -31,7 +31,7 @@ export function ConfirmOrder() {
   return (
     <PageScaffold>
       <div className="">
-        <button onClick={() => navigate(-1)} className="mb-4 text-slate-600">Back</button>
+        <button onClick={() => navigate(-1)} className="mb-4 text-[#002A98]">‹ Back</button>
         <h1 className="text-2xl font-bold mb-4">Confirm Order</h1>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

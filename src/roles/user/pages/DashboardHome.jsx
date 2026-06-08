@@ -4,11 +4,10 @@ import { MainDashboardLayout } from "../../../dashboard/layouts/MainDashboardLay
 import { LocationAccessOverlay } from "../components/home/LocationAccessOverlay.jsx";
 import { WhereToOverlay } from "../components/home/WhereToOverlay.jsx";
 import { GoogleMap, Marker, DirectionsRenderer } from "@react-google-maps/api";
+import { useGoogleMaps } from "../../../hooks/useGoogleMaps.js";
+import { MapLoader, MapError } from '../../../components/mapcomponent/MapLoader.jsx'
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 const DEFAULT_CENTER = { lat: 4.8156, lng: 7.0498 };
-
-// 100vw / 100vh so the map always fills the full physical screen
 const MAP_CONTAINER_STYLE = { width: "100%", height: "100%" };
 
 const MAP_OPTIONS = {
@@ -18,7 +17,7 @@ const MAP_OPTIONS = {
   mapTypeControl: false,
   fullscreenControl: false,
   clickableIcons: false,
-  gestureHandling: "greedy", // single-finger pan on mobile
+  gestureHandling: "greedy",
   styles: [
     { elementType: "geometry",           stylers: [{ color: "#f5f6f8" }] },
     { elementType: "labels.icon",        stylers: [{ visibility: "off" }] },
@@ -61,17 +60,18 @@ const DROPOFF_MARKER_ICON = {
   anchor:     { x: 20, y: 48 },
 };
 
-// ─── localStorage helpers ─────────────────────────────────────────────────────
 const LS = {
-  get:     (key)      => { try { return localStorage.getItem(key); } catch { return null; } },
-  set:     (key, val) => { try { localStorage.setItem(key, val); }   catch {} },
+  get:     (key)      => { try { return localStorage.getItem(key); }                                     catch { return null; } },
+  set:     (key, val) => { try { localStorage.setItem(key, val); }                                       catch {} },
   getJSON: (key)      => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; } },
-  setJSON: (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} },
+  setJSON: (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); }                       catch {} },
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
 export function DashboardHome() {
   const navigate = useNavigate();
+
+  // ── Load Google Maps script (only on this page, not the whole app) ────────
+  const { isLoaded, loadError } = useGoogleMaps();
 
   const [showLocationOverlay, setShowLocationOverlay] = useState(false);
   const [showWhereToOverlay,  setShowWhereToOverlay]  = useState(false);
@@ -84,24 +84,33 @@ export function DashboardHome() {
   const [map,        setMap]        = useState(null);
   const [directions, setDirections] = useState(null);
 
-  // ── Restore saved state on mount ──────────────────────────────────────────
+  // ── On mount: check localStorage → decide which overlay to show ───────────
   useEffect(() => {
-    const savedPickupCoords  = LS.getJSON("findhaul:user-coords");
-    const savedDropoffCoords = LS.getJSON("findhaul:dropoff-coords");
+    const savedCoords        = LS.getJSON("findhaul:user-coords");
     const savedPickup        = LS.get("findhaul:pickup-location");
     const savedDropoff       = LS.get("findhaul:dropoff-location");
+    const savedDropoffCoords = LS.getJSON("findhaul:dropoff-coords");
 
-    if (savedPickupCoords)  setPickupCoords(savedPickupCoords);
-    if (savedDropoffCoords) setDropoffCoords(savedDropoffCoords);
-    if (savedPickup)        setPickup(savedPickup);
     if (savedDropoff)       setDropoff(savedDropoff);
+    if (savedDropoffCoords) setDropoffCoords(savedDropoffCoords);
 
-    // Always prompt location each session so pickup stays current.
-    // Change to `if (!savedPickupCoords)` for first-time-only prompt.
-    setShowLocationOverlay(true);
+    if (savedCoords && savedPickup) {
+      // Has saved location — restore silently, skip the overlay
+      setPickupCoords(savedCoords);
+      setPickup(savedPickup);
+      setShowWhereToOverlay(true);
+      console.log("♻️  Pickup restored from storage:", {
+        lat:   savedCoords.lat,
+        lng:   savedCoords.lng,
+        place: savedPickup,
+      });
+    } else {
+      // No saved location — prompt the user to turn on location
+      setShowLocationOverlay(true);
+    }
   }, []);
 
-  // ── Pan map when pickup coords arrive ─────────────────────────────────────
+  // ── Pan map to pickup coords ──────────────────────────────────────────────
   useEffect(() => {
     if (pickupCoords && map) {
       map.panTo(pickupCoords);
@@ -109,13 +118,12 @@ export function DashboardHome() {
     }
   }, [pickupCoords, map]);
 
-  // ── Draw route when both coords are ready ─────────────────────────────────
+  // ── Draw route when both coords exist ────────────────────────────────────
   useEffect(() => {
     if (!pickupCoords || !dropoffCoords) {
       setDirections(null);
       return;
     }
-
     const svc = new window.google.maps.DirectionsService();
     svc.route(
       {
@@ -156,6 +164,8 @@ export function DashboardHome() {
   const handleLocationResolved = useCallback(({ coords, address }) => {
     setPickupCoords(coords);
     setPickup(address);
+    LS.setJSON("findhaul:user-coords",  coords);
+    LS.set("findhaul:pickup-location",  address);
     setShowLocationOverlay(false);
     setShowWhereToOverlay(true);
   }, []);
@@ -168,8 +178,8 @@ export function DashboardHome() {
   const handlePickupSelect = useCallback(({ coords: c, address: a }) => {
     setPickupCoords(c);
     setPickup(a);
-    LS.setJSON("findhaul:user-coords", c);
-    LS.set("findhaul:pickup-location", a);
+    LS.setJSON("findhaul:user-coords",  c);
+    LS.set("findhaul:pickup-location",  a);
     console.log("📍 Pickup:", { lat: c.lat, lng: c.lng, place: a });
   }, []);
 
@@ -177,7 +187,7 @@ export function DashboardHome() {
     setDropoffCoords(c);
     setDropoff(a);
     LS.setJSON("findhaul:dropoff-coords", c);
-    LS.set("findhaul:dropoff-location", a);
+    LS.set("findhaul:dropoff-location",   a);
     console.log("🏁 Dropoff:", { lat: c.lat, lng: c.lng, place: a });
   }, []);
 
@@ -193,82 +203,69 @@ export function DashboardHome() {
     navigate("/route-selection");
   }, [pickup, dropoff, pickupCoords, dropoffCoords, navigate]);
 
-  // ─────────────────────────────────────────────────────────────────────────
   return (
     <MainDashboardLayout>
-      {/*
-        ┌─────────────────────────────────────────────────────────┐
-        │  LAYOUT STRATEGY                                        │
-        │                                                         │
-        │  The map div uses position:fixed + inset-0.            │
-        │  This tears it out of the normal document flow and      │
-        │  out of any scrolling parent completely.                │
-        │  The bottom nav in MainDashboardLayout must have        │
-        │  position:fixed + z-index higher than z-10 to sit       │
-        │  visually on top of the map without moving it.          │
-        │                                                         │
-        │  Overlays use z-40 / z-50 so they float above both.    │
-        └─────────────────────────────────────────────────────────┘
-      */}
+      <div className="absolute inset-0 z-0">
 
-      {/* ── Map: fixed to viewport, never scrolls, never shifts ─────────── */}
-      <div
-        style={{
-          position: "fixed",
-          top:      0,
-          left:     0,
-          right:    0,
-          bottom:   0,
-          zIndex:   0,
-        }}
-      >
-        <GoogleMap
-          mapContainerStyle={MAP_CONTAINER_STYLE}
-          center={pickupCoords ?? DEFAULT_CENTER}
-          zoom={pickupCoords ? 15 : 13}
-          options={MAP_OPTIONS}
-          onLoad={(m) => setMap(m)}
-        >
-          {pickupCoords && !directions && (
-            <Marker position={pickupCoords} icon={PICKUP_MARKER_ICON} title="Pickup" />
-          )}
-          {dropoffCoords && !directions && (
-            <Marker position={dropoffCoords} icon={DROPOFF_MARKER_ICON} title="Drop-off" />
-          )}
-          {directions && (
-            <DirectionsRenderer
-              directions={directions}
-              options={{
-                suppressMarkers: false,
-                polylineOptions: {
-                  strokeColor:   "#1a1a2e",
-                  strokeWeight:  5,
-                  strokeOpacity: 0.85,
-                },
-              }}
-            />
-          )}
-        </GoogleMap>
+        {/* ── Custom loading state — shown while Maps JS fetches ─────────── */}
+        {!isLoaded && !loadError && <MapLoader />}
+
+        {/* ── Error state — shown if Maps JS fails to load ───────────────── */}
+        {loadError && <MapError error={loadError} />}
+
+        {/* ── Map — only rendered once the script is ready ──────────────── */}
+        {isLoaded && (
+          <GoogleMap
+            mapContainerStyle={MAP_CONTAINER_STYLE}
+            center={pickupCoords ?? DEFAULT_CENTER}
+            zoom={pickupCoords ? 15 : 13}
+            options={MAP_OPTIONS}
+            onLoad={(m) => setMap(m)}
+          >
+            {pickupCoords && !directions && (
+              <Marker position={pickupCoords} icon={PICKUP_MARKER_ICON} title="Pickup" />
+            )}
+            {dropoffCoords && !directions && (
+              <Marker position={dropoffCoords} icon={DROPOFF_MARKER_ICON} title="Drop-off" />
+            )}
+            {directions && (
+              <DirectionsRenderer
+                directions={directions}
+                options={{
+                  suppressMarkers: false,
+                  polylineOptions: {
+                    strokeColor:   "#1a1a2e",
+                    strokeWeight:  5,
+                    strokeOpacity: 0.85,
+                  },
+                }}
+              />
+            )}
+          </GoogleMap>
+        )}
       </div>
 
-      {/* ── Overlays float above the fixed map ──────────────────────────── */}
-      <LocationAccessOverlay
-        isOpen={showLocationOverlay}
-        onClose={handleLocationClose}
-        onLocationResolved={handleLocationResolved}
-      />
-
-      <WhereToOverlay
-        isOpen={showWhereToOverlay}
-        onClose={() => setShowWhereToOverlay(false)}
-        onRequestTransport={handleRequestTransport}
-        pickup={pickup}
-        dropoff={dropoff}
-        onPickupChange={setPickup}
-        onDropoffChange={setDropoff}
-        onPickupSelect={handlePickupSelect}
-        onDropoffSelect={handleDropoffSelect}
-      />
+      {/* Overlays — only meaningful once map script is loaded */}
+      {isLoaded && (
+        <>
+          <LocationAccessOverlay
+            isOpen={showLocationOverlay}
+            onClose={handleLocationClose}
+            onLocationResolved={handleLocationResolved}
+          />
+          <WhereToOverlay
+            isOpen={showWhereToOverlay}
+            onClose={() => setShowWhereToOverlay(false)}
+            onRequestTransport={handleRequestTransport}
+            pickup={pickup}
+            dropoff={dropoff}
+            onPickupChange={setPickup}
+            onDropoffChange={setDropoff}
+            onPickupSelect={handlePickupSelect}
+            onDropoffSelect={handleDropoffSelect}
+          />
+        </>
+      )}
     </MainDashboardLayout>
   );
 }

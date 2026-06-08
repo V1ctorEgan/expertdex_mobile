@@ -197,6 +197,8 @@ export function DriverDashboardHome() {
   return (
     <div className="relative w-full h-screen overflow-hidden bg-slate-100">
       {/* Fullscreen Map Background - Layer 0 */}
+      
+      
       <div className="absolute inset-0">
         <GoogleMap
           mapContainerStyle={{ width: "100%", height: "100%" }}

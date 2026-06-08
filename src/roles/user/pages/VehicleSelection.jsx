@@ -67,10 +67,10 @@ export function VehicleSelection() {
   return (
     <PageScaffold>
       <div className="">
-        <button onClick={() => navigate(-1)} className="mb-4 text-slate-600">Back</button>
+        <button onClick={() => navigate(-1)} className="mb-4 text-[#002A98]">‹ Back</button>
         <h1 className="text-2xl font-bold mb-4">Select vehicle</h1>
 
-        <div className="space-y-4 ">
+        <div className="space-y-3 ">
           {CATEGORIES.map((c) => (
             <button
               key={c.key}
@@ -78,8 +78,14 @@ export function VehicleSelection() {
               onClick={() => openCategory(c.key)}
               className="flex items-center w-full space-x-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-[#002A98]/10 overflow-hidden">
-                <img src={c.image} alt={c.label} className="h-8 w-8 object-contain" />
+              <div className="flex h-12 w-27 items-center justify-center rounded-xl  overflow-hidden">
+              {/* <div className="flex h-12 w-20 items-center justify-center rounded-3xl bg-[#002A98]/10 overflow-hidden"> */}
+                 {c.key ==='safe-loader' ? <img src={c.image} alt={c.label} className="h-17 w-17 object-contain"  /> 
+                 :
+
+                 <img src={c.image} alt={c.label} className="h-10 w-17 object-contain" />
+                 
+               }
               </div>
               <div className="text-left">
                 <div className="text-base font-semibold text-slate-900">{c.label}</div>
@@ -105,23 +111,26 @@ export function VehicleSelection() {
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-6 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
+                className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-3xl bg-white p-4 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
               >
-                <div className="mb-6 flex items-start justify-between gap-3">
-                  <div className="flex flex-col items-center gap-3 flex-1">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#002A98]/10 overflow-hidden">
-                      {activeCategory && <img src={activeCategory.image} alt={activeCategory.label} className="h-12 w-12 object-contain" />}
+                <div className="mb-1 flex items-start justify-between  ">
+                  <div className="flex flex-col items-center gap-3 flex-1 ">
+                    <div className="flex items-center mt-2 justify-center rounded-3xl overflow-hidden">
+                    {/* <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#002A98]/10 overflow-hidden"> */}
+                    
+                      {activeCategory && <img src={activeCategory.image} alt={activeCategory.label} className="h-20 w-40 object-contain" />}
                     </div>
+                  
                     <div className="text-center">
                       <h2 className="text-xl font-bold capitalize">{activeCategory?.label}</h2>
                       <p className="text-sm text-slate-500 mt-1">{activeCategory?.desc}</p>
                     </div>
                   </div>
-                  <button onClick={closeCategory} className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 flex-shrink-0">
+                  <button onClick={closeCategory} className="inline-flex absolute right-5 h-7  w-7 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 flex-shrink-0">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   
                   {(OPTIONS[active] || []).map((opt, i) => (
                     <button
@@ -162,8 +171,10 @@ export function VehicleSelection() {
                 </button>
                 <div className="mt-2 text-center">
                   <div className="flex justify-center mb-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#002A98]/10 overflow-hidden">
-                      {activeCategory && <img src={activeCategory.image} alt={activeCategory.label} className="h-12 w-12 object-contain" />}
+                    <div className="flex  items-center justify-center rounded-3xl  overflow-hidden">
+                    {/* <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#002A98]/10 overflow-hidden"> */}
+                    
+                      {activeCategory && <img src={activeCategory.image} alt={activeCategory.label} className="h-15 w-30 object-contain" />}
                     </div>
                   </div>
                   <h3 className="text-lg font-bold">{selectedOption.name}</h3>
