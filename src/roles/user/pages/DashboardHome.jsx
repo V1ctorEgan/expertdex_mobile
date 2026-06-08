@@ -6,6 +6,8 @@ import { WhereToOverlay } from "../components/home/WhereToOverlay.jsx";
 import { GoogleMap, Marker, DirectionsRenderer } from "@react-google-maps/api";
 import { useGoogleMaps } from "../../../hooks/useGoogleMaps.js";
 import { MapLoader, MapError } from '../../../components/mapcomponent/MapLoader.jsx'
+import { AppLogo } from "../../../components/common/AppLogo.jsx";
+import { BellDotIcon } from "lucide-react";
 
 const DEFAULT_CENTER = { lat: 4.8156, lng: 7.0498 };
 const MAP_CONTAINER_STYLE = { width: "100%", height: "100%" };
@@ -206,6 +208,17 @@ export function DashboardHome() {
   return (
     <MainDashboardLayout>
       <div className="absolute inset-0 z-0">
+        
+           {/* <div className="fixed top-0 left-0 right-0 z-30 flex bg-white items-center justify-between px-4 py-3   ">
+                <AppLogo 
+                  size="sm" 
+                  showText={false} 
+                  className="size-8 bg-white  rounded-full shadow-xs" 
+                />
+                <BellDotIcon 
+                  className="h-7 w-7 p-1 rounded-full bg-white hover:bg-slate-200 cursor-pointer" 
+                />
+              </div> */}
 
         {/* ── Custom loading state — shown while Maps JS fetches ─────────── */}
         {!isLoaded && !loadError && <MapLoader />}
@@ -215,6 +228,7 @@ export function DashboardHome() {
 
         {/* ── Map — only rendered once the script is ready ──────────────── */}
         {isLoaded && (
+          
           <GoogleMap
             mapContainerStyle={MAP_CONTAINER_STYLE}
             center={pickupCoords ?? DEFAULT_CENTER}

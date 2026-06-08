@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 import { GhostButton } from "../../../components/ui/GhostButton.jsx";
-import { Phone, X } from "lucide-react";
+import { BellDotIcon, Phone, X } from "lucide-react";
 import { watchPosition, clearWatch } from "../../../services/driver/index.js";
 import { buildRoute } from "../../../services/driver/routeService.js";
+import { AppLogo } from "../../../components/common/AppLogo.jsx";
 
 /**
  * DriverDashboardHome — Main driver operational dashboard.
@@ -196,6 +197,19 @@ export function DriverDashboardHome() {
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-slate-100">
+
+       <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3   ">
+                <AppLogo 
+                  size="sm" 
+                  showText={false} 
+                  className="size-8 bg-white  rounded-full shadow-xs" 
+                />
+                <BellDotIcon 
+                  className="h-7 w-7 p-1 rounded-full bg-white hover:bg-slate-200 cursor-pointer" 
+                />
+              </div>
+
+              
       {/* Fullscreen Map Background - Layer 0 */}
       
       
@@ -318,6 +332,8 @@ export function DriverDashboardHome() {
       >
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div>
+
+            {/* i dont know if i like this to be my navbar because the driver wont want his earnings shared so i want it removed and welcome name and the toggle online and the let the notication icon be at the sheet and let be bling or if the sheet is collasped let it open to notify that there is job or how you want to make the ui good .  */}
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-(--color-text-secondary)">
               Today's Earnings
             </p>

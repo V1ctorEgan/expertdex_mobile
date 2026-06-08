@@ -12,7 +12,7 @@ export function MainDashboardLayout({ children }) {
     >
       <MobileContainer className="h-full" padded={false}>
         <div className="relative mx-auto h-full w-full max-w-md overflow-hidden shadow-[0_0_0_1px_rgba(13,71,161,0.06),0_24px_48px_-24px_rgba(13,71,161,0.18)]">
-          <main className="h-full">{children}</main>
+          <main className="h-full ">{children}</main>
         </div>
       </MobileContainer>
     </div>
