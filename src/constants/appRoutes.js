@@ -62,7 +62,9 @@ export const COMPANY_ROUTE_PATHS = {
   OTP: "/company/otp",
   DASHBOARD: "/company/dashboard",
   FLEET: "/company/fleet",
-  REQUESTS: "/company/requests",
   DRIVERS: "/company/drivers",
-  PROFILE: "/company/profile",
+  JOBS: "/company/jobs",
+  PAYOUTS: "/company/payouts",
+  REPORTS: "/company/reports",
+  SETTINGS: "/company/settings",
 };

@@ -48,9 +48,11 @@ import { CompanyOTPVerification } from "../../roles/company/pages/CompanyOTPVeri
 import { CompanyAppLayout } from "../../roles/company/layouts/CompanyAppLayout.jsx";
 import { CompanyDashboardHome } from "../../roles/company/pages/CompanyDashboardHome.jsx";
 import { CompanyFleet } from "../../roles/company/pages/CompanyFleet.jsx";
-import { CompanyRequests } from "../../roles/company/pages/CompanyRequests.jsx";
 import { CompanyDrivers } from "../../roles/company/pages/CompanyDrivers.jsx";
-import { CompanyProfile } from "../../roles/company/pages/CompanyProfile.jsx";
+import { CompanyJobs } from "../../roles/company/pages/CompanyJobs.jsx";
+import { CompanyPayouts } from "../../roles/company/pages/CompanyPayouts.jsx";
+import { CompanyReports } from "../../roles/company/pages/CompanyReports.jsx";
+import { CompanySettings } from "../../roles/company/pages/CompanySettings.jsx";
 import { DriverActivityActivePage } from "../../roles/driver/pages/DriverActivityActivePage.jsx";
 import { DriverActivityCompletedPage } from "../../roles/driver/pages/DriverActivityCompletedPage.jsx";
 import { DriverDeliveryDetailsPage } from "../../roles/driver/pages/DriverDeliveryDetailsPage.jsx";
@@ -104,9 +106,11 @@ export const router = createBrowserRouter([
       { index: true, element: <CompanyDashboardHome /> },
       { path: "dashboard", element: <CompanyDashboardHome /> },
       { path: "fleet", element: <CompanyFleet /> },
-      { path: "requests", element: <CompanyRequests /> },
       { path: "drivers", element: <CompanyDrivers /> },
-      { path: "profile", element: <CompanyProfile /> },
+      { path: "jobs", element: <CompanyJobs /> },
+      { path: "payouts", element: <CompanyPayouts /> },
+      { path: "reports", element: <CompanyReports /> },
+      { path: "settings", element: <CompanySettings /> },
     ],
   },
   {

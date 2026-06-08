@@ -1,641 +1,449 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { GoogleMap, Marker } from "@react-google-maps/api";
-import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
-import { GhostButton } from "../../../components/ui/GhostButton.jsx";
-import { BellDotIcon, Phone, X } from "lucide-react";
-import { watchPosition, clearWatch } from "../../../services/driver/index.js";
-import { buildRoute } from "../../../services/driver/routeService.js";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion } from "framer-motion";
+import { BellDot, Bell } from "lucide-react";
+import { GoogleMap, Marker, DirectionsRenderer } from "@react-google-maps/api";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
+import { DriverLocationOverlay } from "../components/DriverLocationOverlay.jsx";
+import { DriverJobSheet } from "../components/DriverJobSheet.jsx";
+import { useGoogleMaps } from "../../../hooks/useGoogleMaps.js";
+import { MapLoader, MapError } from "../../../components/mapcomponent/MapLoader.jsx";
+import { DriverDashboardLayout } from "../layouts/DriverDashboardLayout.jsx";
 
-/**
- * DriverDashboardHome — Main driver operational dashboard.
- * - Full-screen map with geolocation tracking
- * - Draggable bottom sheet for job requests (WhereToOverlay style)
- * - Map always visible behind overlays
- */
+// ─── Constants ────────────────────────────────────────────────────────────────
+const DEFAULT_CENTER = { lat: 4.8156, lng: 7.0498 };
+const MAP_CONTAINER_STYLE = { width: "100%", height: "100%" };
+
+const MAP_OPTIONS = {
+  disableDefaultUI: true,
+  zoomControl: false,
+  streetViewControl: false,
+  mapTypeControl: false,
+  fullscreenControl: false,
+  clickableIcons: false,
+  gestureHandling: "greedy",
+  styles: [
+    { elementType: "geometry",           stylers: [{ color: "#f5f6f8" }] },
+    { elementType: "labels.icon",        stylers: [{ visibility: "off" }] },
+    { elementType: "labels.text.fill",   stylers: [{ color: "#6b7280" }] },
+    { elementType: "labels.text.stroke", stylers: [{ color: "#f5f6f8" }] },
+    { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#cfd2d8" }] },
+    { featureType: "road",           elementType: "geometry",        stylers: [{ color: "#ffffff" }] },
+    { featureType: "road",           elementType: "geometry.stroke", stylers: [{ color: "#e9e9eb" }] },
+    { featureType: "road.highway",   elementType: "geometry.fill",   stylers: [{ color: "#eaecee" }] },
+    { featureType: "water",          elementType: "geometry",        stylers: [{ color: "#d9e7f7" }] },
+    { featureType: "poi",            stylers: [{ visibility: "off" }] },
+  ],
+};
+
+// ─── Mock data — replace with real API/WebSocket calls ───────────────────────
+// TODO: Replace with WebSocket subscription to /driver/jobs
+const MOCK_JOBS = [
+  {
+    id: "job_001",
+    vehicleType: "Mini Van",
+    pickup: "Choba",
+    dropoff: "Eneka",
+    distance: 8.2,
+    pickupETA: "4 mins",
+    tripDuration: "22 mins",
+    amount: 60000,
+    parcelType: "Fragile Goods",
+    customerName: "Ifeanyi O.",
+    customerPhone: "+234 803 000 0000",
+    pickupCoords:  { lat: 4.7969, lng: 7.0498 },
+    dropoffCoords: { lat: 4.8270, lng: 7.1020 },
+  },
+  {
+    id: "job_002",
+    vehicleType: "Standard Van",
+    pickup: "Port Harcourt",
+    dropoff: "Obio-Akpor",
+    distance: 12.5,
+    pickupETA: "8 mins",
+    tripDuration: "35 mins",
+    amount: 85000,
+    parcelType: "General Cargo",
+    customerName: "Amaka N.",
+    customerPhone: "+234 805 000 0000",
+    pickupCoords:  { lat: 4.8156, lng: 7.0498 },
+    dropoffCoords: { lat: 4.8410, lng: 7.0630 },
+  },
+];
+
+// ─── Storage helpers ──────────────────────────────────────────────────────────
+const LS = {
+  get:     (key)      => { try { return localStorage.getItem(key); }                                     catch { return null; } },
+  set:     (key, val) => { try { localStorage.setItem(key, val); }                                       catch {} },
+  getJSON: (key)      => { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; } },
+  setJSON: (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); }                       catch {} },
+};
+
+// ─── Driver marker icon (truck) ───────────────────────────────────────────────
+const DRIVER_MARKER_ICON = {
+  url:
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="20" fill="#002A98" stroke="white" stroke-width="3"/>
+        <text x="22" y="28" text-anchor="middle" font-size="18" fill="white">🚛</text>
+      </svg>
+    `),
+  scaledSize: { width: 44, height: 44 },
+  anchor:     { x: 22, y: 22 },
+};
+
+const PICKUP_MARKER_ICON = {
+  url:
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
+        <circle cx="20" cy="20" r="18" fill="#1a1a2e" stroke="white" stroke-width="3"/>
+        <circle cx="20" cy="20" r="7" fill="#00d4aa"/>
+        <polygon points="20,44 12,28 28,28" fill="#1a1a2e"/>
+      </svg>
+    `),
+  scaledSize: { width: 40, height: 48 },
+  anchor:     { x: 20, y: 48 },
+};
+
+const DROPOFF_MARKER_ICON = {
+  url:
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
+        <circle cx="20" cy="20" r="18" fill="#e63946" stroke="white" stroke-width="3"/>
+        <rect x="13" y="13" width="14" height="14" rx="2" fill="white"/>
+        <polygon points="20,44 12,28 28,28" fill="#e63946"/>
+      </svg>
+    `),
+  scaledSize: { width: 40, height: 48 },
+  anchor:     { x: 20, y: 48 },
+};
+
+// ─── Component ────────────────────────────────────────────────────────────────
 export function DriverDashboardHome() {
+  const { isLoaded, loadError } = useGoogleMaps();
+
+  // ── Online/offline ────────────────────────────────────────────────────────
   const [isOnline, setIsOnline] = useState(false);
-  const [earningsToday] = useState(2450.5);
-  const [driverPosition, setDriverPosition] = useState(null);
-  const [watchId, setWatchId] = useState(null);
-  const [showLocationModal, setShowLocationModal] = useState(false);
-  const [locationGranted, setLocationGranted] = useState(false);
-  const [acceptedJob, setAcceptedJob] = useState(null);
-  const [nearbyRequests, setNearbyRequests] = useState([
-    {
-      id: 1,
-      vehicleType: "Mini Van",
-      pickup: "Choba",
-      dropoff: "Eneka",
-      distance: 8.2,
-      pickupETA: "4 mins",
-      tripDuration: "22 mins",
-      amount: 60000,
-      parcelType: "Fragile Goods",
-      customerName: "Ifeanyi",
-      customerPhone: "+234 803 000 0000",
-      pickupCoords: { latitude: 4.7969, longitude: 7.0498 },
-      dropoffCoords: { latitude: 4.8270, longitude: 7.1020 },
-    },
-    {
-      id: 2,
-      vehicleType: "Standard Van",
-      pickup: "Port Harcourt",
-      dropoff: "Obio-Akpor",
-      distance: 12.5,
-      pickupETA: "8 mins",
-      tripDuration: "35 mins",
-      amount: 85000,
-      parcelType: "General Cargo",
-      customerName: "Amaka",
-      customerPhone: "+234 805 000 0000",
-      pickupCoords: { latitude: 4.8156, longitude: 7.0498 },
-      dropoffCoords: { latitude: 4.8410, longitude: 7.0630 },
-    },
-  ]);
-  const [selectedRequest, setSelectedRequest] = useState(null);
 
-  // Sheet drag state
-  const collapsedH = 38; // only handle visible when collapsed
-  const expandedMaxRef = { current: 500 };
-  const [sheetState, setSheetState] = useState("collapsed");
-  const [sheetHeight, setSheetHeight] = useState(collapsedH);
-  const startHeightRef = { current: collapsedH };
+  // ── Location overlay ──────────────────────────────────────────────────────
+  const [showLocationOverlay, setShowLocationOverlay] = useState(false);
+  const [driverCoords, setDriverCoords] = useState(null); // { lat, lng }
 
-  const defaultCenter = { lat: 4.8156, lng: 7.0498 };
-  const mapOptions = {
-    disableDefaultUI: true,
-    clickableIcons: false,
-    zoomControl: true,
-    streetViewControl: false,
-    mapTypeControl: false,
-  };
+  // ── Jobs ──────────────────────────────────────────────────────────────────
+  // jobState: "idle" | "active" | "pending"
+  const [jobs,      setJobs]      = useState(MOCK_JOBS); // TODO: replace with WebSocket feed
+  const [activeJob, setActiveJob] = useState(null);
+  const [jobState,  setJobState]  = useState("idle");
 
-  // Check if location was previously granted
+  // ── Notifications (red bell) ──────────────────────────────────────────────
+  const hasNewJobs = jobState === "idle" && jobs.length > 0;
+
+  // ── Map + directions ──────────────────────────────────────────────────────
+  const [map,        setMap]        = useState(null);
+  const [directions, setDirections] = useState(null);
+
+  // ── Location watch ref ────────────────────────────────────────────────────
+  const watchIdRef = useRef(null);
+
+  // ── Earnings (mock) ───────────────────────────────────────────────────────
+  const [earningsToday] = useState(24500);
+
+  // ── On mount: decide whether to show location overlay ────────────────────
   useEffect(() => {
-    const hasGrantedLocation = localStorage.getItem("driverLocationGranted");
-    if (hasGrantedLocation === "true") {
-      setLocationGranted(true);
+    const granted = LS.get("driverLocationGranted") === "true";
+    const savedLat = parseFloat(LS.get("driverLat"));
+    const savedLng = parseFloat(LS.get("driverLng"));
+
+    if (granted && savedLat && savedLng) {
+      // Already has location — restore silently
+      setDriverCoords({ lat: savedLat, lng: savedLng });
+      startWatchingPosition();
     } else {
-      setShowLocationModal(true);
+      // First time — show overlay
+      setShowLocationOverlay(true);
     }
   }, []);
 
-  // Initialize geolocation watching
-  useEffect(() => {
-    if (!locationGranted) return;
+  // ── Start watching driver position ────────────────────────────────────────
+  const startWatchingPosition = useCallback(() => {
+    if (!navigator.geolocation) return;
+    if (watchIdRef.current !== null) return; // already watching
 
-    const id = watchPosition(
-      (position) => {
-        setDriverPosition(position);
-        localStorage.setItem("driverLat", position.latitude);
-        localStorage.setItem("driverLng", position.longitude);
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setDriverCoords(coords);
+        LS.set("driverLat", coords.lat);
+        LS.set("driverLng", coords.lng);
+
+        // TODO: Send live coords to backend so customer can track driver
+        // Example: api.post("/driver/location", { lat: coords.lat, lng: coords.lng })
+        console.log("📡 Driver location update:", coords);
       },
-      (error) => {
-        console.error("Geolocation error:", error);
+      (err) => console.warn("Watch position error:", err),
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+    watchIdRef.current = id;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      // Cleanup position watcher on unmount
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      }
+    };
+  }, []);
+
+  // ── Pan map when driver coords arrive ─────────────────────────────────────
+  useEffect(() => {
+    if (driverCoords && map && !activeJob) {
+      map.panTo(driverCoords);
+      map.setZoom(14);
+    }
+  }, [driverCoords, map, activeJob]);
+
+  // ── Draw route when driver accepts a job ─────────────────────────────────
+  useEffect(() => {
+    if (!activeJob || !isLoaded) {
+      setDirections(null);
+      return;
+    }
+
+    const origin = driverCoords ?? DEFAULT_CENTER;
+    const svc    = new window.google.maps.DirectionsService();
+
+    svc.route(
+      {
+        origin,
+        destination: activeJob.dropoffCoords,
+        waypoints:   [{ location: activeJob.pickupCoords, stopover: true }],
+        travelMode:  window.google.maps.TravelMode.DRIVING,
+      },
+      (result, status) => {
+        if (status === "OK") {
+          setDirections(result);
+
+          // Log full route info — same pattern as passenger side
+          const leg = result.routes[0]?.legs[0];
+          if (leg) {
+            console.log("🗺️ Driver route:", {
+              driver_lat:    origin.lat,
+              driver_lng:    origin.lng,
+              pickup_lat:    activeJob.pickupCoords.lat,
+              pickup_lng:    activeJob.pickupCoords.lng,
+              dropoff_lat:   activeJob.dropoffCoords.lat,
+              dropoff_lng:   activeJob.dropoffCoords.lng,
+              distance_m:    leg.distance?.value,
+              distance_text: leg.distance?.text,
+              duration_s:    leg.duration?.value,
+              duration_text: leg.duration?.text,
+            });
+          }
+
+          if (map) {
+            const bounds = new window.google.maps.LatLngBounds();
+            bounds.extend(origin);
+            bounds.extend(activeJob.pickupCoords);
+            bounds.extend(activeJob.dropoffCoords);
+            map.fitBounds(bounds, { top: 100, right: 40, bottom: 280, left: 40 });
+          }
+        } else {
+          console.warn("❌ Driver directions failed:", status);
+        }
       }
     );
-    setWatchId(id);
+  }, [activeJob, driverCoords, map, isLoaded]);
 
-    return () => {
-      if (id !== null) {
-        clearWatch(id);
-      }
-    };
-  }, [locationGranted]);
+  // ── Callbacks ─────────────────────────────────────────────────────────────
+  const handleLocationResolved = useCallback(({ coords }) => {
+    setDriverCoords(coords);
+    setShowLocationOverlay(false);
+    startWatchingPosition();
+  }, [startWatchingPosition]);
 
-  const handleAllowLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          console.log("Driver location", { lat: latitude, lng: longitude });
-          localStorage.setItem("driverLat", latitude);
-          localStorage.setItem("driverLng", longitude);
-          localStorage.setItem("driverLocationGranted", "true");
-          setLocationGranted(true);
-          setShowLocationModal(false);
-        },
-        (error) => {
-          console.error("Location permission denied:", error);
-          setShowLocationModal(false);
-        }
-      );
-    } else {
-      console.error("Geolocation not supported");
-      setShowLocationModal(false);
+  const handleLocationClose = useCallback(() => {
+    setShowLocationOverlay(false);
+  }, []);
+
+  const handleAccept = useCallback((job) => {
+    // TODO: POST /driver/jobs/:id/accept
+    console.log("✅ Job accepted:", job.id);
+    setActiveJob(job);
+    setJobs([]);          // driver can only work one job — clear the list
+    setJobState("active");
+  }, []);
+
+  const handleReject = useCallback((job) => {
+    // TODO: POST /driver/jobs/:id/reject
+    console.log("❌ Job rejected:", job.id);
+    setJobs((prev) => prev.filter((j) => j.id !== job.id));
+  }, []);
+
+  const handleComplete = useCallback(() => {
+    // TODO: POST /driver/jobs/:id/complete
+    console.log("🏁 Job marked complete:", activeJob?.id);
+    setJobState("pending");
+    // TODO: Backend notifies customer → customer confirms → payment released
+    // When customer confirms, backend sends ws event → call handleJobConfirmed()
+  }, [activeJob]);
+
+  // TODO: Call this when backend sends "customer_confirmed" WebSocket event
+  const handleJobConfirmed = useCallback(() => {
+    console.log("💰 Payment released for job:", activeJob?.id);
+    setActiveJob(null);
+    setJobState("idle");
+    setDirections(null);
+    // Optionally refresh jobs: setJobs(await fetchNearbyJobs())
+  }, [activeJob]);
+
+  const handleCall = useCallback((phone) => {
+    // TODO: integrate with calling SDK or tel: link
+    console.log("📞 Calling:", phone);
+    window.location.href = `tel:${phone}`;
+  }, []);
+
+  const handleToggleOnline = useCallback(() => {
+    const next = !isOnline;
+    setIsOnline(next);
+    console.log("🔄 Driver status:", next ? "ONLINE" : "OFFLINE");
+    // TODO: POST /driver/status { online: next }
+    if (next && !driverCoords) {
+      setShowLocationOverlay(true);
     }
-  };
+  }, [isOnline, driverCoords]);
 
-  const handleMaybeLater = () => {
-    setShowLocationModal(false);
-  };
-
-  const handleAccept = (request) => {
-    console.log("Job accepted", request);
-    const driverCoords = driverPosition || {
-      latitude: parseFloat(localStorage.getItem("driverLat")) || null,
-      longitude: parseFloat(localStorage.getItem("driverLng")) || null,
-    };
-    if (driverCoords && driverCoords.latitude && driverCoords.longitude) {
-      console.log("Current position:", driverCoords);
-    }
-
-    if (request.pickupCoords && request.dropoffCoords) {
-      const route = buildRoute(request.pickupCoords, request.dropoffCoords, request.pickup, request.dropoff);
-      console.log("Route built:", route);
-    }
-
-    setAcceptedJob(request);
-    setNearbyRequests(nearbyRequests.filter((r) => r.id !== request.id));
-    setSelectedRequest(null);
-    setSheetState("expanded");
-  };
-
-  const handleReject = (request) => {
-    console.log("Job rejected", request);
-    setNearbyRequests(nearbyRequests.filter((r) => r.id !== request.id));
-    if (selectedRequest?.id === request.id) {
-      setSelectedRequest(null);
-    }
-  };
-
-  const handleCall = (phone) => {
-    console.log("Call customer", phone);
-  };
-
-  // Sheet drag handlers
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  const handleToggleExpand = () => {
-    if (sheetState === "collapsed") {
-      setSheetState("expanded");
-      setSheetHeight(expandedMaxRef.current || 500);
-    }
-  };
-
-  const onHandleDragStart = () => {
-    startHeightRef.current = sheetHeight;
-  };
-
-  const onHandleDrag = (_event, info) => {
-    const deltaY = info.offset.y;
-    const next = clamp(startHeightRef.current - deltaY, collapsedH, expandedMaxRef.current || 700);
-    setSheetHeight(next);
-  };
-
-  const onHandleDragEnd = (_event, info) => {
-    const next = clamp(startHeightRef.current - info.offset.y, collapsedH, expandedMaxRef.current || 700);
-    const middle = collapsedH + (expandedMaxRef.current - collapsedH) * 0.45;
-    const nextState = info.velocity.y > 200 || next < middle ? "collapsed" : "expanded";
-    setSheetState(nextState);
-    setSheetHeight(nextState === "collapsed" ? collapsedH : expandedMaxRef.current || 700);
-  };
-
-  const contentVisible = sheetHeight > collapsedH + 20;
-
+  // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-slate-100">
+    <DriverDashboardLayout>
+      {/* Map — absolute inset-0 inside the layout's fixed container */}
+      <div className="absolute inset-0 z-0">
+        {!isLoaded && !loadError && <MapLoader />}
+        {loadError && <MapError error={loadError} />}
 
-       <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3   ">
-                <AppLogo 
-                  size="sm" 
-                  showText={false} 
-                  className="size-8 bg-white  rounded-full shadow-xs" 
-                />
-                <BellDotIcon 
-                  className="h-7 w-7 p-1 rounded-full bg-white hover:bg-slate-200 cursor-pointer" 
-                />
-              </div>
+        {isLoaded && (
+          <GoogleMap
+            mapContainerStyle={MAP_CONTAINER_STYLE}
+            center={driverCoords ?? DEFAULT_CENTER}
+            zoom={14}
+            options={MAP_OPTIONS}
+            onLoad={(m) => setMap(m)}
+          >
+            {/* Driver marker */}
+            {driverCoords && (
+              <Marker position={driverCoords} icon={DRIVER_MARKER_ICON} title="Your location" />
+            )}
 
-              
-      {/* Fullscreen Map Background - Layer 0 */}
-      
-      
-      <div className="absolute inset-0">
-        <GoogleMap
-          mapContainerStyle={{ width: "100%", height: "100%" }}
-          center={
-            acceptedJob && driverPosition
-              ? { lat: driverPosition.latitude, lng: driverPosition.longitude }
-              : driverPosition
-              ? { lat: driverPosition.latitude, lng: driverPosition.longitude }
-              : defaultCenter
-          }
-          zoom={acceptedJob ? 13 : 12}
-          options={mapOptions}
-        >
-          {driverPosition && !acceptedJob && (
-            <Marker
-              position={{ lat: driverPosition.latitude, lng: driverPosition.longitude }}
-              title="Your Location"
-            />
-          )}
-          {acceptedJob && (
-            <>
-              <Marker
-                position={{
-                  lat: acceptedJob.pickupCoords.latitude,
-                  lng: acceptedJob.pickupCoords.longitude,
+            {/* Pickup + dropoff markers (no active route yet) */}
+            {activeJob && !directions && (
+              <>
+                <Marker position={activeJob.pickupCoords}  icon={PICKUP_MARKER_ICON}  title="Pickup" />
+                <Marker position={activeJob.dropoffCoords} icon={DROPOFF_MARKER_ICON} title="Drop-off" />
+              </>
+            )}
+
+            {/* Route polyline */}
+            {directions && (
+              <DirectionsRenderer
+                directions={directions}
+                options={{
+                  suppressMarkers: false,
+                  polylineOptions: {
+                    strokeColor:   "#002A98",
+                    strokeWeight:  5,
+                    strokeOpacity: 0.85,
+                  },
                 }}
-                title="Pickup Location"
               />
-              <Marker
-                position={{
-                  lat: acceptedJob.dropoffCoords.latitude,
-                  lng: acceptedJob.dropoffCoords.longitude,
-                }}
-                title="Dropoff Location"
-              />
-            </>
-          )}
-        </GoogleMap>
+            )}
+          </GoogleMap>
+        )}
       </div>
 
-      {/* Location Permission Modal */}
-      <AnimatePresence>
-        {showLocationModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="w-full max-w-md rounded-3xl bg-white p-6 shadow-lg space-y-6"
-            >
-              <div className="flex justify-center">
-                <div className="h-16 w-16 rounded-full bg-blue-50 flex items-center justify-center">
-                  <svg
-                    className="w-8 h-8 text-(--color-primary)"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                </div>
-              </div>
-
-              <div className="text-center space-y-2">
-                <h2 className="text-2xl font-bold text-(--color-text-primary)">
-                  Enable Location Access
-                </h2>
-                <p className="text-sm text-(--color-text-secondary) leading-relaxed">
-                  FINDHAUL needs your location to match you with nearby jobs and track deliveries in real-time.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <PrimaryButton
-                  type="button"
-                  className="w-full rounded-3xl"
-                  onClick={handleAllowLocation}
-                >
-                  Allow Location
-                </PrimaryButton>
-                <GhostButton
-                  type="button"
-                  className="w-full rounded-3xl"
-                  onClick={handleMaybeLater}
-                >
-                  Maybe Later
-                </GhostButton>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Fixed Top Navbar */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="absolute top-0 left-0 right-0 z-50 border-b border-white/20 bg-white/95 backdrop-blur px-4 py-4 shadow-sm"
-      >
-        <div className="flex items-center justify-between max-w-md mx-auto">
-          <div>
-
-            {/* i dont know if i like this to be my navbar because the driver wont want his earnings shared so i want it removed and welcome name and the toggle online and the let the notication icon be at the sheet and let be bling or if the sheet is collasped let it open to notify that there is job or how you want to make the ui good .  */}
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-(--color-text-secondary)">
-              Today's Earnings
-            </p>
-            <h1 className="text-2xl font-bold text-(--color-primary)">
-              ₦{earningsToday.toLocaleString()}
-            </h1>
+      {/* ── Top navbar ───────────────────────────────────────────────────── */}
+      {isLoaded && (
+        <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3">
+          {/* Logo */}
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md">
+            <AppLogo size="sm" showText={false} />
           </div>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => {
-              setIsOnline(!isOnline);
-              console.log("Online status:", !isOnline);
-            }}
-            className={`flex items-center gap-2 rounded-full px-4 py-2 font-semibold transition ${
-              isOnline
-                ? "bg-(--color-primary) text-white shadow-lg"
-                : "border border-(--color-border) bg-white text-(--color-text-secondary)"
-            }`}
-          >
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${
-                isOnline ? "bg-white animate-pulse" : "bg-(--color-border)"
+
+          <div className="flex items-center gap-2">
+            {/* Online/Offline toggle */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={handleToggleOnline}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shadow-md transition-all ${
+                isOnline
+                  ? "bg-emerald-500 text-white"
+                  : "bg-white text-slate-500 border border-slate-200"
               }`}
-            />
-            {isOnline ? "Online" : "Offline"}
-          </motion.button>
+            >
+              <span className={`h-2 w-2 rounded-full transition-all ${
+                isOnline ? "bg-white animate-pulse" : "bg-slate-400"
+              }`} />
+              {isOnline ? "Online" : "Offline"}
+            </motion.button>
+
+            {/* Notification bell — glows red when jobs are available */}
+            <div className="relative">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md">
+                {hasNewJobs ? (
+                  <BellDot className="h-5 w-5 text-red-500" />
+                ) : (
+                  <Bell className="h-5 w-5 text-slate-500" />
+                )}
+              </div>
+              {hasNewJobs && (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white"
+                >
+                  {jobs.length}
+                </motion.span>
+              )}
+            </div>
+          </div>
         </div>
-      </motion.div>
+      )}
 
-      {/* Draggable Bottom Sheet - WhereToOverlay Style */}
-      <AnimatePresence>
-        {(nearbyRequests.length > 0 || acceptedJob) && (
-          <motion.div
-            initial={{ height: collapsedH }}
-            animate={{ height: sheetHeight }}
-            exit={{ height: collapsedH }}
-            transition={{ type: "spring", damping: 26, stiffness: 240 }}
-            className="fixed inset-x-0 z-50 mx-auto max-w-md overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]"
-            style={{ bottom:70 }}
-          >
-            <div className="flex h-full flex-col">
-              <motion.div
-                drag="y"
-                dragConstraints={{ top: 0, bottom: 0 }}
-                dragElastic={0}
-                dragMomentum={false}
-                onTap={handleToggleExpand}
-                onDragStart={onHandleDragStart}
-                onDrag={onHandleDrag}
-                onDragEnd={onHandleDragEnd}
-                className="relative z-10 cursor-grab px-5 pt-4"
-              >
-                <div className="mb-3 flex items-center justify-center">
-                  <div className="h-1.5 w-14 rounded-full bg-slate-300" />
-                </div>
-              </motion.div>
-
-              <div className="flex-1 min-h-0 overflow-hidden transition-all duration-200">
-                <div
-                  className={`h-full ${
-                    contentVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-                  } transition-opacity duration-200 overflow-y-auto`}
-                >
-                  {!acceptedJob && nearbyRequests.length === 0 ? (
-                    <div className="px-5 pb-6 flex items-center justify-center h-full">
-                      <div className="text-center">
-                        <p className="text-lg font-semibold text-(--color-text-primary)">No active jobs</p>
-                        <p className="text-sm text-(--color-text-secondary) mt-1">Check back soon for new deliveries</p>
-                      </div>
-                    </div>
-                  ) : acceptedJob ? (
-                    <div className="px-5 pb-6 space-y-4">
-                      <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.32em] text-(--color-text-secondary)">
-                          Active Job
-                        </p>
-                        <h2 className="text-2xl font-bold text-(--color-text-primary) mt-2">
-                          {acceptedJob.pickup} → {acceptedJob.dropoff}
-                        </h2>
-                      </div>
-
-                      <div className="rounded-3xl border border-(--color-border) bg-slate-50 p-4">
-                        <p className="text-sm font-semibold text-(--color-text-primary)">
-                          Customer: {acceptedJob.customerName}
-                        </p>
-                        <p className="text-xs text-(--color-text-secondary) mt-1">{acceptedJob.customerPhone}</p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="rounded-2xl border border-(--color-border) bg-white p-3">
-                          <p className="text-xs text-(--color-text-secondary)">Distance</p>
-                          <p className="text-lg font-bold text-(--color-primary) mt-1">{acceptedJob.distance} km</p>
-                        </div>
-                        <div className="rounded-2xl border border-(--color-border) bg-white p-3">
-                          <p className="text-xs text-(--color-text-secondary)">ETA</p>
-                          <p className="text-lg font-bold text-(--color-primary) mt-1">{acceptedJob.pickupETA}</p>
-                        </div>
-                      </div>
-
-                      <div className="rounded-3xl border border-(--color-border) bg-gradient-to-br from-blue-50 to-white p-4">
-                        <p className="text-xs uppercase tracking-[0.12em] text-(--color-text-secondary)">Fare</p>
-                        <p className="text-2xl font-bold text-(--color-primary) mt-2">
-                          ₦{acceptedJob.amount.toLocaleString()}
-                        </p>
-                      </div>
-
-                      <div className="flex gap-3 pt-2">
-                        <GhostButton
-                          className="flex-1 rounded-3xl"
-                          onClick={() => handleCall(acceptedJob.customerPhone)}
-                        >
-                          Call
-                        </GhostButton>
-                        <PrimaryButton
-                          className="flex-1 rounded-3xl"
-                          onClick={() => {
-                            console.log("Complete trip", acceptedJob);
-                            setAcceptedJob(null);
-                            setSheetState("collapsed");
-                          }}
-                        >
-                          Complete
-                        </PrimaryButton>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="px-5 pb-6 space-y-3">
-                      <div>
-                        <p className="text-sm font-semibold uppercase tracking-[0.32em] text-(--color-text-secondary)">
-                          Available Jobs
-                        </p>
-                        <h2 className="text-2xl font-bold text-(--color-text-primary) mt-2">
-                          {nearbyRequests.length} request{nearbyRequests.length !== 1 ? "s" : ""}
-                        </h2>
-                      </div>
-
-                      {nearbyRequests.map((request) => (
-                        <motion.button
-                          key={request.id}
-                          type="button"
-                          onClick={() => setSelectedRequest(request)}
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                          className="w-full text-left rounded-3xl border-2 border-(--color-border) bg-white p-4 transition"
-                        >
-                          <div className="space-y-2">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <p className="text-xs font-bold uppercase text-(--color-primary)">
-                                  {request.vehicleType} • TAP FOR DETAILS
-                                </p>
-                                <p className="text-sm font-semibold text-(--color-text-primary) mt-1">
-                                  {request.pickup} → {request.dropoff}
-                                </p>
-                              </div>
-                              <p className="text-lg font-bold text-(--color-primary)">
-                                ₦{request.amount.toLocaleString()}
-                              </p>
-                            </div>
-                            <div className="flex items-center justify-between text-xs text-(--color-text-secondary)">
-                              <span>{request.distance} km • {request.pickupETA}</span>
-                              <span className="font-semibold text-green-600">● Available</span>
-                            </div>
-                          </div>
-                        </motion.button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Request Detail Modal */}
-      {selectedRequest && (
+      {/* ── Earnings pill (only when online) ─────────────────────────────── */}
+      {isLoaded && isOnline && jobState === "idle" && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-60 bg-black/50 flex items-end"
-          onClick={() => setSelectedRequest(null)}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="absolute top-16 left-4 z-30 rounded-2xl bg-white px-4 py-2 shadow-md"
         >
-          <motion.div
-            initial={{ y: 400 }}
-            animate={{ y: 0 }}
-            exit={{ y: 400 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-4xl border border-(--color-border) bg-white p-6 max-h-[85vh] overflow-y-auto"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-(--color-text-primary)">
-                {selectedRequest.vehicleType} Requested
-              </h2>
-              <button
-                onClick={() => setSelectedRequest(null)}
-                className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 max-w-md mx-auto">
-              <div className="rounded-2xl border border-(--color-border) bg-slate-50 p-4 space-y-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
-                    Pickup Location
-                  </p>
-                  <p className="text-sm font-semibold text-(--color-text-primary) mt-1">
-                    {selectedRequest.pickup}
-                  </p>
-                </div>
-                <div className="border-l-2 border-dashed border-(--color-border) pl-3 ml-0">
-                  <p className="text-xs text-(--color-text-secondary)">ETA: {selectedRequest.pickupETA}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
-                    Dropoff Location
-                  </p>
-                  <p className="text-sm font-semibold text-(--color-text-primary) mt-1">
-                    {selectedRequest.dropoff}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-(--color-border) bg-white p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
-                    Distance
-                  </p>
-                  <p className="text-xl font-bold text-(--color-primary) mt-1">{selectedRequest.distance} km</p>
-                </div>
-                <div className="rounded-2xl border border-(--color-border) bg-white p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
-                    Duration
-                  </p>
-                  <p className="text-xl font-bold text-(--color-primary) mt-1">{selectedRequest.tripDuration}</p>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-(--color-border) bg-gradient-to-br from-blue-50 to-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-(--color-text-secondary)">
-                  Trip Fare
-                </p>
-                <p className="text-3xl font-bold text-(--color-primary) mt-2">
-                  ₦{selectedRequest.amount.toLocaleString()}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-(--color-border) bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary) mb-2">
-                  Parcel Type
-                </p>
-                <p className="text-sm font-semibold text-(--color-text-primary)">
-                  {selectedRequest.parcelType}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-(--color-border) bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary) mb-2">
-                  Customer
-                </p>
-                <p className="text-sm font-semibold text-(--color-text-primary)">
-                  {selectedRequest.customerName}
-                </p>
-                <p className="text-xs text-(--color-text-secondary) mt-1">{selectedRequest.customerPhone}</p>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <GhostButton
-                  type="button"
-                  className="flex-1 rounded-3xl flex items-center justify-center gap-2"
-                  onClick={() => handleCall(selectedRequest.customerPhone)}
-                >
-                  <Phone className="h-4 w-4" />
-                  Call Customer
-                </GhostButton>
-                <GhostButton
-                  type="button"
-                  className="flex-1 rounded-3xl"
-                  onClick={() => handleReject(selectedRequest)}
-                >
-                  Reject
-                </GhostButton>
-                <PrimaryButton
-                  type="button"
-                  className="flex-1 rounded-3xl"
-                  onClick={() => {
-                    handleAccept(selectedRequest);
-                    setSelectedRequest(null);
-                  }}
-                >
-                  Accept
-                </PrimaryButton>
-              </div>
-            </div>
-          </motion.div>
+          <p className="text-xs text-slate-400">Today</p>
+          <p className="text-base font-bold text-[#002A98]">₦{earningsToday.toLocaleString()}</p>
         </motion.div>
       )}
-    </div>
+
+      {/* ── Location overlay (same pattern as passenger side) ────────────── */}
+      {isLoaded && (
+        <DriverLocationOverlay
+          isOpen={showLocationOverlay}
+          onClose={handleLocationClose}
+          onLocationResolved={handleLocationResolved}
+        />
+      )}
+
+      {/* ── Job sheet — only visible when online ─────────────────────────── */}
+      {isLoaded && (
+        <DriverJobSheet
+          isOpen={isOnline || jobState !== "idle"}
+          jobs={jobs}
+          activeJob={activeJob}
+          jobState={jobState}
+          onAccept={handleAccept}
+          onReject={handleReject}
+          onComplete={handleComplete}
+          onCall={handleCall}
+        />
+      )}
+    </DriverDashboardLayout>
   );
 }
