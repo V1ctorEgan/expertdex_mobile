@@ -57,6 +57,7 @@ import { CompanyDeliveryDetails } from "../../roles/company/pages/CompanyDeliver
 import { CompanyPayments } from "../../roles/company/pages/CompanyPayments.jsx";
 import { CompanyReports } from "../../roles/company/pages/CompanyReports.jsx";
 import { CompanySettings } from "../../roles/company/pages/CompanySettings.jsx";
+import { CompanyVehicles } from "../../roles/company/pages/CompanyVehicles.jsx";
 import { DriverActivityActivePage } from "../../roles/driver/pages/DriverActivityActivePage.jsx";
 import { DriverActivityCompletedPage } from "../../roles/driver/pages/DriverActivityCompletedPage.jsx";
 import { DriverDeliveryDetailsPage } from "../../roles/driver/pages/DriverDeliveryDetailsPage.jsx";
@@ -109,6 +110,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <CompanyDashboardHome /> },
       { path: "dashboard", element: <CompanyDashboardHome /> },
+      { path: "vehicles", element: <CompanyVehicles /> },
       { path: "fleet", element: <CompanyFleet /> },
       { path: "drivers", element: <CompanyDrivers /> },
       { path: "drivers/:id", element: <CompanyDriverDetails /> },

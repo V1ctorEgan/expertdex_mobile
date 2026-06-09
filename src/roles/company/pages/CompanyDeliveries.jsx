@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Truck, User } from "lucide-react";
+import { MapPin, Truck, User, Phone } from "lucide-react";
 import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
+import { Button } from "../../../components/common/Button.jsx";
 import { MOCK_DELIVERIES } from "../../../data/company/mockData.js";
 import { COMPANY_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
@@ -47,14 +48,7 @@ export function CompanyDeliveries() {
       {/* Delivery Cards */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {filteredDeliveries.map((delivery) => (
-          <SurfaceCard
-            key={delivery.id}
-            padding="p-6"
-            className="cursor-pointer hover:shadow-lg transition-shadow"
-            onClick={() =>
-              navigate(COMPANY_ROUTE_PATHS.DELIVERY_DETAILS(delivery.id))
-            }
-          >
+          <SurfaceCard key={delivery.id} padding="p-6">
             <div className="flex justify-between items-start">
               <h3 className="font-bold text-[var(--color-text-primary)]">
                 Order #{delivery.id}
@@ -116,6 +110,28 @@ export function CompanyDeliveries() {
                   {delivery.price}
                 </p>
               </div>
+            </div>
+            <div className="mt-4 flex gap-3">
+              <Button
+                variant="outline"
+                fullWidth
+                onClick={() =>
+                  navigate(COMPANY_ROUTE_PATHS.DELIVERY_DETAILS(delivery.id))
+                }
+              >
+                View Details
+              </Button>
+              {delivery.driverPhone && (
+                <a
+                  href={`tel:${delivery.driverPhone}`}
+                  className="flex-1"
+                >
+                  <Button fullWidth>
+                    <Phone className="h-4 w-4 mr-2" />
+                    Call Driver
+                  </Button>
+                </a>
+              )}
             </div>
           </SurfaceCard>
         ))}

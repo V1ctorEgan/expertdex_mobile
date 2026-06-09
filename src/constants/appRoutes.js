@@ -61,6 +61,7 @@ export const COMPANY_ROUTE_PATHS = {
   REGISTER: "/company/register",
   OTP: "/company/otp",
   DASHBOARD: "/company/dashboard",
+  VEHICLES: "/company/vehicles",
   FLEET: "/company/fleet",
   DRIVERS: "/company/drivers",
   DRIVER_DETAILS: (id) => `/company/drivers/${id}`,

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Home,
   Truck,
+  Car,
   Users,
   MapPin,
   Briefcase,
@@ -18,6 +19,7 @@ import { COMPANY_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
 const desktopNavItems = [
   { to: COMPANY_ROUTE_PATHS.DASHBOARD, label: "Dashboard", icon: Home },
+  { to: COMPANY_ROUTE_PATHS.VEHICLES, label: "Vehicles", icon: Car },
   { to: COMPANY_ROUTE_PATHS.FLEET, label: "Fleet", icon: Truck },
   { to: COMPANY_ROUTE_PATHS.DRIVERS, label: "Drivers", icon: Users },
   { to: COMPANY_ROUTE_PATHS.TRACKING, label: "Tracking", icon: MapPin },

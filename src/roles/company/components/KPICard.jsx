@@ -1,6 +1,9 @@
-export function KPICard({ title, value, icon: Icon }) {
+export function KPICard({ title, value, icon: Icon, onClick, className = "" }) {
   return (
-    <div className="rounded-2xl bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] ring-1 ring-[var(--color-border)]">
+    <div
+      onClick={onClick}
+      className={`rounded-2xl bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] ring-1 ring-[var(--color-border)] transition-all ${onClick ? "cursor-pointer hover:shadow-lg hover:ring-[var(--color-primary)]" : ""} ${className}`}
+    >
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium text-[var(--color-text-secondary)]">
