@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { MOCK_COMPANY_PROFILE } from "../../../data/company/mockData.js";
+import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
+import { Button } from "../../../components/common/Button.jsx";
+import { MOCK_COMPANY_INFO } from "../../../data/company/mockData.js";
 
 export function CompanySettings() {
-  const [profile, setProfile] = useState(MOCK_COMPANY_PROFILE);
+  const [formData, setFormData] = useState(MOCK_COMPANY_INFO);
   const [isEditing, setIsEditing] = useState(false);
 
-  const handleSave = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Saving profile:", profile);
+    console.log("Save Company Info:", formData);
     setIsEditing(false);
   };
 
@@ -15,98 +17,116 @@ export function CompanySettings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-          <p className="text-gray-600">Manage your company profile</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            Settings
+          </h1>
+          <p className="text-[var(--color-text-secondary)]">
+            Manage company information
+          </p>
         </div>
-        <button
+        <Button
+          variant={isEditing ? "outline" : "primary"}
+          fullWidth={false}
           onClick={() => setIsEditing(!isEditing)}
-          className="rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700"
         >
           {isEditing ? "Cancel" : "Edit Profile"}
-        </button>
+        </Button>
       </div>
 
-      {/* Company Profile Form */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-6 text-lg font-semibold text-gray-900">Company Profile</h2>
-        <form onSubmit={handleSave} className="space-y-4">
+      <SurfaceCard padding="p-6">
+        <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-6">
+          Company Information
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Company Logo</label>
+            <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+              Company Name
+            </label>
             {isEditing ? (
               <input
                 type="text"
-                value={profile.logo}
-                onChange={(e) => setProfile({ ...profile, logo: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
+                required
               />
             ) : (
-              <img src={profile.logo} alt="Company Logo" className="h-20 w-20 rounded-lg object-cover" />
+              <p className="text-lg text-[var(--color-text-primary)]">
+                {formData.name}
+              </p>
             )}
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Company Name</label>
-            {isEditing ? (
-              <input
-                type="text"
-                value={profile.name}
-                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2"
-              />
-            ) : (
-              <p className="text-gray-900">{profile.name}</p>
-            )}
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Email</label>
+            <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+              Email
+            </label>
             {isEditing ? (
               <input
                 type="email"
-                value={profile.email}
-                onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2"
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
+                required
               />
             ) : (
-              <p className="text-gray-900">{profile.email}</p>
+              <p className="text-lg text-[var(--color-text-primary)]">
+                {formData.email}
+              </p>
             )}
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Phone</label>
+            <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+              Phone
+            </label>
             {isEditing ? (
               <input
                 type="tel"
-                value={profile.phone}
-                onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2"
+                value={formData.phone}
+                onChange={(e) =>
+                  setFormData({ ...formData, phone: e.target.value })
+                }
+                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
+                required
               />
             ) : (
-              <p className="text-gray-900">{profile.phone}</p>
+              <p className="text-lg text-[var(--color-text-primary)]">
+                {formData.phone}
+              </p>
             )}
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Address</label>
+            <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+              Address
+            </label>
             {isEditing ? (
               <textarea
-                value={profile.address}
-                onChange={(e) => setProfile({ ...profile, address: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2"
+                value={formData.address}
+                onChange={(e) =>
+                  setFormData({ ...formData, address: e.target.value })
+                }
+                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
                 rows={3}
+                required
               />
             ) : (
-              <p className="text-gray-900">{profile.address}</p>
+              <p className="text-lg text-[var(--color-text-primary)]">
+                {formData.address}
+              </p>
             )}
           </div>
           {isEditing && (
             <div className="pt-4">
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700"
-              >
+              <Button type="submit" fullWidth>
                 Save Changes
-              </button>
+              </Button>
             </div>
           )}
         </form>
-      </div>
+      </SurfaceCard>
     </div>
   );
 }

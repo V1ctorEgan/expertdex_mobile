@@ -45,12 +45,16 @@ import { DriverActivityPage } from "../../roles/driver/pages/DriverActivityPage.
 import { CompanyAuthEntry } from "../../roles/company/pages/CompanyAuthEntry.jsx";
 import { CompanyRegisterEnterprise } from "../../roles/company/pages/CompanyRegisterEnterprise.jsx";
 import { CompanyOTPVerification } from "../../roles/company/pages/CompanyOTPVerification.jsx";
-import { CompanyAppLayout } from "../../roles/company/layouts/CompanyAppLayout.jsx";
+import { CompanyLayout } from "../../roles/company/layouts/CompanyLayout.jsx";
 import { CompanyDashboardHome } from "../../roles/company/pages/CompanyDashboardHome.jsx";
 import { CompanyFleet } from "../../roles/company/pages/CompanyFleet.jsx";
 import { CompanyDrivers } from "../../roles/company/pages/CompanyDrivers.jsx";
-import { CompanyJobs } from "../../roles/company/pages/CompanyJobs.jsx";
-import { CompanyPayouts } from "../../roles/company/pages/CompanyPayouts.jsx";
+import { CompanyDriverDetails } from "../../roles/company/pages/CompanyDriverDetails.jsx";
+import { CompanyPayDriver } from "../../roles/company/pages/CompanyPayDriver.jsx";
+import { CompanyTracking } from "../../roles/company/pages/CompanyTracking.jsx";
+import { CompanyDeliveries } from "../../roles/company/pages/CompanyDeliveries.jsx";
+import { CompanyDeliveryDetails } from "../../roles/company/pages/CompanyDeliveryDetails.jsx";
+import { CompanyPayments } from "../../roles/company/pages/CompanyPayments.jsx";
 import { CompanyReports } from "../../roles/company/pages/CompanyReports.jsx";
 import { CompanySettings } from "../../roles/company/pages/CompanySettings.jsx";
 import { DriverActivityActivePage } from "../../roles/driver/pages/DriverActivityActivePage.jsx";
@@ -101,14 +105,18 @@ export const router = createBrowserRouter([
   },
   {
     path: "/company",
-    element: <CompanyAppLayout />,
+    element: <CompanyLayout />,
     children: [
       { index: true, element: <CompanyDashboardHome /> },
       { path: "dashboard", element: <CompanyDashboardHome /> },
       { path: "fleet", element: <CompanyFleet /> },
       { path: "drivers", element: <CompanyDrivers /> },
-      { path: "jobs", element: <CompanyJobs /> },
-      { path: "payouts", element: <CompanyPayouts /> },
+      { path: "drivers/:id", element: <CompanyDriverDetails /> },
+      { path: "drivers/:id/pay", element: <CompanyPayDriver /> },
+      { path: "tracking", element: <CompanyTracking /> },
+      { path: "deliveries", element: <CompanyDeliveries /> },
+      { path: "deliveries/:id", element: <CompanyDeliveryDetails /> },
+      { path: "payments", element: <CompanyPayments /> },
       { path: "reports", element: <CompanyReports /> },
       { path: "settings", element: <CompanySettings /> },
     ],

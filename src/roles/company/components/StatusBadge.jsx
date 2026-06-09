@@ -1,17 +1,24 @@
+import { StatusPill } from "../../../components/ui/StatusPill.jsx";
+
 export function StatusBadge({ status }) {
-  const styles = {
-    Active: "bg-green-100 text-green-800",
-    "In Maintenance": "bg-yellow-100 text-yellow-800",
-    Suspended: "bg-red-100 text-red-800",
-    Completed: "bg-blue-100 text-blue-800",
-    Cancelled: "bg-gray-100 text-gray-800",
+  const getTone = () => {
+    switch (status) {
+      case "Active":
+        return "success";
+      case "In Maintenance":
+        return "warning";
+      case "Suspended":
+        return "neutral";
+      case "Completed":
+        return "success";
+      case "Pending":
+        return "neutral";
+      case "Cancelled":
+        return "warning";
+      default:
+        return "neutral";
+    }
   };
 
-  const className = styles[status] || "bg-gray-100 text-gray-800";
-
-  return (
-    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${className}`}>
-      {status}
-    </span>
-  );
+  return <StatusPill tone={getTone()}>{status}</StatusPill>;
 }
