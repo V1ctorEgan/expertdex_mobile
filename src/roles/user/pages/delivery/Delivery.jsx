@@ -66,7 +66,7 @@ export function Delivery() {
           ‹ Back
         </button> */}
 
-        <div className="flex gap-3">
+        <div className="flex border rounded-full border-black/10">
           <button
             type="button"
             onClick={() => setActiveTab("upcoming")}

@@ -28,7 +28,7 @@ const roleCards = [
   },
 ];
 
-export function UserAuth() {
+export function   UserAuth() {
   const { role } = useParams();
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState(role ?? "");
@@ -84,15 +84,21 @@ export function UserAuth() {
   }
 
   return (
-    <div className="w-full bg-[var(--color-background)]">
+   <div className="min-h-screen w-full bg-[url('/image/bgimage.png')] bg-cover bg-center bg-no-repeat">
       {/* Main Content */}
-      <div className="flex w-full flex-col items-center px-4 sm:px-5">
-        <div className="w-full max-w-md">
+      <div className="flex w-full flex-col  items-center px-2 sm:px-5">
+        <div className="w-full max-w-md ">
+
+          <div>
+
+
+
+          </div>
           <AppLogo size="lg" showText={false} />
 
           {onRoleSelectionScreen ? (
             // Role Selection Screen
-            <div className="space-y-6">
+            <div className="space-y-6 bg-white/10 px-3  rounded-xl   py-2">
               <div className="space-y-2">
                 <h1 className="text-center text-2xl font-black text-[var(--color-text-primary)]">
                   Welcome to Findhaul
@@ -159,7 +165,7 @@ export function UserAuth() {
             </div>
           ) : (
             // Authentication Screen
-            <div className="space-y-6">
+            <div className="space-y-6 bg-white/10 px-2  rounded-xl   py-2">
               <div className="space-y-2">
                 <h1 className="text-center text-2xl font-black text-[var(--color-text-primary)]">
                   {tab === "login" ? "Welcome Back" : "Create an Account"}

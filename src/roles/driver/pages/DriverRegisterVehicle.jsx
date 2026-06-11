@@ -7,12 +7,12 @@ import { DriverUploadField } from "../auth/components/DriverUploadField.jsx";
 import { DRIVER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
 const VEHICLE_CATEGORIES = [
-  { key: "vans", label: "Vans" },
-  { key: "pickup", label: "Pickup Trucks" },
-  { key: "box", label: "Box Trucks" },
-  { key: "dyna", label: "Dyna Trucks" },
-  { key: "flatbed", label: "Flatbed Trucks" },
-  { key: "safeloader", label: "Safe-loader Trucks" },
+  // { key: "vans", label: "Vans" ,image:'/image/vanimages/Vanimage.png'},
+  // { key: "pickup", label: "Pickup Trucks",image:'/image/vanimages/pickuptruck.png' },
+  // { key: "box", label: "Box Trucks",image:'/image/vanimages/box.png' },
+  { key: "dyna", label: "Dyna Trucks" ,image:'/image/vanimages/dyna.png'},
+  { key: "flatbed", label: "Flatbed Trucks",image:'/image/vanimages/flatbed.png' },
+  // { key: "safeloader", label: "Safe-loader Trucks" ,image:'/image/vanimages/safeloader.png'},
 ];
 
 const VEHICLE_TYPES = {
@@ -96,6 +96,14 @@ export function DriverRegisterVehicle() {
                     }`}
                   >
                     {/* let the image be on the left side of the text and the text should be aligned to the left as well, you can achieve this by using flexbox. wrap the image and text in a div with display: flex, then set the image to have a fixed width and height, and add some margin to the right of the image to create space between the image and text. this way, the image will be on the left side of the button, and the text will be aligned to the left, creating a visually appealing layout for each vehicle category option. */}
+                    <div className="w-full text-center flex justify-center">
+                    <img
+                      src={category.image}
+                      alt={category.label}
+                      className="h-7 w-15 mr-2"
+                    />
+
+                    </div>
                     {category.label}
                   </button>
                 ))}

@@ -42,11 +42,11 @@ export function PaymentHistory() {
 
   return (
     <PageScaffold title="Payment History">
-      <div className="space-y-4 pb-24">
+      <div className="space-y-4 pb-24 ">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#002A98]"
+          className="inline-flex items-center gap-2 text-sm font-semibold  text-[#002A98]"
         >
           ‹ Back
         </button>

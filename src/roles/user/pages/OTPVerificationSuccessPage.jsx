@@ -9,7 +9,7 @@ export function OTPVerificationSuccessPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen  py-8">
+    <div className="min-h-screen  py-8 bg-[url('/image/bgimage.png')] bg-cover bg-center bg-no-repeat">
       <section className="mx-auto w-full max-w-sm rounded-[28px]   ">
         <div className="mb-8 flex justify-center items-center ">
       
@@ -17,7 +17,7 @@ export function OTPVerificationSuccessPage() {
    
         </div>
 
-        <div className="rounded-3xl bg-white p-6 text-center shadow-xl">
+        <div className="rounded-3xl bg-white/10 p-6 text-center shadow-xl">
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
             <CircleCheckBig className="h-11 w-11 text-emerald-600" />
           </div>

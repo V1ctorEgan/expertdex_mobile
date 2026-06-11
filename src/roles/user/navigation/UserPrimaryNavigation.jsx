@@ -5,10 +5,10 @@ import { userPrimaryNavigationItems } from "../../../constants/userNavigationIte
 export function UserPrimaryNavigation() {
   return (
     <nav
-      className="sticky bottom-0 z-20 border-t border-[var(--color-border)]/90 bg-[var(--color-surface)]/95 px-2 py-2 backdrop-blur-md supports-[backdrop-filter]:bg-[var(--color-surface)]/85"
+      className="sticky bottom-0 z-20 border-t border-[var(--color-border)]/90  px-2 py-2 backdrop-blur-md supports-[backdrop-filter]:bg-[var(--color-surface)]/85"
       aria-label="Primary"
     >
-      <div className="mx-auto flex max-w-md items-stretch justify-between gap-1">
+      <div className="mx-auto flex max-w-md items-stretch justify-between gap-1 ">
         {userPrimaryNavigationItems.map(({ key, label, to, icon: Icon }) => (
           <NavLink
             key={key}

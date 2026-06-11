@@ -83,14 +83,17 @@ export function OTPVerificationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover bg-center bg-no-repeat">
       <div className="mx-auto w-full max-w-md">
-        <div className=" bg-white px-6 py-8 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)]" >
+        <div className="  px-6 py-8 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.18)] " >
           <div className="mb-6 flex items-center justify-center">
             <AppLogo size="lg" showText={false} />
           </div>
 
-          <div className="space-y-4 text-center">
+
+          <div className="bg-white/10 rounded-xl px-2 py-2">
+
+          <div className="space-y-4 text-center ">
             <h1 className="text-2xl font-bold text-slate-900">OTP Verification</h1>
             <p className="text-sm leading-6 text-slate-600">
               Enter the six-digit code sent to +234 803 555 0142.
@@ -98,7 +101,7 @@ export function OTPVerificationPage() {
           </div>
 
           <div className="mt-8 space-y-5">
-            <div className="  p-5 shadow-sm  " style={{ borderRadius: "28px" }}>
+            <div className="  p-5 shadow-sm border border-black/10 " style={{ borderRadius: "28px" }}>
               <div className="flex justify-between gap-3">
                 {digits.map((digit, index) => (
                   <input
@@ -112,7 +115,7 @@ export function OTPVerificationPage() {
                     onChange={(event) => updateDigit(index, event.target.value)}
                     onKeyDown={(event) => handleKeyDown(index, event)}
                     onPaste={handlePaste}
-                    className="h-14 w-full rounded-3xl border border-slate-200 bg-white text-center text-2xl font-semibold text-slate-900 shadow-sm outline-none transition focus:border-[#002A98] focus:ring-2 focus:ring-[#002A98]/20"
+                    className="h-14 w-full rounded-3xl border border-slate-100 bg-white text-center text-2xl font-semibold text-slate-900 shadow-sm outline-none transition focus:border-[#002A98] focus:ring-2 focus:ring-[#002A98]/20"
                   />
                 ))}
               </div>
@@ -136,6 +139,9 @@ export function OTPVerificationPage() {
               </GhostButton>
             </div>
           </div>
+
+          </div>
+
         </div>
       </div>
     </div>

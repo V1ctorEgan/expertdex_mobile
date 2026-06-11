@@ -18,7 +18,7 @@ export function CompanyAuthEntry() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen ">
       <div className="px-4 py-6">
         <div className="mx-auto max-w-md space-y-6">
           <button
