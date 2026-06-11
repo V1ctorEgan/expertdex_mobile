@@ -129,6 +129,7 @@ export function CompanyLayout() {
         {/* Top Navbar */}
         <header className="flex h-16 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-5 lg:px-8">
           <div className="flex items-center">
+            {/* make like what ever the company logo is should be here and display the logo of what the company saved and be there  */}
             <button
               onClick={() => setSidebarOpen(true)}
               className="mr-3 p-2 text-[var(--color-text-secondary)] lg:hidden"

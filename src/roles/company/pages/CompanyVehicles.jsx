@@ -134,6 +134,8 @@ export function CompanyVehicles() {
               </div>
             </div>
             <div className="mt-4 flex gap-2">
+
+              {/* make sure that the view and the  edit button are working and delete this after you have fixed it  */}
               <Button
                 variant="outline"
                 fullWidth
@@ -242,6 +244,10 @@ export function CompanyVehicles() {
                   required
                 />
               </div>
+
+              {/* please i want you to remove the assign driver , this is only meant for the fleet section and update so that it doesnt need the assign option of the driver and delete this text after you are done fixing it  */}
+
+
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
                   Assign Driver

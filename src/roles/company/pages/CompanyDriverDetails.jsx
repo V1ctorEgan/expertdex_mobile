@@ -98,14 +98,16 @@ export function CompanyDriverDetails() {
         </div>
 
         <div className="mt-6 flex gap-3 flex-wrap">
-          <Button
+
+          {/* since the edit is in the driver so remove this edit from here and delete this text from here .  */}
+          {/* <Button
             variant="outline"
             fullWidth={false}
             onClick={() => console.log("Edit Driver:", driver.id)}
           >
             <Edit className="h-4 w-4 mr-2" />
             Edit Driver
-          </Button>
+          </Button> */}
           <Button
             variant="secondary"
             fullWidth={false}
@@ -123,7 +125,9 @@ export function CompanyDriverDetails() {
               </>
             )}
           </Button>
-          <Button
+
+          {/* and this pay driver should just be for the payment section and delete this text when you are done fixing this issues  */}
+          {/* <Button
             fullWidth={false}
             onClick={() =>
               navigate(COMPANY_ROUTE_PATHS.PAY_DRIVER(driver.id))
@@ -131,7 +135,7 @@ export function CompanyDriverDetails() {
           >
             <DollarSign className="h-4 w-4 mr-2" />
             Pay Driver
-          </Button>
+          </Button> */}
         </div>
       </SurfaceCard>
     </div>

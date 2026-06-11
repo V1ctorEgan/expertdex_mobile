@@ -168,6 +168,8 @@ export function CompanyFleet() {
               </div>
             </div>
             <div className="mt-4 flex gap-2">
+
+              {/* make sure that the view button is working and delete the text after you have fixed this issues  */}
               <Button
                 variant="outline"
                 fullWidth
@@ -176,6 +178,9 @@ export function CompanyFleet() {
                 <Eye className="h-4 w-4 mr-2" />
                 View
               </Button>
+
+
+
               <Button
                 variant="outline"
                 fullWidth
@@ -213,6 +218,8 @@ export function CompanyFleet() {
             <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-6">
               Assign Vehicle
             </h2>
+
+            {/* i want the form to have the dropdown list of the vehicle the company has saved in the db or in the vehicle section and the same as the driver .  */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
@@ -339,6 +346,10 @@ export function CompanyFleet() {
             <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-6">
               Edit Vehicle
             </h2>
+
+            {/* the edit button have the dropdown list of the driver and the dropdown of the vehicle and make sure the admin knows that the driver or the vehicle has been assigned and fix this after you have fixed it  */}
+
+
             <form onSubmit={handleEditSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">

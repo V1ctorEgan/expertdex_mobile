@@ -171,6 +171,11 @@ export function CompanyDrivers() {
                 <Eye className="h-4 w-4 mr-2" />
                 View
               </Button>
+
+
+              {/* make the edit button work and make it that if the driver is assigned a car , it should show assigned driver and what vehicle he was asigned to and delete this after you are done fixing the problem  */}
+
+
               <Button
                 variant="outline"
                 fullWidth

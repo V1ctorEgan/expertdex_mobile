@@ -156,13 +156,13 @@ export const MOCK_DELIVERIES = [
 ];
 
 export const MOCK_DELIVERY_TREND = [
-  { day: "Mon", count: 12 },
-  { day: "Tue", count: 18 },
+  { day: "Mon", count: 0 },
+  { day: "Tue", count: 0 },
   { day: "Wed", count: 15 },
   { day: "Thu", count: 22 },
   { day: "Fri", count: 25 },
   { day: "Sat", count: 19 },
-  { day: "Sun", count: 14 },
+  { day: "Sun", count: 0 },
 ];
 
 export const MOCK_TRACKING_MARKERS = [
