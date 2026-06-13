@@ -49,13 +49,13 @@ export function DriverUploadField({
   return (
     <div className="space-y-3 text-sm">
       <div className="flex items-center justify-between">
-        <label className="font-semibold text-(--color-text-primary)">{label}</label>
-        {required && <span className="text-xs font-medium text-(--color-primary)">Required</span>}
+        <label className="font-semibold text-white/70">{label}</label>
+        {required && <span className="text-xs font-medium text-red-600 ">Required</span>}
       </div>
 
       <label
         htmlFor={fieldId}
-        className="group block rounded-3xl border border-dashed border-(--color-border) bg-(--color-surface) px-4 py-6 text-center transition hover:border-(--color-primary) hover:bg-white"
+        className="group block rounded-3xl border border-dashed border-(--color-border) bg-white px-4 py-6 text-center transition hover:border-(--color-primary) hover:bg-white"
         onDragOver={onDragOver}
         onDrop={onDrop}
       >
@@ -80,7 +80,7 @@ export function DriverUploadField({
           id={fieldId}
           type="file"
           accept={accept}
-          className="hidden"
+          className="hidden "
           onChange={(event) => {
             handleFile(event.target.files?.[0]);
           }}

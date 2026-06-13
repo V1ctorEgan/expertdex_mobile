@@ -24,8 +24,6 @@ import { DeleteAccount } from "../../roles/user/pages/profile/DeleteAccount.jsx"
 import { AccountDeleted } from "../../roles/user/pages/profile/AccountDeleted.jsx";
 import { PaymentHistory } from "../../roles/user/pages/PaymentHistory.jsx";
 import { TransactionDetails } from "../../roles/user/pages/payments/TransactionDetails.jsx";
-// import { ProfilePage } from "../../roles/user/pages/ProfilePage.jsx";
-// import { EditProfilePage } from "../../roles/user/pages/EditProfilePage.jsx";
 import { DashboardHome } from "../../roles/user/pages/DashboardHome.jsx";
 import { RouteSelection } from "../../roles/user/pages/RouteSelection.jsx";
 import { VehicleSelection } from "../../roles/user/pages/VehicleSelection.jsx";
@@ -58,6 +56,7 @@ import { CompanyPayments } from "../../roles/company/pages/CompanyPayments.jsx";
 import { CompanyReports } from "../../roles/company/pages/CompanyReports.jsx";
 import { CompanySettings } from "../../roles/company/pages/CompanySettings.jsx";
 import { CompanyVehicles } from "../../roles/company/pages/CompanyVehicles.jsx";
+import { CompanyPayDriverList } from "../../roles/company/pages/CompanyPayDriverList.jsx";
 import { DriverActivityActivePage } from "../../roles/driver/pages/DriverActivityActivePage.jsx";
 import { DriverActivityCompletedPage } from "../../roles/driver/pages/DriverActivityCompletedPage.jsx";
 import { DriverDeliveryDetailsPage } from "../../roles/driver/pages/DriverDeliveryDetailsPage.jsx";
@@ -78,8 +77,6 @@ export const router = createBrowserRouter([
   },
 
 { path: "/test-map", element: <TestMap /> },
-
-// Then visit: http://localhost:5173/test-map
   {
     path: USER_ROUTE_PATHS.SPLASH,
     element: <SplashPage />,
@@ -115,6 +112,7 @@ export const router = createBrowserRouter([
       { path: "drivers", element: <CompanyDrivers /> },
       { path: "drivers/:id", element: <CompanyDriverDetails /> },
       { path: "drivers/:id/pay", element: <CompanyPayDriver /> },
+      { path: "pay-driver", element: <CompanyPayDriverList /> },
       { path: "tracking", element: <CompanyTracking /> },
       { path: "deliveries", element: <CompanyDeliveries /> },
       { path: "deliveries/:id", element: <CompanyDeliveryDetails /> },
@@ -143,14 +141,7 @@ export const router = createBrowserRouter([
     path: DRIVER_ROUTE_PATHS.AUTH_PROCESSING,
     element: <DriverAuthProcessing />,
   },
-  // {
-  //   path: "/location-access",
-  //   element: <LocationAccess />,
-  // },
-  // {
-  //   path: "/home",
-  //   element: <Home />,
-  // },
+
   {
     path: "/route-selection",
     element: <RouteSelection />,
@@ -181,10 +172,7 @@ export const router = createBrowserRouter([
       { path: "otp-success", element: <OTPVerificationSuccessPage /> },
       { path: "dashboard", element: <DashboardHome /> },
       { path: "vehicle-selection", element: <VehicleSelection /> },
-
-      // i should check out and delete the vehicle selection page and component if not needed anymore, since we have a new one now
       { path: "vehicle", element: <VehicleSelectionPage/> },
-     
       { path: "request-truck", element: <RequestTruckPage /> },
       { path: "requests/:requestId", element: <RequestDetailsPage /> },
       { path: "tracking/:shipmentId", element: <TrackingPage /> },
@@ -201,8 +189,6 @@ export const router = createBrowserRouter([
       { path: "profile/account-deleted", element: <AccountDeleted /> },
       { path: "payments", element: <PaymentHistory /> },
       { path: "payments/:transactionId", element: <TransactionDetails /> },
-      // { path: "profile", element: <ProfilePage /> },
-      // { path: "profile/edit", element: <EditProfilePage /> },
     ],
   },
   {

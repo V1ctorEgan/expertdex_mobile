@@ -22,7 +22,7 @@ export function Input({
     <div className={`space-y-2 text-sm ${className}`}>
       {label && (
         <label
-          className="block font-semibold text-[var(--color-text-primary)]"
+          className="block font-semibold text-white"
           htmlFor={id}
         >
           {label}

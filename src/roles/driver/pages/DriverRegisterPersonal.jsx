@@ -36,13 +36,13 @@ export function DriverRegisterPersonal() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat">
       {/* Fixed Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className=" top-0 z-20  bg-white px-4 py-4"
+        className=" top-0 z-20   px-4 py-4"
       >
         <div className="mx-auto max-w-md">
           <button
@@ -53,8 +53,8 @@ export function DriverRegisterPersonal() {
             <ArrowLeft className="h-5 w-5" />
           </button>
         </div>
-        <div className="mx-auto max-w-md space-y-3 text-center mt-3">
-          <AppLogo size="sm" showText={false} />
+        <div className="mx-auto max-w-md space-y-1 text-center ">
+          <AppLogo size="lg" showText={false} />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
               Step 1 of 3
@@ -144,7 +144,7 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.15 }}
-        className="bg-white px-4 py-4"
+        className="px-4 py-4"
       >
         <div className="mx-auto max-w-md space-y-4">
           <PrimaryButton
@@ -156,7 +156,7 @@ export function DriverRegisterPersonal() {
             Next: Vehicle Details
           </PrimaryButton>
 
-          <div className="rounded-4xl border border-(--color-border) bg-white p-4 text-center text-sm text-(--color-text-secondary)">
+          <div className="rounded-4xl border border-(--color-border)/10  p-4 text-center text-sm text-(--color-text-secondary)">
             <p>or continue with</p>
             <button
               type="button"

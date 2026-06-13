@@ -84,7 +84,7 @@ export function   UserAuth() {
   }
 
   return (
-   <div className="min-h-screen w-full bg-[url('/image/bgimage.png')] bg-cover bg-center bg-no-repeat">
+   <div className="min-h-screen w-full bg-[url('/image/bgimage.png')]  bg-cover bg-center bg-no-repeat">
       {/* Main Content */}
       <div className="flex w-full flex-col  items-center px-2 sm:px-5">
         <div className="w-full max-w-md ">

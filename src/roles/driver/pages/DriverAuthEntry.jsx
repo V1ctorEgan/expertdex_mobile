@@ -30,19 +30,22 @@ export function DriverAuthEntry() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+
+    <div className="bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat">
+
+    <div className="min-h-screen flex flex-col   ">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="bg-white px-4 py-6 border-b border-(--color-border)"
+        className=" px-4 py-6 "
       >
-        <div className="mx-auto max-w-md space-y-4">
+        <div className="mx-auto max-w-md space-y-4 ">
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={() => navigate(USER_ROUTE_PATHS.LOGIN)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-(--color-border) text-(--color-text-primary) transition hover:bg-(--color-background)"
+              className="flex h-10 w-10 items-center text-white justify-center rounded-lg border border-white/10 transition hover:bg-(--color-background)"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
@@ -51,8 +54,15 @@ export function DriverAuthEntry() {
             </div>
             <div className="w-10" />
           </div>
+
+
+          <div>
+
+          </div>
+
+
           <div className="text-center space-y-1">
-            <h1 className="text-2xl font-bold text-(--color-text-primary)">Findhaul Driver</h1>
+            <h1 className="text-2xl font-bold text-white/70">Findhaul Driver</h1>
             <p className="text-xs text-(--color-text-secondary)">Access your driver account or create a new one.</p>
           </div>
 
@@ -79,13 +89,15 @@ export function DriverAuthEntry() {
       </motion.div>
 
       <div className="flex-1 overflow-y-auto">
+
+        
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
           className="px-4 py-6"
         >
-          <div className="mx-auto max-w-md">
+          <div className="mx-auto max-w-md ">
             <motion.form
               key="login"
               initial={{ opacity: 0, y: 10 }}
@@ -102,6 +114,7 @@ export function DriverAuthEntry() {
                 value={form.email}
                 onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
                 placeholder="name@company.com"
+                className="text-white"
               />
               <Input
                 label="Password"
@@ -117,8 +130,8 @@ export function DriverAuthEntry() {
               </PrimaryButton>
             </motion.form>
 
-            <div className="rounded-4xl border border-(--color-border) bg-white p-5 shadow-sm">
-              <div className="text-center text-sm text-(--color-text-secondary)">
+            <div className="rounded-4xl border border-(--color-border)/10 bg-white/10 p-5 shadow-sm">
+              <div className="text-center text-sm text-white/20">
                 <p>or continue with</p>
                 <button
                   type="button"
@@ -143,6 +156,8 @@ export function DriverAuthEntry() {
           </div>
         </motion.div>
       </div>
+    </div>
+
     </div>
   );
 }

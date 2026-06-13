@@ -38,8 +38,9 @@ export function DriverRegisterDocuments() {
   };
 
   return (
-    <div className="min-h-screen bg-(--color-background) px-4 py-6">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-4 ">
       <div className="mx-auto max-w-md">
+        <div className="rounded-4xl   shadow-sm">
         <button
           type="button"
           onClick={() => navigate(DRIVER_ROUTE_PATHS.REGISTER_VEHICLE)}
@@ -47,12 +48,11 @@ export function DriverRegisterDocuments() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
           <div className="space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
               Step 3 of 5
             </p>
-            <h1 className="text-2xl font-bold text-(--color-text-primary)">Documents</h1>
+            <h1 className="text-2xl font-bold text-white/80">Documents</h1>
             <p className="text-sm leading-6 text-(--color-text-secondary)">
               Upload your driver license, NIN, and vehicle registration to proceed.
             </p>
@@ -90,7 +90,7 @@ export function DriverRegisterDocuments() {
               Next: Verify Phone
             </PrimaryButton>
 
-            <div className="mt-6 rounded-4xl border border-(--color-border) bg-white p-4 text-center text-sm text-(--color-text-secondary)">
+            <div className="mt-6 rounded-4xl  bg-white/10 p-4 text-center text-sm text-(--color-text-secondary)">
               <p>or continue with</p>
               <button
                 type="button"

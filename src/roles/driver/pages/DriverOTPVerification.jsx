@@ -83,21 +83,21 @@ export function DriverOTPVerification() {
   };
 
   return (
-    <div className="min-h-screen bg-(--color-background) px-4 py-6">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-3">
       <div className="mx-auto max-w-md space-y-6">
         {/* Back Button */}
+
         <button
           onClick={() => navigate(-1)}
           className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
         >
-          <ArrowLeft className="h-5 w-5 text-(--color-text-primary)" />
+          <ArrowLeft className="h-5 w-5 text-white/60" />
         </button>
-
         <div className="flex items-center justify-center">
           <AppLogo size="lg" showText={false} />
         </div>
 
-        <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
+        <div className="rounded-4xl border border-(--color-border) bg-white/10 p-6 shadow-sm">
           <div className="space-y-4 text-center">
             <h1 className="text-2xl font-bold text-(--color-text-primary)">OTP Verification</h1>
             <p className="text-sm leading-6 text-(--color-text-secondary)">
@@ -105,8 +105,8 @@ export function DriverOTPVerification() {
             </p>
           </div>
 
-          <div className="mt-8 space-y-5">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
+          <div className="mt-6 space-y-5">
+            <div className="rounded-3xl border border-slate-200/10 bg-slate-50/20 p-5 shadow-sm">
               <div className="grid grid-cols-6 gap-3">
                 {digits.map((digit, index) => (
                   <input

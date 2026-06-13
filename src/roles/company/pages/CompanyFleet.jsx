@@ -1,91 +1,79 @@
 import { useState } from "react";
-import { Plus, Eye, Edit, Ban, CheckCircle, Phone } from "lucide-react";
+import { Plus, Eye, Edit, Ban, CheckCircle, Phone, X } from "lucide-react";
 import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
 import { Button } from "../../../components/common/Button.jsx";
 import {
   MOCK_VEHICLES,
-  VEHICLE_CATEGORIES,
-  VEHICLE_TYPES,
   VEHICLE_IMAGES,
   MOCK_DRIVERS,
 } from "../../../data/company/mockData.js";
 
 export function CompanyFleet() {
   const [vehicles, setVehicles] = useState(MOCK_VEHICLES);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editingVehicle, setEditingVehicle] = useState(null);
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [formData, setFormData] = useState({
-    type: "",
-    category: "",
-    plate: "",
-    color: "",
-    capacity: "",
+    vehicleId: "",
     driverId: "",
     status: "Active",
   });
 
-  const handleSubmit = (e) => {
+  const getVehicleById = (id) => vehicles.find((v) => v.id === id);
+  const getDriverById = (id) => MOCK_DRIVERS.find((d) => d.id === id);
+
+  const handleAssignSubmit = (e) => {
     e.preventDefault();
-    const selectedDriver = MOCK_DRIVERS.find((d) => d.id === parseInt(formData.driverId));
-    const newVehicle = {
+    const selectedVehicle = getVehicleById(parseInt(formData.vehicleId));
+    const selectedDriver = getDriverById(parseInt(formData.driverId));
+    const newAssignment = {
+      ...selectedVehicle,
       id: Date.now(),
-      ...formData,
-      driverName: selectedDriver?.name || "",
+      driverName: selectedDriver?.name || "Unassigned",
       driverPhone: selectedDriver?.phone || "",
-      image: VEHICLE_IMAGES[formData.category] || "",
+      status: formData.status,
     };
-    console.log("Assign Vehicle:", newVehicle);
-    setVehicles([...vehicles, newVehicle]);
+    console.log("Assign Vehicle:", newAssignment);
+    setVehicles([...vehicles, newAssignment]);
     setFormData({
-      type: "",
-      category: "",
-      plate: "",
-      color: "",
-      capacity: "",
+      vehicleId: "",
       driverId: "",
       status: "Active",
     });
-    setIsModalOpen(false);
+    setIsAssignModalOpen(false);
   };
 
   const handleEditSubmit = (e) => {
     e.preventDefault();
-    const selectedDriver = MOCK_DRIVERS.find((d) => d.id === parseInt(formData.driverId));
+    const selectedDriver = getDriverById(parseInt(formData.driverId));
+    const selectedVehicleObj = getVehicleById(parseInt(formData.vehicleId));
     const updatedVehicle = {
-      ...editingVehicle,
-      ...formData,
-      driverName: selectedDriver?.name || "",
+      ...selectedVehicle,
+      ...selectedVehicleObj,
+      driverName: selectedDriver?.name || "Unassigned",
       driverPhone: selectedDriver?.phone || "",
+      status: formData.status,
     };
-    console.log("Update Vehicle:", updatedVehicle);
+    console.log("Update Assignment:", updatedVehicle);
     setVehicles(
-      vehicles.map((v) => (v.id === editingVehicle.id ? updatedVehicle : v))
+      vehicles.map((v) => (v.id === selectedVehicle.id ? updatedVehicle : v))
     );
     setIsEditModalOpen(false);
-    setEditingVehicle(null);
+    setSelectedVehicle(null);
   };
 
-  const handleCategoryChange = (e) => {
-    const category = e.target.value;
-    const firstType = VEHICLE_TYPES[category]?.[0] || "";
-    setFormData({
-      ...formData,
-      category,
-      type: firstType,
-    });
+  const handleView = (vehicle) => {
+    setSelectedVehicle(vehicle);
+    setIsViewModalOpen(true);
   };
 
   const handleEdit = (vehicle) => {
-    setEditingVehicle(vehicle);
+    setSelectedVehicle(vehicle);
     const driverId = MOCK_DRIVERS.find((d) => d.name === vehicle.driverName)?.id || "";
     setFormData({
-      type: vehicle.type,
-      category: vehicle.category,
-      plate: vehicle.plate,
-      color: vehicle.color,
-      capacity: vehicle.capacity,
+      vehicleId: vehicle.id.toString(),
       driverId: driverId.toString(),
       status: vehicle.status,
     });
@@ -116,13 +104,12 @@ export function CompanyFleet() {
             Manage vehicle-driver assignments
           </p>
         </div>
-        <Button onClick={() => setIsModalOpen(true)} fullWidth={false}>
+        <Button onClick={() => setIsAssignModalOpen(true)} fullWidth={false}>
           <Plus className="h-5 w-5 mr-2" />
           Assign Vehicle
         </Button>
       </div>
 
-      {/* Vehicle Cards */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {vehicles.map((vehicle) => (
           <SurfaceCard key={vehicle.id} padding="p-6">
@@ -168,19 +155,14 @@ export function CompanyFleet() {
               </div>
             </div>
             <div className="mt-4 flex gap-2">
-
-              {/* make sure that the view button is working and delete the text after you have fixed this issues  */}
               <Button
                 variant="outline"
                 fullWidth
-                onClick={() => console.log("View Vehicle:", vehicle.id)}
+                onClick={() => handleView(vehicle)}
               >
                 <Eye className="h-4 w-4 mr-2" />
                 View
               </Button>
-
-
-
               <Button
                 variant="outline"
                 fullWidth
@@ -211,99 +193,44 @@ export function CompanyFleet() {
         ))}
       </div>
 
-      {/* Assign Vehicle Modal */}
-      {isModalOpen && (
+      {isAssignModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <SurfaceCard padding="p-6" className="w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-6">
-              Assign Vehicle
-            </h2>
-
-            {/* i want the form to have the dropdown list of the vehicle the company has saved in the db or in the vehicle section and the same as the driver .  */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-[var(--color-text-primary)]">
+                Assign Vehicle
+              </h2>
+              <button
+                onClick={() => setIsAssignModalOpen(false)}
+                className="p-2 rounded-lg hover:bg-[var(--color-background)] transition-colors"
+              >
+                <X className="h-5 w-5 text-[var(--color-text-secondary)]" />
+              </button>
+            </div>
+            <form onSubmit={handleAssignSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Vehicle Category
+                  Select Vehicle
                 </label>
                 <select
-                  value={formData.category}
-                  onChange={handleCategoryChange}
+                  value={formData.vehicleId}
+                  onChange={(e) =>
+                    setFormData({ ...formData, vehicleId: e.target.value })
+                  }
                   className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
                   required
                 >
-                  <option value="">Select category</option>
-                  {VEHICLE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
+                  <option value="">Select vehicle</option>
+                  {vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.type} - {v.plate}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Vehicle Type
-                </label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                >
-                  <option value="">Select type</option>
-                  {formData.category &&
-                    VEHICLE_TYPES[formData.category].map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Plate Number
-                </label>
-                <input
-                  type="text"
-                  value={formData.plate}
-                  onChange={(e) =>
-                    setFormData({ ...formData, plate: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Vehicle Color
-                </label>
-                <input
-                  type="text"
-                  value={formData.color}
-                  onChange={(e) =>
-                    setFormData({ ...formData, color: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Capacity
-                </label>
-                <input
-                  type="text"
-                  value={formData.capacity}
-                  onChange={(e) =>
-                    setFormData({ ...formData, capacity: e.target.value })
-                  }
-                  placeholder="e.g. 2 tons"
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Assign Driver
+                  Select Driver
                 </label>
                 <select
                   value={formData.driverId}
@@ -321,12 +248,28 @@ export function CompanyFleet() {
                   ))}
                 </select>
               </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) =>
+                    setFormData({ ...formData, status: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
+                  required
+                >
+                  <option value="Active">Active</option>
+                  <option value="In Maintenance">In Maintenance</option>
+                </select>
+              </div>
               <div className="flex gap-3 pt-4">
                 <Button
                   type="button"
                   variant="outline"
                   fullWidth
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => setIsAssignModalOpen(false)}
                 >
                   Cancel
                 </Button>
@@ -339,101 +282,122 @@ export function CompanyFleet() {
         </div>
       )}
 
-      {/* Edit Vehicle Modal */}
-      {isEditModalOpen && editingVehicle && (
+      {isViewModalOpen && selectedVehicle && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <SurfaceCard padding="p-6" className="w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold text-[var(--color-text-primary)] mb-6">
-              Edit Vehicle
-            </h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-[var(--color-text-primary)]">
+                Assignment Details
+              </h2>
+              <button
+                onClick={() => setIsViewModalOpen(false)}
+                className="p-2 rounded-lg hover:bg-[var(--color-background)] transition-colors"
+              >
+                <X className="h-5 w-5 text-[var(--color-text-secondary)]" />
+              </button>
+            </div>
+            <div className="flex items-center gap-4 mb-6">
+              <img
+                src={selectedVehicle.image}
+                alt={selectedVehicle.type}
+                className="h-24 w-24 rounded-xl object-contain"
+              />
+              <div>
+                <h3 className="font-bold text-[var(--color-text-primary)]">
+                  {selectedVehicle.type}
+                </h3>
+                <p className="text-sm text-[var(--color-text-secondary)]">
+                  {selectedVehicle.plate}
+                </p>
+                <StatusBadge status={selectedVehicle.status} />
+              </div>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-[var(--color-text-secondary)]">Driver</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                    {selectedVehicle.driverName}
+                  </p>
+                  {selectedVehicle.driverPhone && (
+                    <a
+                      href={`tel:${selectedVehicle.driverPhone}`}
+                      className="p-1 rounded-full bg-[var(--color-primary)]/10"
+                    >
+                      <Phone className="h-4 w-4 text-[var(--color-primary)]" />
+                    </a>
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-[var(--color-text-secondary)]">Category</p>
+                  <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                    {selectedVehicle.category}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-[var(--color-text-secondary)]">Capacity</p>
+                  <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                    {selectedVehicle.capacity}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="pt-6">
+              <Button
+                variant="outline"
+                fullWidth
+                onClick={() => setIsViewModalOpen(false)}
+              >
+                Close
+              </Button>
+            </div>
+          </SurfaceCard>
+        </div>
+      )}
 
-            {/* the edit button have the dropdown list of the driver and the dropdown of the vehicle and make sure the admin knows that the driver or the vehicle has been assigned and fix this after you have fixed it  */}
-
-
+      {isEditModalOpen && selectedVehicle && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <SurfaceCard padding="p-6" className="w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-[var(--color-text-primary)]">
+                Edit Assignment
+              </h2>
+              <button
+                onClick={() => {
+                  setIsEditModalOpen(false);
+                  setSelectedVehicle(null);
+                }}
+                className="p-2 rounded-lg hover:bg-[var(--color-background)] transition-colors"
+              >
+                <X className="h-5 w-5 text-[var(--color-text-secondary)]" />
+              </button>
+            </div>
             <form onSubmit={handleEditSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Vehicle Category
+                  Select Vehicle
                 </label>
                 <select
-                  value={formData.category}
-                  onChange={handleCategoryChange}
+                  value={formData.vehicleId}
+                  onChange={(e) =>
+                    setFormData({ ...formData, vehicleId: e.target.value })
+                  }
                   className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
                   required
                 >
-                  <option value="">Select category</option>
-                  {VEHICLE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
+                  <option value="">Select vehicle</option>
+                  {vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.type} - {v.plate}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Vehicle Type
-                </label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                >
-                  <option value="">Select type</option>
-                  {formData.category &&
-                    VEHICLE_TYPES[formData.category].map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Plate Number
-                </label>
-                <input
-                  type="text"
-                  value={formData.plate}
-                  onChange={(e) =>
-                    setFormData({ ...formData, plate: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Vehicle Color
-                </label>
-                <input
-                  type="text"
-                  value={formData.color}
-                  onChange={(e) =>
-                    setFormData({ ...formData, color: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Capacity
-                </label>
-                <input
-                  type="text"
-                  value={formData.capacity}
-                  onChange={(e) =>
-                    setFormData({ ...formData, capacity: e.target.value })
-                  }
-                  placeholder="e.g. 2 tons"
-                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
-                  Assign Driver
+                  Select Driver
                 </label>
                 <select
                   value={formData.driverId}
@@ -441,6 +405,7 @@ export function CompanyFleet() {
                     setFormData({ ...formData, driverId: e.target.value })
                   }
                   className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
+                  required
                 >
                   <option value="">Select driver</option>
                   {MOCK_DRIVERS.filter((d) => d.status === "Active").map((driver) => (
@@ -450,6 +415,22 @@ export function CompanyFleet() {
                   ))}
                 </select>
               </div>
+              <div>
+                <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) =>
+                    setFormData({ ...formData, status: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
+                  required
+                >
+                  <option value="Active">Active</option>
+                  <option value="In Maintenance">In Maintenance</option>
+                </select>
+              </div>
               <div className="flex gap-3 pt-4">
                 <Button
                   type="button"
@@ -457,7 +438,7 @@ export function CompanyFleet() {
                   fullWidth
                   onClick={() => {
                     setIsEditModalOpen(false);
-                    setEditingVehicle(null);
+                    setSelectedVehicle(null);
                   }}
                 >
                   Cancel

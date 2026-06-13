@@ -10,7 +10,7 @@ export function SplashPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       navigate(USER_ROUTE_PATHS.AUTH);
-    }, 5000);
+    }, 7000);
 
     return () => window.clearTimeout(timer);
   }, [navigate]);

@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
 import { Button } from "../../../components/common/Button.jsx";
 import { MOCK_TRANSACTIONS, MOCK_DRIVERS } from "../../../data/company/mockData.js";
-import { X, Truck, User, Phone, Calendar, CreditCard, Package } from "lucide-react";
+import { X, Truck, User, Phone, Calendar, CreditCard, Package, DollarSign } from "lucide-react";
+import { COMPANY_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
 export function CompanyPayments() {
+  const navigate = useNavigate();
   const [selectedTransaction, setSelectedTransaction] = useState(null);
 
   const getDriverByName = (name) => {
@@ -14,13 +17,19 @@ export function CompanyPayments() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
-          Payments
-        </h1>
-        <p className="text-[var(--color-text-secondary)]">
-          View payment history and transactions
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            Payments
+          </h1>
+          <p className="text-[var(--color-text-secondary)]">
+            View payment history and transactions
+          </p>
+        </div>
+        <Button onClick={() => navigate(COMPANY_ROUTE_PATHS.PAY_DRIVER_LIST)} fullWidth={false}>
+          <DollarSign className="h-5 w-5 mr-2" />
+          Pay Driver
+        </Button>
       </div>
 
       <SurfaceCard padding="p-6">

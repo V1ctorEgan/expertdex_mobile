@@ -4,8 +4,6 @@ import { LineChart } from "../components/LineChart.jsx";
 import { MOCK_DELIVERY_TREND } from "../../../data/company/mockData.js";
 import { Info, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
-
-// let the filter work 
 const FILTERS = ["Today", "7 Days", "30 Days"];
 
 export function CompanyReports() {

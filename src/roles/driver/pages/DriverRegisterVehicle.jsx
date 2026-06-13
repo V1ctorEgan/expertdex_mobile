@@ -7,12 +7,12 @@ import { DriverUploadField } from "../auth/components/DriverUploadField.jsx";
 import { DRIVER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
 const VEHICLE_CATEGORIES = [
-  // { key: "vans", label: "Vans" ,image:'/image/vanimages/Vanimage.png'},
-  // { key: "pickup", label: "Pickup Trucks",image:'/image/vanimages/pickuptruck.png' },
-  // { key: "box", label: "Box Trucks",image:'/image/vanimages/box.png' },
+  { key: "vans", label: "Vans" ,image:'/image/vanimages/Vanimage.png'},
+  { key: "pickup", label: "Pickup Trucks",image:'/image/vanimages/pickuptruck.png' },
+  { key: "box", label: "Box Trucks",image:'/image/vanimages/box.png' },
   { key: "dyna", label: "Dyna Trucks" ,image:'/image/vanimages/dyna.png'},
   { key: "flatbed", label: "Flatbed Trucks",image:'/image/vanimages/flatbed.png' },
-  // { key: "safeloader", label: "Safe-loader Trucks" ,image:'/image/vanimages/safeloader.png'},
+  { key: "safeloader", label: "Safe-loader Trucks" ,image:'/image/vanimages/safeloader.png'},
 ];
 
 const VEHICLE_TYPES = {
@@ -54,8 +54,10 @@ export function DriverRegisterVehicle() {
   };
 
   return (
-    <div className="min-h-screen bg-(--color-background) px-4 py-6">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-2 py-6">
       <div className="mx-auto max-w-md">
+        <div className="rounded-4xl  px-1 shadow-sm">
+        {/* <div className="rounded-4xl border border-(--color-border)/10 bg-white/10 px-1 shadow-sm"> */}
         <button
           type="button"
           onClick={() => navigate(DRIVER_ROUTE_PATHS.REGISTER_PERSONAL)}
@@ -63,12 +65,11 @@ export function DriverRegisterVehicle() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
           <div className="space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
               Step 2 of 3
             </p>
-            <h1 className="text-2xl font-bold text-(--color-text-primary)">Vehicle details</h1>
+            <h1 className="text-2xl font-bold text-white/20">Vehicle details</h1>
             <p className="text-sm leading-6 text-(--color-text-secondary)">
               Tell us about your vehicle so we can match you with hauling requests.
             </p>
@@ -91,8 +92,8 @@ export function DriverRegisterVehicle() {
                     }
                     className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
                       form.category === category.key
-                        ? "border-(--color-primary) bg-blue-50 text-(--color-primary)"
-                        : "border-(--color-border) bg-white text-(--color-text-secondary) hover:border-(--color-text-secondary)"
+                        ? "border-(--color-primary)/10 bg-white text-(--color-primary)"
+                        : "border-(--color-border)  text-(--color-text-secondary) hover:border-(--color-text-secondary)"
                     }`}
                   >
                     {/* let the image be on the left side of the text and the text should be aligned to the left as well, you can achieve this by using flexbox. wrap the image and text in a div with display: flex, then set the image to have a fixed width and height, and add some margin to the right of the image to create space between the image and text. this way, the image will be on the left side of the button, and the text will be aligned to the left, creating a visually appealing layout for each vehicle category option. */}
@@ -163,7 +164,7 @@ export function DriverRegisterVehicle() {
               Continue to documents
             </PrimaryButton>
 
-            <div className="mt-6 rounded-4xl border border-(--color-border) bg-white p-4 text-center text-sm text-(--color-text-secondary)">
+            <div className="mt-6 rounded-4xl border border-(--color-border) bg-white/10 p-4 text-center text-sm text-(--color-text-secondary)">
               <p>or continue with</p>
               <button
                 type="button"
