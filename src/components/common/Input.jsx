@@ -3,6 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 
 export function Input({
   label,
+  labelClassName,
   id: idProp,
   error,
   hint,
@@ -22,7 +23,7 @@ export function Input({
     <div className={`space-y-2 text-sm ${className}`}>
       {label && (
         <label
-          className="block font-semibold text-white"
+          className={`block font-semibold ${labelClassName} `}
           htmlFor={id}
         >
           {label}
@@ -37,7 +38,7 @@ export function Input({
         <input
           id={id}
           type={inputType}
-          className={`w-full rounded-xl border bg-[var(--color-surface)] py-3 text-[var(--color-text-primary)] shadow-inner outline-none transition placeholder:text-[var(--color-text-secondary)] placeholder:opacity-80 focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 ${
+          className={`w-full rounded-xl border bg-[var(--color-surface)] py-3 text-black shadow-inner outline-none transition placeholder:text-[var(--color-text-secondary)] placeholder:opacity-80 focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 ${
             LeftIcon ? "pl-10 pr-4" : "px-4"
           } ${isPassword ? "pr-12" : ""} ${
             error

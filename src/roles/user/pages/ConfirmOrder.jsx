@@ -47,7 +47,7 @@ export function ConfirmOrder() {
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Choose a payment method</div>
           <div className="space-y-3">
-            <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            {/* <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <input
                 type="radio"
                 name="paymentMethod"
@@ -57,7 +57,7 @@ export function ConfirmOrder() {
                 className="h-4 w-4 text-[#002A98]"
               />
               <span className="text-sm font-semibold text-slate-900">Pay with USSD or Bank Transfer</span>
-            </label>
+            </label> */}
             <label className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <input
                 type="radio"
@@ -73,27 +73,29 @@ export function ConfirmOrder() {
         </div>
 
         {paymentMethod === "bank-transfer" ? (
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="text-sm font-semibold text-slate-900">Payment Details</div>
-            <div className="mt-3 space-y-3 text-sm text-slate-700">
-              <div>
-                <div className="text-slate-500">Account Number</div>
-                <div className="font-mono font-semibold">9018122353</div>
-              </div>
-              <div>
-                <div className="text-slate-500">Bank Name</div>
-                <div>Wema Bank</div>
-              </div>
-              <div>
-                <div className="text-slate-500">Account Name</div>
-                <div>Findhaul Logistics</div>
-              </div>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-slate-500">Copy the details above to your bank app and make payment, return back to this page and click the button "I have paid" to proceed.</p>
-            <div className="mt-4">
-              <Button className="w-full" onClick={handleBankIHavePaid}>I have paid</Button>
-            </div>
-          </div>
+          // <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          //   <div className="text-sm font-semibold text-slate-900">Payment Details</div>
+          //   <div className="mt-3 space-y-3 text-sm text-slate-700">
+          //     <div>
+          //       <div className="text-slate-500">Account Number</div>
+          //       <div className="font-mono font-semibold">9018122353</div>
+          //     </div>
+          //     <div>
+          //       <div className="text-slate-500">Bank Name</div>
+          //       <div>Wema Bank</div>
+          //     </div>
+          //     <div>
+          //       <div className="text-slate-500">Account Name</div>
+          //       <div>Findhaul Logistics</div>
+          //     </div>
+          //   </div>
+          //   <p className="mt-4 text-xs leading-5 text-slate-500">Copy the details above to your bank app and make payment, return back to this page and click the button "I have paid" to proceed.</p>
+          //   <div className="mt-4">
+          //     <Button className="w-full" onClick={handleBankIHavePaid}>I have paid</Button>
+          //   </div>
+          // </div>
+          ''
+
         ) : (
           <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
             <div className="text-sm font-semibold text-slate-900">Card Details</div>
