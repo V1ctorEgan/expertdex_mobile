@@ -22,7 +22,7 @@ export function DriverAppLayout() {
     >
       <MobileContainer className="flex-1" padded={false}>
         <div className="mx-auto flex min-h-screen w-full max-w-md flex-1 flex-col shadow-[0_0_0_1px_rgba(13,71,161,0.06),0_24px_48px_-24px_rgba(13,71,161,0.18)]">
-          <main className="flex-1 pb-2">
+          <main className="flex-1 ">
             <Outlet />
           </main>
           {showNav && <DriverPrimaryNavigation />}

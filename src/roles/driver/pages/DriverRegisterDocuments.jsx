@@ -38,16 +38,16 @@ export function DriverRegisterDocuments() {
   };
 
   return (
-    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-4 ">
-      <div className="mx-auto max-w-md">
-        <div className="rounded-4xl   shadow-sm">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-2 py-2">
         <button
           type="button"
           onClick={() => navigate(DRIVER_ROUTE_PATHS.REGISTER_VEHICLE)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background) mb-4"
+          className="flex size-9 text-white border border-white/5 items-center justify-center rounded-lg hover:bg-white/10 mb-4"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
+      <div className=" bg-white/5 py-4 px-2 rounded-xl ">
+        <div className="rounded-4xl   shadow-sm">
           <div className="space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
               Step 3 of 5
@@ -94,7 +94,7 @@ export function DriverRegisterDocuments() {
               <p>or continue with</p>
               <button
                 type="button"
-                className="mt-3 inline-flex items-center justify-center rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
+                className="mt-3 inline-flex items-center justify-center bg-white/5 rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
                 onClick={() => console.log("Continue with Google")}
               >
                 Continue with Google

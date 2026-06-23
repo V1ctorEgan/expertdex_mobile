@@ -37,7 +37,7 @@ export function LoginSecurity() {
           </div>
         </SurfaceCard>
 
-        <SurfaceCard className="space-y-4">
+        {/* <SurfaceCard className="space-y-4">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-slate-900">Email verification status</p>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-700">
@@ -50,9 +50,11 @@ export function LoginSecurity() {
               Verified - SMS alerts are enabled.
             </div>
           </div>
-        </SurfaceCard>
+        </SurfaceCard> */}
 
-        <SurfaceCard className="space-y-4">
+        {/* added in future engineer i guess  */}
+
+        {/* <SurfaceCard className="space-y-4">
           <label className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
             <div>
               <p className="text-sm font-semibold text-slate-900">Biometric Login</p>
@@ -77,7 +79,7 @@ export function LoginSecurity() {
               className="h-5 w-5 rounded border-slate-300 text-[#002A98] focus:ring-[#002A98]"
             />
           </label>
-        </SurfaceCard>
+        </SurfaceCard> */}
       </div>
     </PageScaffold>
   );

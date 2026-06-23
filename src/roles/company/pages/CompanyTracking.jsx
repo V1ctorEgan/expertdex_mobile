@@ -269,7 +269,7 @@ export function CompanyTracking() {
                       key={driver.id}
                       className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${
                         isSelected
-                          ? "bg-[var(--color-primary)]/10 ring-1 ring-[var(--color-primary)]"
+                          ? "bg-[var(--color-primary)]/10 border border-blue-800"
                           : "hover:bg-[var(--color-background)]"
                       }`}
                       onClick={() => handleDriverSelect(driver)}

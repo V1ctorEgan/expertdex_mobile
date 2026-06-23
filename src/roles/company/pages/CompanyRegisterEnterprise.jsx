@@ -41,21 +41,21 @@ export function CompanyRegisterEnterprise() {
   };
 
   return (
-    <div className="min-h-screen bg-(--color-background) px-4 py-6">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-2 py-6">
       <div className="mx-auto max-w-md space-y-6">
         <button
           type="button"
           onClick={() => navigate(COMPANY_ROUTE_PATHS.AUTH)}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-(--color-text-primary)"
+          className="inline-flex items-center text-white gap-2 text-sm font-semibold text-(--color-text-primary)"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to login
+          Back 
         </button>
 
-        <div className="rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
+        <div className="rounded-xl  bg-white/5 px-2 py-4 shadow-sm">
           <div className="space-y-3 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">New Enterprise</p>
-            <h1 className="text-2xl font-bold text-(--color-text-primary)">Enterprise Registration</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/70">New Enterprise</p>
+            <h1 className="text-2xl font-bold text-white/80">Enterprise Registration</h1>
             <p className="text-sm text-(--color-text-secondary)">
               Fill in your enterprise details and documents to start managing fleets and drivers.
             </p>
@@ -116,7 +116,7 @@ export function CompanyRegisterEnterprise() {
             />
 
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-(--color-text-primary)">Company Logo</label>
+              <label className="block text-sm font-semibold text-white">Company Logo</label>
               <input
                 type="file"
                 accept="image/*"
@@ -131,7 +131,7 @@ export function CompanyRegisterEnterprise() {
                 type="checkbox"
                 checked={form.notApplicableToSmallEnterprises}
                 onChange={(event) => setForm((prev) => ({ ...prev, notApplicableToSmallEnterprises: event.target.checked }))}
-                className="h-4 w-4 rounded border-(--color-border) text-(--color-primary) focus:ring-(--color-primary)"
+                className="h-4 w-4 text-white rounded border-(--color-border)  focus:ring-(--color-primary)"
               />
               <label htmlFor="small-enterprise">Not applicable to small enterprises</label>
             </div>
@@ -151,7 +151,7 @@ export function CompanyRegisterEnterprise() {
             />
 
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-(--color-text-primary)">CAC Registration Certificate</label>
+              <label className="block text-sm font-semibold text-white">CAC Registration Certificate</label>
               <input
                 type="file"
                 accept="image/*,application/pdf"

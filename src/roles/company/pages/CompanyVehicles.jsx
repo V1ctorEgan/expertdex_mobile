@@ -21,7 +21,7 @@ export function CompanyVehicles() {
     category: "",
     plate: "",
     color: "",
-    capacity: "",
+    // capacity: "",
     status: "Active",
   });
 
@@ -41,7 +41,7 @@ export function CompanyVehicles() {
       category: "",
       plate: "",
       color: "",
-      capacity: "",
+      // capacity: "",
       status: "Active",
     });
     setIsModalOpen(false);
@@ -84,7 +84,7 @@ export function CompanyVehicles() {
       category: vehicle.category,
       plate: vehicle.plate,
       color: vehicle.color,
-      capacity: vehicle.capacity,
+      // capacity: vehicle.capacity,
       status: vehicle.status,
     });
     setIsEditModalOpen(true);
@@ -156,12 +156,12 @@ export function CompanyVehicles() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-sm text-[var(--color-text-secondary)]">
+                {/* <span className="text-sm text-[var(--color-text-secondary)]">
                   Capacity
-                </span>
-                <span className="text-sm font-medium text-[var(--color-text-primary)]">
+                </span> */}
+                {/* <span className="text-sm font-medium text-[var(--color-text-primary)]">
                   {vehicle.capacity}
-                </span>
+                </span> */}
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-[var(--color-text-secondary)]">
@@ -280,7 +280,7 @@ export function CompanyVehicles() {
                   required
                 />
               </div>
-              <div>
+              {/* <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
                   Capacity
                 </label>
@@ -294,7 +294,7 @@ export function CompanyVehicles() {
                   className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
                   required
                 />
-              </div>
+              </div> */}
               <div className="flex gap-3 pt-4">
                 <Button
                   type="button"
@@ -361,10 +361,10 @@ export function CompanyVehicles() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-[var(--color-text-secondary)]">Capacity</p>
+                  {/* <p className="text-sm text-[var(--color-text-secondary)]">Capacity</p>
                   <p className="text-sm font-medium text-[var(--color-text-primary)]">
                     {selectedVehicle.capacity}
-                  </p>
+                  </p> */}
                 </div>
                 <div>
                   <p className="text-sm text-[var(--color-text-secondary)]">Driver</p>
@@ -470,7 +470,7 @@ export function CompanyVehicles() {
                   required
                 />
               </div>
-              <div>
+              {/* <div>
                 <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
                   Capacity
                 </label>
@@ -484,7 +484,7 @@ export function CompanyVehicles() {
                   className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
                   required
                 />
-              </div>
+              </div> */}
               <div className="flex gap-3 pt-4">
                 <Button
                   type="button"

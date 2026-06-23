@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Clock, Phone, Navigation, CheckCircle } from "lucide-react";
+import { ArrowLeft, MapPin, Clock, Phone, Navigation, CheckCircle, ChevronLeft } from "lucide-react";
 import { GhostButton } from "../../../components/ui/GhostButton.jsx";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
 
@@ -42,8 +42,8 @@ export function DriverDeliveryDetailsPage() {
             onClick={() => navigate(-1)}
             className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
           >
-            <ArrowLeft className="h-5 w-5" />
-            here 
+            <ChevronLeft className="h-5 w-5" />
+          
           </button>
           <h1 className="text-lg font-bold text-(--color-text-primary)">Delivery Details</h1>
         </div>
@@ -162,7 +162,7 @@ export function DriverDeliveryDetailsPage() {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 pb-4">
+        {/* <div className="flex gap-3 pb-4">
           <GhostButton
             type="button"
             className="flex-1 rounded-3xl flex items-center justify-center gap-2"
@@ -181,7 +181,7 @@ export function DriverDeliveryDetailsPage() {
               Complete Trip
             </PrimaryButton>
           )}
-        </div>
+        </div> */}
       </motion.div>
     </div>
   );

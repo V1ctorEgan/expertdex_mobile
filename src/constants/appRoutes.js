@@ -4,17 +4,17 @@
 export const USER_ROUTE_PATHS = {
   SPLASH: "/",
   AUTH: "/user/auth",
-  AUTH_ROLE: (role) => `/auth/${role}`,
+  // AUTH_ROLE: (role) => `/auth/${role}`,
   ONBOARDING: "/user/onboarding",
   OTP_VERIFICATION: "/user/otp-verification",
   OTP_SUCCESS: "/user/otp-success",
   DASHBOARD: "/user/dashboard",
-  VEHICLE_SELECTION: "/user/vehicle-selection",
-  REQUEST_TRUCK: "/user/request-truck",
-  requestDetails: (requestId) => `/user/requests/${requestId}`,
-  tracking: (shipmentId = "active") => `/user/tracking/${shipmentId}`,
-  HISTORY: "/user/history",
-  historyDetails: (shipmentId) => `/user/history/${shipmentId}`,
+
+  // these are the unused links 
+  // VEHICLE_SELECTION: "/user/vehicle-selection",
+  // not in use 
+
+
   DELIVERY: "/user/delivery",
   DELIVERY_UPCOMING: (id) => `/user/delivery/upcoming/${id}`,
   DELIVERY_PAST: (id) => `/user/delivery/past/${id}`,
@@ -26,7 +26,7 @@ export const USER_ROUTE_PATHS = {
   PROFILE_SECURITY: "/user/profile/login-security",
   PROFILE_DELETE: "/user/profile/delete-account",
   PROFILE_ACCOUNT_DELETED: "/user/profile/account-deleted",
-    LOGIN: "/login",
+ 
 };
 
 /**

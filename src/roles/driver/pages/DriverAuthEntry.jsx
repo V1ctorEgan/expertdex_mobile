@@ -31,7 +31,7 @@ export function DriverAuthEntry() {
 
   return (
 
-    <div className="bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat">
+    <div className="bg-[url('/image/bgimage.png')] bg-cover   bg-no-repeat">
 
     <div className="min-h-screen flex flex-col   ">
       <motion.div
@@ -41,24 +41,25 @@ export function DriverAuthEntry() {
         className=" px-4 py-6 "
       >
         <div className="mx-auto max-w-md space-y-4 ">
-          <div className="flex items-center justify-between">
-            <button
+                <button
               type="button"
-              onClick={() => navigate(USER_ROUTE_PATHS.LOGIN)}
-              className="flex h-10 w-10 items-center text-white justify-center rounded-lg border border-white/10 transition hover:bg-(--color-background)"
+              onClick={() => navigate(USER_ROUTE_PATHS.AUTH)}
+              className="flex size-8 items-center text-white justify-center rounded-lg border border-white/5 transition hover:bg-white/5"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
+       
+
+
+            <div className="bg-white/5 rounded-xl">
+
             <div className="flex-1 flex items-center justify-center">
               <AppLogo size="lg" showText={false} />
             </div>
-            <div className="w-10" />
-          </div>
+         
 
 
-          <div>
-
-          </div>
+        
 
 
           <div className="text-center space-y-1">
@@ -66,7 +67,7 @@ export function DriverAuthEntry() {
             <p className="text-xs text-(--color-text-secondary)">Access your driver account or create a new one.</p>
           </div>
 
-          <div className="flex gap-2 rounded-2xl bg-slate-100 p-1">
+          <div className="flex gap-2 rounded-2xl mx-6 bg-slate-100 p-1">
             {[
               { id: "login", label: "Login" },
               { id: "signup", label: "Signup" },
@@ -85,8 +86,6 @@ export function DriverAuthEntry() {
               </button>
             ))}
           </div>
-        </div>
-      </motion.div>
 
       <div className="flex-1 overflow-y-auto">
 
@@ -156,6 +155,12 @@ export function DriverAuthEntry() {
           </div>
         </motion.div>
       </div>
+        </div>
+
+            </div>
+      
+      </motion.div>
+
     </div>
 
     </div>

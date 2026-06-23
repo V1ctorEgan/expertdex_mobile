@@ -29,7 +29,7 @@ export function CompanyDashboardHome() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid lg:gap-6 gap-3 grid-cols-2 lg:grid-cols-4">
         <KPICard
           title="Active Drivers"
           value={activeDrivers}

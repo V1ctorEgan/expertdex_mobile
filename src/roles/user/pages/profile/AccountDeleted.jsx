@@ -16,7 +16,7 @@ export function AccountDeleted() {
             Your account has been permanently removed.
           </p>
         </div>
-        <PrimaryButton type="button" onClick={() => navigate(USER_ROUTE_PATHS.LOGIN)}>
+        <PrimaryButton type="button" onClick={() => navigate(USER_ROUTE_PATHS.AUTH)}>
           Return to Login
         </PrimaryButton>
       </div>

@@ -122,9 +122,7 @@ export function PastDeliveryDetails() {
           </div>
         </SurfaceCard>
 
-        <PrimaryButton type="button" onClick={() => console.log("View route")}>
-          View Route
-        </PrimaryButton>
+   
       </div>
     </PageScaffold>
   );

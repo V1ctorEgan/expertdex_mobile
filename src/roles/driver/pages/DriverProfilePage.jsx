@@ -65,7 +65,7 @@ export function DriverProfilePage() {
 
         {/* Tab Navigation */}
         <div className="flex gap-2 rounded-2xl bg-slate-100 p-1">
-          {["account", "vehicle", "documents", "referrals"].map((tab) => (
+          {["account", "vehicle", "documents", "Settings"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -81,10 +81,12 @@ export function DriverProfilePage() {
                   ? "Vehicle"
                   : tab === "documents"
                     ? "Docs"
-                    : "Refer"}
+                    : "Setting"}
             </button>
           ))}
         </div>
+
+        
 
         {/* Tab Content */}
         <motion.div
@@ -106,7 +108,7 @@ export function DriverProfilePage() {
                       key={field.label}
                       className="rounded-2xl border border-(--color-border) bg-white p-4"
                     >
-                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-(--color-text-secondary)">
+                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-black">
                         {field.label}
                       </p>
                       <p className="mt-1 text-sm font-semibold text-(--color-text-primary)">
@@ -135,6 +137,7 @@ export function DriverProfilePage() {
                     value={profileDraft.name}
                     onChange={(e) => setProfileDraft((prev) => ({ ...prev, name: e.target.value }))}
                     required
+                    className="text-balck"
                   />
                   <Input
                     label="Email"
@@ -160,7 +163,7 @@ export function DriverProfilePage() {
                     </GhostButton>
                     <GhostButton
                       type="submit"
-                      className="flex-1 rounded-3xl bg-[color:var(--color-primary)] text-white"
+                      className="flex-1 rounded-3xl bg-[color:var(--color-primary)] text-blue-800"
                     >
                       Save
                     </GhostButton>
@@ -217,22 +220,9 @@ export function DriverProfilePage() {
             </div>
           )}
 
-          {activeTab === "referrals" && (
+          {activeTab === "Settings" && (
             <div className="space-y-2">
-              <div className="rounded-2xl border border-(--color-border) bg-gradient-to-br from-blue-50 to-white p-4">
-                <p className="text-sm font-semibold text-(--color-text-primary)">Referral Code</p>
-                <p className="mt-2 font-mono text-lg font-bold text-(--color-primary)">ADEBAYO24</p>
-                <p className="mt-2 text-xs text-(--color-text-secondary)">
-                  Earn ₦500 for each driver you refer
-                </p>
-              </div>
-              <GhostButton
-                type="button"
-                className="w-full rounded-3xl"
-                onClick={() => console.log("Driver share referral")}
-              >
-                Share Code
-              </GhostButton>
+          let there be logout turn location and dark mode 
             </div>
           )}
         </motion.div>

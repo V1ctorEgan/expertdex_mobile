@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { AppLogo } from "../../../components/common/AppLogo.jsx";
 import { Input } from "../../../components/common/Input.jsx";
 import { Button } from "../../../components/common/Button.jsx";
@@ -18,8 +18,16 @@ export function CompanyAuthEntry() {
   };
 
   return (
-    <div className="min-h-screen ">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat ">
+     
       <div className="px-4 py-6">
+           <button
+                type="button"
+                onClick={() => navigate(DRIVER_ROUTE_PATHS.REGISTER_PERSONAL)}
+                className="flex   text-white   size-9 border border-white/10 items-center justify-center rounded-lg hover:bg-white/5 mb-3"
+              >
+                <ArrowLeft className="size-5  "  />
+              </button>
         <div className="mx-auto max-w-md space-y-6">
           <button
             type="button"
@@ -30,10 +38,10 @@ export function CompanyAuthEntry() {
             Back
           </button>
 
-          <div className="flex flex-col items-center gap-3 rounded-4xl border border-(--color-border) bg-white p-6 shadow-sm">
+          <div className="flex flex-col items-center gap-3 rounded-xl  bg-white/5 p-6 shadow-sm">
             <AppLogo size="lg" showText={false} />
             <div className="text-center">
-              <h1 className="text-2xl font-bold text-(--color-text-primary)">Company login</h1>
+              <h1 className="text-2xl font-bold text-white/70">Company login</h1>
               <p className="mt-2 text-sm text-(--color-text-secondary)">
                 Sign in to manage your enterprise fleet and driver operations.
               </p>
@@ -45,6 +53,7 @@ export function CompanyAuthEntry() {
                 value={form.email}
                 onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
                 placeholder="name@company.com"
+                className=""
               />
               <Input
                 label="Password"
@@ -59,10 +68,10 @@ export function CompanyAuthEntry() {
             </form>
           </div>
 
-          <div className="rounded-4xl border border-(--color-border) bg-white p-5 text-center shadow-sm">
+          <div className="rounded-4xl  bg-white/10 p-5 text-center shadow-sm">
             <button
               type="button"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-3xl border border-(--color-border) bg-white px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-3xl border border-(--color-border) bg-white/20 px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
               onClick={() => console.log("Continue with Google")}
             >
               Continue with Google

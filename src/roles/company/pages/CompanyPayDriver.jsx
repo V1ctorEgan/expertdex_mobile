@@ -15,7 +15,7 @@ export function CompanyPayDriver() {
     bankName: "",
     accountNumber: "",
     amount: "",
-    reference: "",
+    // reference: "",
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -183,7 +183,7 @@ export function CompanyPayDriver() {
               required
             />
           </div>
-          <div>
+          {/* <div>
             <label className="block text-sm font-medium text-[var(--color-text-primary)] mb-2">
               Reference
             </label>
@@ -195,7 +195,7 @@ export function CompanyPayDriver() {
               }
               className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-primary)]"
             />
-          </div>
+          </div> */}
           <div className="pt-4">
             <Button type="submit" fullWidth disabled={isLoading}>
               {isLoading ? "Processing..." : "Submit Payment"}

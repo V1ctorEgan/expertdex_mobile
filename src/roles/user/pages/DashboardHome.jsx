@@ -6,8 +6,8 @@ import { WhereToOverlay } from "../components/home/WhereToOverlay.jsx";
 import { GoogleMap, Marker, DirectionsRenderer } from "@react-google-maps/api";
 import { useGoogleMaps } from "../../../hooks/useGoogleMaps.js";
 import { MapLoader, MapError } from '../../../components/mapcomponent/MapLoader.jsx'
-import { AppLogo } from "../../../components/common/AppLogo.jsx";
-import { BellDotIcon } from "lucide-react";
+// import { AppLogo } from "../../../components/common/AppLogo.jsx";
+// import { BellDotIcon } from "lucide-react";
 
 const DEFAULT_CENTER = { lat: 4.8156, lng: 7.0498 };
 const MAP_CONTAINER_STYLE = { width: "100%", height: "100%" };

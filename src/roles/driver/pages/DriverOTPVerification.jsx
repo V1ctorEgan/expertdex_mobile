@@ -83,7 +83,7 @@ export function DriverOTPVerification() {
   };
 
   return (
-    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-3">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-2">
       <div className="mx-auto max-w-md space-y-6">
         {/* Back Button */}
 
@@ -93,11 +93,11 @@ export function DriverOTPVerification() {
         >
           <ArrowLeft className="h-5 w-5 text-white/60" />
         </button>
+
+        <div className="rounded-xl py-6  bg-white/10  px-2 shadow-sm">
         <div className="flex items-center justify-center">
           <AppLogo size="lg" showText={false} />
         </div>
-
-        <div className="rounded-4xl border border-(--color-border) bg-white/10 p-6 shadow-sm">
           <div className="space-y-4 text-center">
             <h1 className="text-2xl font-bold text-(--color-text-primary)">OTP Verification</h1>
             <p className="text-sm leading-6 text-(--color-text-secondary)">
@@ -135,13 +135,13 @@ export function DriverOTPVerification() {
               >
                 Verify
               </PrimaryButton>
-              <GhostButton
+              <PrimaryButton
                 type="button"
-                className="w-full rounded-3xl"
+                className="w-full rounded-3xl bg-"
                 onClick={() => console.log("Driver OTP resend requested")}
               >
                 Resend code
-              </GhostButton>
+              </PrimaryButton>
             </div>
           </div>
         </div>

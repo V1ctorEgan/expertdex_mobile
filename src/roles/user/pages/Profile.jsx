@@ -55,10 +55,11 @@ export function Profile() {
             onClick={() => navigate(USER_ROUTE_PATHS.PROFILE_DELETE)}
           />
           <button
+          // let this button be logging out user when they click the logout btn
             type="button"
             onClick={() => {
               console.log("User logged out");
-              navigate(USER_ROUTE_PATHS.LOGIN);
+              navigate(USER_ROUTE_PATHS.AUTH);
             }}
             className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left text-sm font-semibold text-red-600 transition hover:border-red-400 hover:bg-red-50"
           >

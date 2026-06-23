@@ -7,7 +7,7 @@ import { DriverLocationOverlay } from "../components/DriverLocationOverlay.jsx";
 import { DriverJobSheet } from "../components/DriverJobSheet.jsx";
 import { useGoogleMaps } from "../../../hooks/useGoogleMaps.js";
 import { MapLoader, MapError } from "../../../components/mapcomponent/MapLoader.jsx";
-import { DriverDashboardLayout } from "../layouts/DriverDashboardLayout.jsx";
+// import { DriverDashboardLayout } from "../layouts/DriverDashboardLayout.jsx";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const DEFAULT_CENTER = { lat: 4.8156, lng: 7.0498 };
@@ -317,7 +317,12 @@ export function DriverDashboardHome() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <DriverDashboardLayout>
+   
+      <div>
+
+
+
+   
       {/* Map — absolute inset-0 inside the layout's fixed container */}
       <div className="absolute inset-0 z-0">
         {!isLoaded && !loadError && <MapLoader />}
@@ -444,6 +449,9 @@ export function DriverDashboardHome() {
           onCall={handleCall}
         />
       )}
-    </DriverDashboardLayout>
+         </div>
+  
+
+    
   );
 }

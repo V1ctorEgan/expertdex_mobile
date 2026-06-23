@@ -6,13 +6,9 @@ import { UserAuth } from "../../roles/user/pages/UserAuth.jsx";
 import { OnboardingPage } from "../../roles/user/pages/OnboardingPage.jsx";
 import { OTPVerificationPage } from "../../roles/user/pages/OTPVerificationPage.jsx";
 import { OTPVerificationSuccessPage } from "../../roles/user/pages/OTPVerificationSuccessPage.jsx";
-import { DashboardPage } from "../../pages/DashboardPage.jsx";
-import { VehicleSelectionPage } from "../../roles/user/pages/VehicleSelectionPage.jsx";
-import { RequestTruckPage } from "../../roles/user/pages/RequestTruckPage.jsx";
-import { RequestDetailsPage } from "../../roles/user/pages/RequestDetailsPage.jsx";
-import { TrackingPage } from "../../roles/user/pages/TrackingPage.jsx";
-import { HistoryPage } from "../../roles/user/pages/HistoryPage.jsx";
-import { HistoryDetailsPage } from "../../roles/user/pages/HistoryDetailsPage.jsx";
+
+
+
 import { Delivery } from "../../roles/user/pages/delivery/Delivery.jsx";
 import { UpcomingDeliveryDetails } from "../../roles/user/pages/delivery/upcoming/UpcomingDeliveryDetails.jsx";
 import { PastDeliveryDetails } from "../../roles/user/pages/delivery/past/PastDeliveryDetails.jsx";
@@ -64,104 +60,32 @@ import { DriverEarningsPage } from "../../roles/driver/pages/DriverEarningsPage.
 import { DriverWalletPage } from "../../roles/driver/pages/DriverWalletPage.jsx";
 import { DriverVehicleManagementPage } from "../../roles/driver/pages/DriverVehicleManagementPage.jsx";
 import { DriverProfilePage } from "../../roles/driver/pages/DriverProfilePage.jsx";
-import { DRIVER_ROUTE_PATHS, COMPANY_ROUTE_PATHS } from "../../constants/appRoutes.js";
+import {
+  DRIVER_ROUTE_PATHS,
+  COMPANY_ROUTE_PATHS,
+} from "../../constants/appRoutes.js";
+
 
 /**
  * User routes are fully wired. Driver and company segments reserve URL prefixes
  * in `constants/appRoutes.js` for a later split without reshaping this tree.
  */
 export const router = createBrowserRouter([
-  {
-    path: "/auth/:role",
-    element: <UserAuth />,
-  },
 
-{ path: "/test-map", element: <TestMap /> },
-  {
-    path: USER_ROUTE_PATHS.SPLASH,
-    element: <SplashPage />,
-  },
-  {
-    path: USER_ROUTE_PATHS.LOGIN,
-    element: <UserAuth />,
-  },
-  {
-    path: "/driver/auth",
-    element: <DriverAuthEntry />,
-  },
-  {
-    path: COMPANY_ROUTE_PATHS.AUTH,
-    element: <CompanyAuthEntry />,
-  },
-  {
-    path: COMPANY_ROUTE_PATHS.REGISTER,
-    element: <CompanyRegisterEnterprise />,
-  },
-  {
-    path: COMPANY_ROUTE_PATHS.OTP,
-    element: <CompanyOTPVerification />,
-  },
-  {
-    path: "/company",
-    element: <CompanyLayout />,
-    children: [
-      { index: true, element: <CompanyDashboardHome /> },
-      { path: "dashboard", element: <CompanyDashboardHome /> },
-      { path: "vehicles", element: <CompanyVehicles /> },
-      { path: "fleet", element: <CompanyFleet /> },
-      { path: "drivers", element: <CompanyDrivers /> },
-      { path: "drivers/:id", element: <CompanyDriverDetails /> },
-      { path: "drivers/:id/pay", element: <CompanyPayDriver /> },
-      { path: "pay-driver", element: <CompanyPayDriverList /> },
-      { path: "tracking", element: <CompanyTracking /> },
-      { path: "deliveries", element: <CompanyDeliveries /> },
-      { path: "deliveries/:id", element: <CompanyDeliveryDetails /> },
-      { path: "payments", element: <CompanyPayments /> },
-      { path: "reports", element: <CompanyReports /> },
-      { path: "settings", element: <CompanySettings /> },
-    ],
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.REGISTER_PERSONAL,
-    element: <DriverRegisterPersonal />,
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.REGISTER_VEHICLE,
-    element: <DriverRegisterVehicle />,
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.REGISTER_DOCUMENTS,
-    element: <DriverRegisterDocuments />,
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.OTP_VERIFICATION,
-    element: <DriverOTPVerification />,
-  },
-  {
-    path: DRIVER_ROUTE_PATHS.AUTH_PROCESSING,
-    element: <DriverAuthProcessing />,
-  },
 
-  {
-    path: "/route-selection",
-    element: <RouteSelection />,
-  },
-  {
-    path: "/vehicle-selection",
-    element: <VehicleSelection />,
-  },
-  {
-    path: "/authentication-loading",
-    element: <AuthenticationLoading />,
-  },
-  {
-    path: "/confirm-order",
-    element: <ConfirmOrder />,
-  },
-  {
-    path: "/payment-success",
-    element: <PaymentSuccess />,
-  },
+
+  // this is the first of the pages , mny splash page
+  {path: USER_ROUTE_PATHS.SPLASH,element: <SplashPage />},
+
+
+
+  // this is the user side 
+
+  { path: "/route-selection",element: <RouteSelection />},
+  {path: "/vehicle-selection",element: <VehicleSelection />},
+  {path: "/authentication-loading",element: <AuthenticationLoading />},
+  {path: "/confirm-order",element: <ConfirmOrder />},
+  {path: "/payment-success",element: <PaymentSuccess />},
   {
     path: "/user",
     element: <UserAppLayout />,
@@ -171,13 +95,6 @@ export const router = createBrowserRouter([
       { path: "otp-verification", element: <OTPVerificationPage /> },
       { path: "otp-success", element: <OTPVerificationSuccessPage /> },
       { path: "dashboard", element: <DashboardHome /> },
-      { path: "vehicle-selection", element: <VehicleSelection /> },
-      { path: "vehicle", element: <VehicleSelectionPage/> },
-      { path: "request-truck", element: <RequestTruckPage /> },
-      { path: "requests/:requestId", element: <RequestDetailsPage /> },
-      { path: "tracking/:shipmentId", element: <TrackingPage /> },
-      { path: "history", element: <HistoryPage /> },
-      { path: "history/:shipmentId", element: <HistoryDetailsPage /> },
       { path: "delivery", element: <Delivery /> },
       { path: "delivery/upcoming/:id", element: <UpcomingDeliveryDetails /> },
       { path: "delivery/past/:id", element: <PastDeliveryDetails /> },
@@ -189,12 +106,21 @@ export const router = createBrowserRouter([
       { path: "profile/account-deleted", element: <AccountDeleted /> },
       { path: "payments", element: <PaymentHistory /> },
       { path: "payments/:transactionId", element: <TransactionDetails /> },
+     
     ],
   },
+
+
+
+
+
+
+  // this is the driver section routes
   {
     path: "/driver",
     element: <DriverAppLayout />,
     children: [
+      {path: "auth",element: <DriverAuthEntry /> },
       { path: "dashboard", element: <DriverDashboardHome /> },
       { path: "activity", element: <DriverActivityPage /> },
       { path: "activity/active", element: <DriverActivityActivePage /> },
@@ -202,8 +128,62 @@ export const router = createBrowserRouter([
       { path: "activity/:id", element: <DriverDeliveryDetailsPage /> },
       { path: "earnings", element: <DriverEarningsPage /> },
       { path: "wallet", element: <DriverWalletPage /> },
-      { path: "vehicle", element: <DriverVehicleManagementPage /> },
+      // { path: "vehicle", element: <DriverVehicleManagementPage /> },
       { path: "profile", element: <DriverProfilePage /> },
     ],
   },
+ 
+  {path: DRIVER_ROUTE_PATHS.REGISTER_PERSONAL,element: <DriverRegisterPersonal />},
+  {path: DRIVER_ROUTE_PATHS.REGISTER_VEHICLE,element: <DriverRegisterVehicle />},
+  {path: DRIVER_ROUTE_PATHS.REGISTER_DOCUMENTS,element: <DriverRegisterDocuments />},
+  {path: DRIVER_ROUTE_PATHS.OTP_VERIFICATION,element: <DriverOTPVerification />},
+  {path: DRIVER_ROUTE_PATHS.AUTH_PROCESSING,element: <DriverAuthProcessing />},
+
+
+
+
+
+// this is the company side 
+
+
+  {
+    path: "/company",
+    element: <CompanyLayout />,
+    children: [
+      { index: true, element: <CompanyDashboardHome /> },
+      { path: "dashboard", element: <CompanyDashboardHome /> },
+      { path: "vehicles", element: <CompanyVehicles /> },
+      { path: "fleet", element: <CompanyFleet /> },
+      { path: "drivers", element: <CompanyDrivers /> },
+      { path: "drivers/:id", element: <CompanyDriverDetails /> },
+      { path: "tracking", element: <CompanyTracking /> },
+      { path: "deliveries", element: <CompanyDeliveries /> },
+      { path: "deliveries/:id", element: <CompanyDeliveryDetails /> },
+      { path: "payments", element: <CompanyPayments /> },
+      { path: "pay-driver", element: <CompanyPayDriverList /> },
+      { path: "drivers/:id/pay", element: <CompanyPayDriver /> },
+      { path: "reports", element: <CompanyReports /> },
+      { path: "settings", element: <CompanySettings /> },
+    ],
+  },
+  {path: COMPANY_ROUTE_PATHS.AUTH,element: <CompanyAuthEntry />},
+  {path: COMPANY_ROUTE_PATHS.REGISTER,element: <CompanyRegisterEnterprise />},
+  {path: COMPANY_ROUTE_PATHS.OTP,element: <CompanyOTPVerification />},
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // { path: "/test-map", element: <TestMap /> },
 ]);

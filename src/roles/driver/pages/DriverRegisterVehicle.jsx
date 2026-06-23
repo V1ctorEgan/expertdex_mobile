@@ -54,17 +54,17 @@ export function DriverRegisterVehicle() {
   };
 
   return (
-    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-2 py-6">
+    <div className="min-h-screen bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat px-2 py-4">
       <div className="mx-auto max-w-md">
-        <div className="rounded-4xl  px-1 shadow-sm">
-        {/* <div className="rounded-4xl border border-(--color-border)/10 bg-white/10 px-1 shadow-sm"> */}
         <button
           type="button"
           onClick={() => navigate(DRIVER_ROUTE_PATHS.REGISTER_PERSONAL)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background) mb-4"
+          className="flex  text-white size-9 border border-white/5 items-center justify-center rounded-lg hover:bg-white/5 mb-3"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
+        <div className="rounded-xl mx-1 bg-white/5 py-1 pb-3  pt-4 px-2 shadow-sm">
+        {/* <div className="rounded-4xl border border-(--color-border)/10 bg-white/10 px-1 shadow-sm"> */}
           <div className="space-y-3 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
               Step 2 of 3
@@ -77,7 +77,7 @@ export function DriverRegisterVehicle() {
 
           <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-(--color-text-primary)">Vehicle Category</label>
+              <label className="block text-sm font-semibold text-white/80">Vehicle Category</label>
               <div className="grid grid-cols-2 gap-3">
                 {VEHICLE_CATEGORIES.map((category) => (
                   <button
@@ -112,7 +112,7 @@ export function DriverRegisterVehicle() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-semibold text-(--color-text-primary)">Vehicle Type</label>
+              <label className="block text-sm font-semibold text-white/80">Vehicle Type</label>
               <select
                 value={form.type}
                 onChange={(event) => setForm((prev) => ({ ...prev, type: event.target.value }))}
@@ -138,7 +138,7 @@ export function DriverRegisterVehicle() {
             />
 
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-(--color-text-primary)">Vehicle Color</label>
+              <label className="block text-sm font-semibold text-white/80">Vehicle Color</label>
               <select
                 value={form.color}
                 onChange={(event) => setForm((prev) => ({ ...prev, color: event.target.value }))}
@@ -168,7 +168,7 @@ export function DriverRegisterVehicle() {
               <p>or continue with</p>
               <button
                 type="button"
-                className="mt-3 inline-flex items-center justify-center rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
+                className="mt-3 inline-flex items-center justify-center bg-white/20 rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
                 onClick={() => console.log("Continue with Google")}
               >
                 Continue with Google

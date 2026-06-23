@@ -78,10 +78,10 @@ export function TransactionDetails() {
             <p className="mt-1 text-base font-bold text-slate-900">{transaction.status}</p>
           </div>
         </SurfaceCard>
-
+{/* 
         <PrimaryButton type="button" onClick={() => navigate(-1)}>
           Return to Payments
-        </PrimaryButton>
+        </PrimaryButton> */}
       </div>
     </PageScaffold>
   );

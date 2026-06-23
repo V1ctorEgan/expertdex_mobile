@@ -38,28 +38,33 @@ export function DriverRegisterPersonal() {
   return (
     <div className="flex min-h-screen flex-col bg-[url('/image/bgimage.png')] bg-cover  bg-no-repeat">
       {/* Fixed Header */}
+        <div className="m-2">
+          <button
+            type="button"
+            onClick={() => navigate("/driver/auth")}
+            className="flex size-9 items-center text-white  border border-white/5 justify-center rounded-lg hover:bg-white/5"
+          >
+            <ArrowLeft className="size-6  " />
+          </button>
+        </div>
+
+        <div className="bg-white/5 mb-4 mx-3 rounded-xl">
+
+
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         className=" top-0 z-20   px-4 py-4"
       >
-        <div className="mx-auto max-w-md">
-          <button
-            type="button"
-            onClick={() => navigate("/driver/auth")}
-            className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-(--color-background)"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mx-auto max-w-md space-y-1 text-center ">
+      
+        <div className="mx-auto max-w-md  text-center ">
           <AppLogo size="lg" showText={false} />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-(--color-primary)">
               Step 1 of 3
             </p>
-            <h1 className="mt-2 text-2xl font-bold text-(--color-text-primary)">Your Details</h1>
+            <h1 className="mt-2 text-2xl font-bold text-white/70">Your Details</h1>
           </div>
         </div>
       </motion.div>
@@ -69,11 +74,11 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.1 }}
-        className="flex-1 overflow-y-auto px-4 py-6"
+        className="flex-1 overflow-y-auto px-2 py-6"
       >
         <div className="mx-auto max-w-md">
           <form onSubmit={handleSubmit} className="space-y-4 pb-8">
-            <p className="text-xs text-(--color-text-secondary)">
+            <p className="text-xs text-(--color-text-secondary) text-center ">
               Tell us about yourself so we can get you set up as a FINDHAUL driver.
             </p>
 
@@ -126,8 +131,8 @@ export function DriverRegisterPersonal() {
                     onClick={() => setForm({ ...form, gender })}
                     className={`rounded-2xl border py-3 text-sm font-semibold transition ${
                       form.gender === gender
-                        ? "border-(--color-primary) bg-blue-50 text-(--color-primary)"
-                        : "border-(--color-border) text-(--color-text-secondary) hover:border-(--color-primary)"
+                        ? " bg-white/80 text-(--color-primary)"
+                        : " text-(--color-text-secondary) "
                     }`}
                   >
                     {gender}
@@ -144,7 +149,7 @@ export function DriverRegisterPersonal() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.15 }}
-        className="px-4 py-4"
+        className="px-4 py-2"
       >
         <div className="mx-auto max-w-md space-y-4">
           <PrimaryButton
@@ -160,7 +165,7 @@ export function DriverRegisterPersonal() {
             <p>or continue with</p>
             <button
               type="button"
-              className="mt-3 inline-flex items-center justify-center rounded-3xl border border-(--color-border) px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
+              className="mt-3 inline-flex items-center justify-center rounded-3xl border border-(--color-border) bg-white/10 px-4 py-3 text-sm font-semibold text-(--color-text-primary) transition hover:bg-slate-100"
               onClick={() => console.log("Continue with Google")}
             >
               Continue with Google
@@ -178,6 +183,8 @@ export function DriverRegisterPersonal() {
           </div>
         </div>
       </motion.div>
+
+        </div>
     </div>
   );
 }

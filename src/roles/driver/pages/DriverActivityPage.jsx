@@ -46,7 +46,7 @@ export function DriverActivityPage() {
         </motion.div>
 
         {/* Summary Quick Links */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => {
@@ -73,7 +73,7 @@ export function DriverActivityPage() {
               {trips.filter((trip) => trip.status === "completed").length}
             </p>
           </button>
-        </div>
+        </div> */}
 
         {/* Tab Selection */}
         <div className="flex gap-2 rounded-2xl bg-slate-100 p-1">
