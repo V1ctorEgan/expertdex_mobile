@@ -13,7 +13,6 @@ import { Delivery } from "../../roles/user/pages/delivery/Delivery.jsx";
 import { UpcomingDeliveryDetails } from "../../roles/user/pages/delivery/upcoming/UpcomingDeliveryDetails.jsx";
 import { PastDeliveryDetails } from "../../roles/user/pages/delivery/past/PastDeliveryDetails.jsx";
 import { Profile } from "../../roles/user/pages/Profile.jsx";
-import { EditProfile } from "../../roles/user/pages/profile/EditProfile.jsx";
 import { PersonalInfo } from "../../roles/user/pages/profile/PersonalInfo.jsx";
 import { LoginSecurity } from "../../roles/user/pages/profile/LoginSecurity.jsx";
 import { DeleteAccount } from "../../roles/user/pages/profile/DeleteAccount.jsx";
@@ -99,7 +98,7 @@ export const router = createBrowserRouter([
       { path: "delivery/upcoming/:id", element: <UpcomingDeliveryDetails /> },
       { path: "delivery/past/:id", element: <PastDeliveryDetails /> },
       { path: "profile", element: <Profile /> },
-      { path: "profile/edit", element: <EditProfile /> },
+      // { path: "profile/edit", element: <EditProfile /> },
       { path: "profile/personal-info", element: <PersonalInfo /> },
       { path: "profile/login-security", element: <LoginSecurity /> },
       { path: "profile/delete-account", element: <DeleteAccount /> },

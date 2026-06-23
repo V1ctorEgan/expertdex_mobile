@@ -3,34 +3,23 @@ import { useNavigate } from "react-router-dom";
 import { PageScaffold } from "../../../../components/ui/PageScaffold.jsx";
 import { SurfaceCard } from "../../../../components/ui/SurfaceCard.jsx";
 import { ProfileHeader } from "../../components/profile/ProfileHeader.jsx";
-import { ProfileInput } from "../../components/profile/ProfileInput.jsx";
+import { AppTextField } from "../../../../components/ui/AppTextField.jsx";
 import { PrimaryButton } from "../../../../components/ui/PrimaryButton.jsx";
 import { USER_ROUTE_PATHS } from "../../../../constants/appRoutes.js";
-import { fetchUserProfile } from "../../../../services/user/userProfileService.js";
+import { fetchUserProfile, updateUserProfileDraft } from "../../../../services/user/userProfileService.js";
 
 export function PersonalInfo() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({
-    email: "",
-    phone: "",
-    emergency: "",
-    receiveUpdates: true,
-    receiveOffers: true,
-    language: "English",
-  });
-  const [profileName, setProfileName] = useState("User Profile");
+  const [form, setForm] = useState(null);
+  const [darkMode, setDarkMode] = useState(false);
+  const [locationEnabled, setLocationEnabled] = useState(true);
 
   useEffect(() => {
     let active = true;
     fetchUserProfile().then((data) => {
       if (!active) return;
-      setProfileName(data.fullName || "Thomas Ekemini");
-      setForm((prev) => ({
-        ...prev,
-        email: data.email || "ekemini@gmail.com",
-        phone: data.phone || "09018122353",
-        emergency: data.emergencyNumber || "09018148959",
-      }));
+      setForm(data);
+      setDarkMode(localStorage.getItem('expertdex:dark-mode') === 'true');
     });
     return () => {
       active = false;
@@ -41,8 +30,31 @@ export function PersonalInfo() {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
+  function handleAvatarChange(avatarData) {
+    updateField('avatar', avatarData);
+  }
+
+  const handleSave = async () => {
+    await updateUserProfileDraft(form);
+    navigate(USER_ROUTE_PATHS.PROFILE);
+  };
+
+  const toggleDarkMode = () => {
+    const newMode = !darkMode;
+    setDarkMode(newMode);
+    localStorage.setItem('expertdex:dark-mode', newMode);
+  };
+
+  if (!form) {
+    return (
+      <PageScaffold title="Personal Info">
+        <p className="text-sm font-medium text-slate-500">Loading profile…</p>
+      </PageScaffold>
+    );
+  }
+
   return (
-    <PageScaffold title="Personal Info">
+    <PageScaffold title="Personal Info" subtitle="Manage your profile details and settings.">
       <div className="space-y-4 pb-24">
         <button
           type="button"
@@ -53,32 +65,65 @@ export function PersonalInfo() {
         </button>
 
         <ProfileHeader
-          name={profileName}
+          name={form.fullName || "Thomas Ekemini"}
           subtitle="Personal contact details"
-          onEdit={() => navigate(USER_ROUTE_PATHS.PROFILE_EDIT)}
+          avatar={form.avatar}
+          onAvatarChange={handleAvatarChange}
         />
 
         <SurfaceCard className="space-y-4">
-          <ProfileInput
+          <AppTextField
+            id="fullName"
+            label="Full name"
+            value={form.fullName}
+            onChange={(event) => updateField("fullName", event.target.value)}
+          />
+          <AppTextField
+            id="title"
+            label="Title"
+            value={form.title}
+            onChange={(event) => updateField("title", event.target.value)}
+          />
+          <AppTextField
+            id="company"
+            label="Company"
+            value={form.company}
+            onChange={(event) => updateField("company", event.target.value)}
+          />
+          <AppTextField
             id="email"
-            label="Email Address"
+            label="Email"
             type="email"
+            autoComplete="email"
             value={form.email}
             onChange={(event) => updateField("email", event.target.value)}
           />
-          <ProfileInput
+          <AppTextField
             id="phone"
-            label="Phone Number"
+            label="Phone"
             inputMode="tel"
+            autoComplete="tel"
             value={form.phone}
             onChange={(event) => updateField("phone", event.target.value)}
           />
-          <ProfileInput
+          <AppTextField
             id="emergency"
             label="Emergency Number"
             inputMode="tel"
-            value={form.emergency}
-            onChange={(event) => updateField("emergency", event.target.value)}
+            value={form.emergencyNumber || ""}
+            onChange={(event) => updateField("emergencyNumber", event.target.value)}
+          />
+          <AppTextField
+            id="pickup"
+            label="Default pickup address"
+            value={form.defaultPickup}
+            onChange={(event) => updateField("defaultPickup", event.target.value)}
+          />
+          <AppTextField
+            id="billing"
+            label="Billing notes"
+            value={form.billingNotes}
+            onChange={(event) => updateField("billingNotes", event.target.value)}
           />
         </SurfaceCard>
 
@@ -91,7 +136,7 @@ export function PersonalInfo() {
               </div>
               <input
                 type="checkbox"
-                checked={form.receiveUpdates}
+                checked={form.receiveUpdates ?? true}
                 onChange={(event) => updateField("receiveUpdates", event.target.checked)}
                 className="h-5 w-5 rounded border-slate-300 text-[#002A98] focus:ring-[#002A98]"
               />
@@ -102,7 +147,7 @@ export function PersonalInfo() {
               </div>
               <input
                 type="checkbox"
-                checked={form.receiveOffers}
+                checked={form.receiveOffers ?? true}
                 onChange={(event) => updateField("receiveOffers", event.target.checked)}
                 className="h-5 w-5 rounded border-slate-300 text-[#002A98] focus:ring-[#002A98]"
               />
@@ -110,10 +155,38 @@ export function PersonalInfo() {
           </div>
         </SurfaceCard>
 
+        <SurfaceCard className="space-y-4">
+          <p className="text-sm font-semibold text-slate-900">App Settings</p>
+          <label className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">Dark Mode</p>
+              <p className="text-sm text-slate-500">Switch to dark theme</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={darkMode}
+              onChange={toggleDarkMode}
+              className="h-5 w-5 rounded border-slate-300 text-[#002A98] focus:ring-[#002A98]"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">Location Services</p>
+              <p className="text-sm text-slate-500">Enable location for accurate pickup</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={locationEnabled}
+              onChange={(e) => setLocationEnabled(e.target.checked)}
+              className="h-5 w-5 rounded border-slate-300 text-[#002A98] focus:ring-[#002A98]"
+            />
+          </label>
+        </SurfaceCard>
+
         <SurfaceCard className="space-y-3">
           <p className="text-sm font-semibold text-slate-900">Language</p>
           <select
-            value={form.language}
+            value={form.language || "English"}
             onChange={(event) => updateField("language", event.target.value)}
             className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#002A98]"
           >
@@ -127,9 +200,7 @@ export function PersonalInfo() {
         <div className="mx-auto max-w-md px-0">
           <PrimaryButton
             type="button"
-            onClick={() => {
-              console.log("Updated personal info", form);
-            }}
+            onClick={handleSave}
           >
             Save Changes
           </PrimaryButton>

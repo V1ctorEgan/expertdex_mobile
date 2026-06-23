@@ -3,17 +3,29 @@ import { useNavigate } from "react-router-dom";
 import { PageScaffold } from "../../../components/ui/PageScaffold.jsx";
 import { Input } from "../../../components/common/Input.jsx";
 import { Button } from "../../../components/common/Button.jsx";
+import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
+
+const PARCEL_TYPES = [
+  { id: "small", label: "Small Parcel (Documents, Gadgets)" },
+  { id: "medium", label: "Medium Parcel (Boxes, Electronics)" },
+  { id: "large", label: "Large Parcel (Furniture, Appliances)" },
+  { id: "fragile", label: "Fragile (Glass, Breakables)" },
+  { id: "perishable", label: "Perishable (Food, Flowers)" },
+];
 
 export function RouteSelection() {
   const navigate = useNavigate();
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
+  const [parcelType, setParcelType] = useState("");
 
   useEffect(() => {
     const pickupStored = localStorage.getItem("findhaul:pickup-location");
     const dropoffStored = localStorage.getItem("findhaul:dropoff-location");
+    const parcelStored = localStorage.getItem("findhaul:parcel-type");
     if (pickupStored) setPickup(pickupStored);
     if (dropoffStored) setDropoff(dropoffStored);
+    if (parcelStored) setParcelType(parcelStored);
   }, []);
 
   const handleContinue = () => {
@@ -21,7 +33,8 @@ export function RouteSelection() {
     localStorage.setItem("dropoffLocation", dropoff);
     localStorage.setItem("findhaul:pickup-location", pickup);
     localStorage.setItem("findhaul:dropoff-location", dropoff);
-    console.log("Route saved", { pickup, dropoff });
+    localStorage.setItem("findhaul:parcel-type", parcelType);
+    console.log("Route saved", { pickup, dropoff, parcelType });
     navigate("/vehicle-selection");
   };
 
@@ -32,15 +45,33 @@ export function RouteSelection() {
         <h1 className="text-2xl font-bold mb-4">Your Route</h1>
 
         <div className="space-y-4">
-
-          {/* i want to have autocomplete and then this will be the place to send the pickup , lat and long to the backend and then the backend will return the km , prices of the vehicle categories and then the user will select the vehicle category and then proceed to the next step which is the vehicle selection page where they will see the available vehicles in that category and then they will select the vehicle and then proceed to the next step which is the payment page where they will see the price breakdown and then they will proceed to the payment method selection page where they will select their payment method and then proceed to the payment confirmation page where they will see the payment details and then they will confirm the payment and then they will see the order confirmation page where they will see the order details and then they will wait for the driver to arrive at the pickup location and then they will start their ride and then they will end their ride at the dropoff location and then they will see the ride summary page where they will see the ride details and then they will rate their driver and then they will complete their ride. */}
           <Input label="Pickup location" value={pickup} onChange={(e) => setPickup(e.target.value)} />
           <Input label="Dropoff location" value={dropoff} onChange={(e) => setDropoff(e.target.value)} />
+
+          <SurfaceCard>
+            <label className="text-sm font-semibold text-slate-900 block mb-3">What type of parcel are you sending?</label>
+            <div className="space-y-2">
+              {PARCEL_TYPES.map((type) => (
+                <label key={type.id} className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 hover:border-[#002A98] transition cursor-pointer">
+                  <input
+                    type="radio"
+                    name="parcelType"
+                    value={type.id}
+                    checked={parcelType === type.id}
+                    onChange={(e) => setParcelType(e.target.value)}
+                    className="h-5 w-5 rounded-full border-slate-300 text-[#002A98] focus:ring-[#002A98]"
+                  />
+                  <span className="text-sm text-slate-700">{type.label}</span>
+                </label>
+              ))}
+            </div>
+          </SurfaceCard>
         </div>
 
         <div className="mt-6">
-          {/* and there should be a make sure this is the exact or confirm the pickup and dropoff locations before proceeding to the next step  */}
-          <Button className="w-full" onClick={handleContinue}>Continue</Button>
+          <Button className="w-full" onClick={handleContinue} disabled={!pickup || !dropoff || !parcelType}>
+            Continue
+          </Button>
         </div>
       </div>
     </PageScaffold>

@@ -1,11 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainDashboardLayout } from "../../../dashboard/layouts/MainDashboardLayout.jsx";
 import { LocationAccessOverlay } from "../components/home/LocationAccessOverlay.jsx";
 import { WhereToOverlay } from "../components/home/WhereToOverlay.jsx";
 import { GoogleMap, Marker, DirectionsRenderer } from "@react-google-maps/api";
 import { useGoogleMaps } from "../../../hooks/useGoogleMaps.js";
-import { MapLoader, MapError } from '../../../components/mapcomponent/MapLoader.jsx'
+import { MapLoader, MapError } from '../../../components/mapcomponent/MapLoader.jsx';
+import { PrimaryButton } from '../../../components/ui/PrimaryButton.jsx';
+import { Phone, AlertTriangle, CheckCircle } from 'lucide-react';
 // import { AppLogo } from "../../../components/common/AppLogo.jsx";
 // import { BellDotIcon } from "lucide-react";
 
@@ -62,6 +64,33 @@ const DROPOFF_MARKER_ICON = {
   anchor:     { x: 20, y: 48 },
 };
 
+const DRIVER_MARKER_ICON = {
+  url:
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
+        <circle cx="20" cy="20" r="18" fill="#002A98" stroke="white" stroke-width="3"/>
+        <path d="M12 20 L18 25 L28 15" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="20,44 12,28 28,28" fill="#002A98"/>
+      </svg>
+    `),
+  scaledSize: { width: 40, height: 48 },
+  anchor:     { x: 20, y: 48 },
+};
+
+// Mock driver data for demo
+const MOCK_DRIVER = {
+  name: "Chidi Okeke",
+  rating: "4.9",
+  trips: "234",
+  vehicle: "Toyota Hilux",
+  plate: "ABC 123DE",
+  eta: "5 mins",
+  distance: "1.2 km",
+  phone: "+2348012345678",
+  location: { lat: 4.8196, lng: 7.0458 },
+};
+
 const LS = {
   get:     (key)      => { try { return localStorage.getItem(key); }                                     catch { return null; } },
   set:     (key, val) => { try { localStorage.setItem(key, val); }                                       catch {} },
@@ -85,6 +114,13 @@ export function DashboardHome() {
 
   const [map,        setMap]        = useState(null);
   const [directions, setDirections] = useState(null);
+
+  // Driver flow states
+  const [rideState, setRideState] = useState("idle"); // idle | searching | driverFound | jobDone
+  const [driver, setDriver] = useState(MOCK_DRIVER);
+  const [showCancelPopup, setShowCancelPopup] = useState(false);
+  const [searchTimeLeft, setSearchTimeLeft] = useState(120);
+  const searchTimeoutRef = useRef(null);
 
   // ── On mount: check localStorage → decide which overlay to show ───────────
   useEffect(() => {
