@@ -4,7 +4,7 @@ import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 import { markJustPaid } from "../services/ride/rideService.js";
 
 const STEPS = [
-  "Verifying payment…",
+   "Verifying payment…",
   "Securing your booking…",
   "Connecting to drivers nearby…",
 ];

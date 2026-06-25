@@ -5,7 +5,7 @@ import { SurfaceCard } from "../../../components/ui/SurfaceCard.jsx";
 import { ProfileHeader } from "../components/profile/ProfileHeader.jsx";
 import { ProfileMenuItem } from "../components/profile/ProfileMenuItem.jsx";
 import { PrimaryButton } from "../../../components/ui/PrimaryButton.jsx";
-import { fetchUserProfile, updateUserProfileDraft } from "../../../services/user/userProfileService.js";
+import { fetchUserProfile } from "../../../services/user/userProfileService.js";
 import { USER_ROUTE_PATHS } from "../../../constants/appRoutes.js";
 
 export function Profile() {
@@ -36,15 +36,9 @@ export function Profile() {
         <ProfileHeader
           name={profile.fullName}
           subtitle={profile.title || "Rider profile"}
-          avatar={profile.avatar}
-          onAvatarChange={(newAvatar) => {
-            // Save the new avatar
-            fetchUserProfile().then(current => {
-              updateUserProfileDraft({ ...current, avatar: newAvatar });
-              setProfile({ ...current, avatar: newAvatar });
-            });
-          }}
+          onEdit={() => navigate(USER_ROUTE_PATHS.PROFILE_EDIT)}
         />
+        
         <SurfaceCard className="space-y-3">
           <ProfileMenuItem
             label="Personal Info"
