@@ -1,8 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
+import { PlaceAutocompleteField } from "./PlaceAutocompleteField.jsx";
 import { Search } from "lucide-react";
+// import { PlaceAutocompleteField } from "./PlaceAutocompleteField.jsx";
 import { Button } from "../../../../components/common/Button.jsx";
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { filterPlaces } from "../../services/location/mockPlaces.js";
+import { useGooglePlacesAutocomplete } from "../../hooks/location/useGooglePlacesAutocomplete.js"
 import {
   getRecent,
   saveRecent,
@@ -30,6 +33,18 @@ export function WhereToOverlay({
   const [activeInput, setActiveInput] = useState("pickup");
   const [pickupQuery, setPickupQuery] = useState(pickup);
   const [dropoffQuery, setDropoffQuery] = useState(dropoff);
+  const [isResolving, setIsResolving] = useState(false);
+
+
+  const {
+    query: searchQuery,
+    setQuery: setSearchQuery,
+    suggestions: googleSuggestions,
+    isSearching,
+    resolvePlace,
+    isReady: placesReady,
+  } = useGooglePlacesAutocomplete({ enabled: isOpen, minChars: 2 });
+
 
   // Half of available screen height by default
   const getHalfHeight = () => {
@@ -70,29 +85,102 @@ export function WhereToOverlay({
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const activeQuery = activeInput === "pickup" ? pickupQuery : dropoffQuery;
-  const suggestions = activeQuery.trim()
-    ? filterPlaces(activeQuery)
+  // const suggestions = activeQuery.trim()
+  //   ? filterPlaces(activeQuery)
+  //   : recent.map((place, index) => ({
+  //       id: `recent-${index}`,
+  //       name: place,
+  //       address: "Recent location",
+  //     }));
+
+  // const handleSelect = (item) => {
+  //   if (activeInput === "pickup") {
+  //     onPickupChange(item.name);
+  //     setPickupQuery(item.name);
+  //     savePickup(item.name);
+  //     if (item.lat && item.lng) saveCoords({ lat: item.lat, lng: item.lng });
+  //     onPickupSelect?.(item);
+  //   } else {
+  //     onDropoffChange(item.name);
+  //     setDropoffQuery(item.name);
+  //     saveDropoff(item.name);
+  //     if (item.lat && item.lng) saveDropoffCoords({ lat: item.lat, lng: item.lng });
+  //     onDropoffSelect?.(item);
+  //     let name = item.name || displayAddress;
+  //     if (item.placeId) {
+  //       const details = await resolvePlace(item);
+  //       if (details) {
+  //         coords = details.coords;
+  //         displayAddress = details.address;
+  //         name = details.name;
+  //       }
+  //     } else if (item.lat != null && item.lng != null) {
+  //       coords = { lat: item.lat, lng: item.lng };
+  //     }
+  //     const payload = { coords, address: displayAddress, name };
+  //     if (activeInput === "pickup") {
+  //       onPickupChange(displayAddress);
+  //       setPickupQuery(displayAddress);
+  //       savePickup(displayAddress);
+  //       if (coords) saveCoords(coords);
+  //       onPickupSelect?.(payload);
+  //     } else {
+  //       onDropoffChange(displayAddress);
+  //       setDropoffQuery(displayAddress);
+  //       saveDropoff(displayAddress);
+  //       if (coords) saveDropoffCoords(coords);
+  //       onDropoffSelect?.(payload);
+  //     }
+  //     setSearchQuery("");
+  //   } finally {
+  //     setIsResolving(false);
+      
+      
+  //   }
+  // };
+  const suggestions =
+  activeQuery.trim().length >= 2 && placesReady
+    ? googleSuggestions
     : recent.map((place, index) => ({
         id: `recent-${index}`,
         name: place,
         address: "Recent location",
       }));
-
-  const handleSelect = (item) => {
-    if (activeInput === "pickup") {
-      onPickupChange(item.name);
-      setPickupQuery(item.name);
-      savePickup(item.name);
-      if (item.lat && item.lng) saveCoords({ lat: item.lat, lng: item.lng });
-      onPickupSelect?.(item);
-    } else {
-      onDropoffChange(item.name);
-      setDropoffQuery(item.name);
-      saveDropoff(item.name);
-      if (item.lat && item.lng) saveDropoffCoords({ lat: item.lat, lng: item.lng });
-      onDropoffSelect?.(item);
+const handleSelect = async (item) => {
+  setIsResolving(true);
+  try {
+    let coords = item.coords || null;
+    let displayAddress = item.address || item.name || item.description;
+  let name = item.name || displayAddress;
+  if (item.placeId) {
+    const details = await resolvePlace(item);
+    if (details) {
+      coords = details.coords;
+      displayAddress = details.address;
+      name = details.name;
     }
-  };
+  } else if (item.lat != null && item.lng != null) {
+    coords = { lat: item.lat, lng: item.lng };
+  }
+  const payload = { coords, address: displayAddress, name };
+  if (activeInput === "pickup") {
+    onPickupChange(displayAddress);
+    setPickupQuery(displayAddress);
+    savePickup(displayAddress);
+    if (coords) saveCoords(coords);
+    onPickupSelect?.(payload);
+  } else {
+    onDropoffChange(displayAddress);
+    setDropoffQuery(displayAddress);
+    saveDropoff(displayAddress);
+    if (coords) saveDropoffCoords(coords);
+    onDropoffSelect?.(payload);
+  }
+  setSearchQuery("");
+} finally {
+  setIsResolving(false);
+}
+};
 
   const handleRequestTransport = () => {
     const storeRecent = [dropoff, ...recent]
@@ -108,14 +196,25 @@ export function WhereToOverlay({
   const handleInputChange = (field, value) => {
     const cleanValue = value.replace(/[^0-9A-Za-z\s.,-]/g, "");
     if (field === "pickup") {
-      setPickupQuery(cleanValue);
-      onPickupChange(cleanValue);
+      // setPickupQuery(cleanValue);
+      // onPickupChange(cleanValue);
+      setPickupQuery(value);
+      onPickupChange(value);
     } else {
-      setDropoffQuery(cleanValue);
-      onDropoffChange(cleanValue);
+      // setDropoffQuery(cleanValue);
+      // onDropoffChange(cleanValue);
+      setDropoffQuery(value);
+      onDropoffChange(value);
+    }
+    if (field === activeInput) {
+      setSearchQuery(value);
     }
   };
 
+  const handleFocus = (field) => {
+    setActiveInput(field);
+    setSearchQuery(field === "pickup" ? pickupQuery : dropoffQuery);
+  };
   const onHandleDragStart = () => {
     startHeightRef.current = sheetHeight;
   };
@@ -136,14 +235,16 @@ export function WhereToOverlay({
     const vy = info.velocity.y;
 
     let nextState;
-    // Fast flick down → collapse
-    if (vy > 400) {
-      nextState = "collapsed";
-    }
-    // Fast flick up → expand
-    else if (vy < -400) {
-      nextState = "expanded";
-    }
+ 
+    // if (vy > 400) {
+    //   nextState = "collapsed";
+    // }
+  
+    // else if (vy < -400) {
+    //   nextState = "expanded";
+    // }
+    if (vy > 400) nextState = "collapsed";
+    else if (vy < -400) nextState = "expanded";
     // Snap to nearest threshold
     else {
       const distToCollapsed = Math.abs(next - collapsedH);
@@ -176,6 +277,12 @@ export function WhereToOverlay({
   };
 
   const contentVisible = sheetHeight > collapsedH + 20;
+  const listTitle =
+  activeQuery.trim().length >= 2 && placesReady
+    ? isSearching
+      ? "Searching places…"
+      : "Suggestions"
+    : "Recent locations";
 
   return (
     <AnimatePresence>
@@ -199,33 +306,40 @@ export function WhereToOverlay({
               onDragStart={onHandleDragStart}
               onDrag={onHandleDrag}
               onDragEnd={onHandleDragEnd}
-              className="relative z-10 cursor-grab px-5 pt-4 pb-2 flex-shrink-0"
+              // className="relative z-10 cursor-grab px-5 pt-4 pb-2 flex-shrink-0"
+                   className="relative z-10 flex-shrink-0 cursor-grab px-5 pb-2 pt-4"
             >
               <div className="flex items-center justify-center">
-                <div className="h-1.5 w-14 rounded-full bg-slate-300" />
+              <div className="h-1.5 w-14 rounded-full bg-[#E5E7EB]" />
+                {/* <div className="h-1.5 w-14 rounded-full bg-[#E5E7EB]" /> */}
               </div>
             </motion.div>
 
             {/* Content */}
             <div
-              className={`flex-1 min-h-0 overflow-y-auto transition-opacity duration-150 ${
-                contentVisible
-                  ? "opacity-100 pointer-events-auto"
-                  : "opacity-0 pointer-events-none"
+              // className={`flex-1 min-h-0 overflow-y-auto transition-opacity duration-150 ${
+              //   contentVisible
+              //     ? "opacity-100 pointer-events-auto"
+              //     : "opacity-0 pointer-events-none"
+                className={`min-h-0 flex-1 overflow-y-auto transition-opacity duration-150 ${
+                contentVisible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+                  
               }`}
             >
               <div className="px-5 pb-2">
                 <div className="mb-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.32em] text-slate-500">
+                  {/* <p className="text-xs font-semibold uppercase tracking-[0.32em] text-slate-500"> */}
+                  <p className="text-xs font-semibold uppercase tracking-[0.32em] text-[#6B7280]">
                     Where to
                   </p>
-                  <h2 className="text-2xl font-bold text-slate-900">Get moving</h2>
+                  {/* <h2 className="text-2xl font-bold text-slate-900">Get moving</h2> */}
+                  <h2 className="text-2xl font-bold text-[#111827]">Get moving</h2>
                 </div>
               </div>
 
               <div className="space-y-3 px-5 pb-4">
                 {/* Pickup */}
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+                {/* <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
                   <label className="mb-2 block text-xs font-semibold text-slate-700">
                     Pickup location
                   </label>
@@ -240,10 +354,19 @@ export function WhereToOverlay({
                       className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
                     />
                   </div>
-                </div>
+                </div> */}
+                <PlaceAutocompleteField
+                  inputId="where-to-pickup"
+                  label="Pickup location"
+                  value={pickupQuery}
+                  placeholder="Current location"
+                  isActive={activeInput === "pickup"}
+                  onFocus={() => handleFocus("pickup")}
+                  onChange={(value) => handleInputChange("pickup", value)}
+                />
 
                 {/* Dropoff */}
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+                {/* <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
                   <label className="mb-2 block text-xs font-semibold text-slate-700">
                     Drop-off location
                   </label>
@@ -258,30 +381,66 @@ export function WhereToOverlay({
                       className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
                     />
                   </div>
-                </div>
+                </div> */}
+
+                <PlaceAutocompleteField
+                  inputId="where-to-dropoff"
+                  label="Drop-off location"
+                  value={dropoffQuery}
+                  placeholder="Where are you heading?"
+                  isActive={activeInput === "dropoff"}
+                  onFocus={() => handleFocus("dropoff")}
+                  onChange={(value) => handleInputChange("dropoff", value)}
+                />
 
                 {/* Suggestions */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                {/* <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
                   <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-[0.35em] text-slate-400">
                     {activeQuery.trim() ? "Suggestions" : "Recent locations"}
                   </p>
+                  <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-[0.35em] text-[#6B7280]">
+                    {listTitle} */}
+                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-sm">
+                  <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-[0.35em] text-[#6B7280]">
+                    {listTitle}
+                  </p>
                   <div className="space-y-1">
-                    {suggestions.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleSelect(item)}
-                        className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50 active:bg-slate-100"
-                      >
-                        <div>
-                          <div className="text-sm font-semibold text-slate-900">
-                            {item.name}
+                  {isResolving && (
+                      <p className="px-3 py-2 text-sm text-[#6B7280]">Loading place details…</p>
+                    )}
+                    {!isResolving && suggestions.length === 0 && activeQuery.trim().length >= 2 && (
+                      <p className="px-3 py-2 text-sm text-[#6B7280]">No places found. Try another search.</p>
+                    )}
+                    {!isResolving &&
+                       suggestions.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleSelect(item)}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition hover:bg-[#F7F8FA] active:bg-[#E5E7EB]"
+                        >
+                          <div className="min-w-0 pr-3">
+                            <div className="truncate text-sm font-semibold text-[#111827]">
+                              {item.name}
+                            </div>
+                            {item.address && (
+                              <div className="mt-0.5 truncate text-xs text-[#6B7280]">
+                                {item.address}
+                              </div>
+                            )}
+
+                            
+
+                            
+
+                            
+                            
                           </div>
-                          <div className="mt-0.5 text-xs text-slate-500">{item.address}</div>
-                        </div>
-                        <span className="text-xs font-semibold text-[#002A98]">Select</span>
-                      </button>
-                    ))}
+                          <span className="flex-shrink-0 text-xs font-semibold text-[#002A98]">
+                            Select
+                          </span>
+                        </button>
+                      ))}
                   </div>
                 </div>
               </div>
@@ -289,8 +448,8 @@ export function WhereToOverlay({
 
             {/* CTA — always visible when content is visible */}
             <div
-              className={`px-5 pb-5 pt-2 flex-shrink-0 transition-opacity duration-150 ${
-                contentVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+             className={`flex-shrink-0 px-5 pb-5 pt-2 transition-opacity duration-150 ${
+                contentVisible ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             >
               <Button

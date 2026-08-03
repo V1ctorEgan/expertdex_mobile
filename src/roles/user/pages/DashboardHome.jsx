@@ -138,6 +138,8 @@ export function DashboardHome() {
   const [driverDistanceKm, setDriverDistanceKm] = useState(0);
   const [completionMessage, setCompletionMessage] = useState("");
 
+
+  const searchAbortRef = useRef(null);
   const enRouteTimerRef = useRef(null);
 
   const startDriverSearch = useCallback(() => {
@@ -220,6 +222,14 @@ export function DashboardHome() {
       setPickupCoords(savedCoords);
       setPickup(savedPickup);
       setShowWhereToOverlay(true);
+
+      // added so just remove the place 
+      console.log("♻️  Pickup restored from storage:", {
+        lat:   savedCoords.lat,
+        lng:   savedCoords.lng,
+        place: savedPickup,
+      });
+      
     } else {
       setShowLocationOverlay(true);
     }

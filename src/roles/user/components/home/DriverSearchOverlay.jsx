@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useLayoutEffect } from "react";
-import { Phone, AlertTriangle, CheckCircle, RotateCcw, Truck } from "lucide-react";
+import { Phone,X, AlertTriangle, CheckCircle, RotateCcw, Truck } from "lucide-react";
 import { Button } from "../../../../components/common/Button.jsx";
 import { RIDE_STATES, getCancelFee } from "../../services/ride/rideService.js";
 
